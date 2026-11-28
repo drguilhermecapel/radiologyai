@@ -51,14 +51,17 @@ if TYPE_CHECKING:
 
 __all__ = [
     "OVERRIDABLE_FIELDS",
+    "DecodedTooLargeError",
     "DeidentKeyMissingError",
     "HumanMeta",
     "IngestRejectedError",
     "IngestResult",
     "UploadTooLargeError",
     "apply_overrides",
+    "dicom_decoded_bytes",
     "expand_uploads",
     "ingest",
+    "nifti_decoded_bytes",
 ]
 
 log = logging.getLogger("radiologyai.interop.ingest")
@@ -88,6 +91,60 @@ class IngestRejectedError(IngestionError):
 
 class UploadTooLargeError(IngestRejectedError):
     """Envio excede o limite de bytes, de membros ou de bytes descompactados."""
+
+
+class DecodedTooLargeError(UploadTooLargeError):
+    """Imagem que, decodificada, excederia ``MEDAI_MAX_DECODED_BYTES`` (REQ-199)."""
+
+
+class _DecodedBudget:
+    """Soma dos bytes DECODIFICADOS do envio, conferida pelo cabeçalho ANTES dos pixels.
+
+    Um arquivo pequeno (NIfTI gz, DICOM comprimido, PNG) pode declarar dimensões que,
+    decodificadas, esgotam a memória do servidor; o cabeçalho é a única fonte segura
+    antes de ler o volume.
+    """
+
+    def __init__(self, limit: int | None) -> None:
+        self.limit = limit
+        self.total = 0
+
+    def charge(self, name: str, nbytes: int) -> None:
+        self.total += max(0, int(nbytes))
+        if self.limit is not None and self.total > self.limit:
+            raise DecodedTooLargeError(
+                f"{name}: imagem decodificada excederia o limite de {self.limit} bytes "
+                f"(MEDAI_MAX_DECODED_BYTES; total do envio pelo cabeçalho: {self.total} bytes)"
+            )
+
+
+def dicom_decoded_bytes(ds: Any) -> int:
+    """Rows × Columns × Frames × SamplesPerPixel × ⌈BitsAllocated/8⌉, pelo cabeçalho."""
+
+    def num(tag: str, default: int) -> int:
+        try:
+            value = int(getattr(ds, tag, default) or default)
+        except (TypeError, ValueError):
+            return default
+        return max(value, 0)
+
+    bytes_per_sample = (num("BitsAllocated", 16) + 7) // 8
+    return (
+        num("Rows", 0)
+        * num("Columns", 0)
+        * max(num("NumberOfFrames", 1), 1)
+        * max(num("SamplesPerPixel", 1), 1)
+        * max(bytes_per_sample, 1)
+    )
+
+
+def nifti_decoded_bytes(header: Any) -> int:
+    """Produto das dimensões × ⌈bitpix/8⌉, pelo cabeçalho (sem ler o volume)."""
+    import math
+
+    shape = [max(int(d), 0) for d in header.get_data_shape()]
+    bitpix = int(header["bitpix"]) if "bitpix" in header else 8 * header.get_data_dtype().itemsize
+    return math.prod(shape) * max((bitpix + 7) // 8, 1)
 
 
 class DeidentKeyMissingError(ConfigurationError):
@@ -236,8 +293,14 @@ def _classify(name: str, path: Path) -> Literal["dicom", "nifti", "raster"]:
     )
 
 
-def _deident_dicom(path: Path, name: str, key: bytes) -> tuple[Any, bytes] | None:
-    """Lê, des-identifica e serializa; ``None`` para objeto DICOM sem imagem."""
+def _deident_dicom(
+    path: Path, name: str, key: bytes, budget: _DecodedBudget | None = None
+) -> tuple[Any, bytes] | None:
+    """Lê, des-identifica e serializa; ``None`` para objeto DICOM sem imagem.
+
+    O tamanho decodificado é conferido pelo cabeçalho antes de qualquer decodificação
+    de pixels (``budget``).
+    """
     import pydicom
 
     from radiologyai.io.deident import DeidentificationProfile, deidentify
@@ -249,6 +312,8 @@ def _deident_dicom(path: Path, name: str, key: bytes) -> tuple[Any, bytes] | Non
     sop_class = str(getattr(ds, "SOPClassUID", "") or "")
     if "PixelData" not in ds or sop_class.startswith(_NON_IMAGE_SOP_PREFIXES):
         return None
+    if budget is not None:
+        budget.charge(name, dicom_decoded_bytes(ds))
     out, _pseudo = deidentify(ds, DeidentificationProfile(key=key))
     if getattr(out, "file_meta", None) is not None and "SOPInstanceUID" in out:
         out.file_meta.MediaStorageSOPInstanceUID = out.SOPInstanceUID
@@ -257,13 +322,17 @@ def _deident_dicom(path: Path, name: str, key: bytes) -> tuple[Any, bytes] | Non
     return out, buf.getvalue()
 
 
-def _clean_raster(path: Path, name: str) -> bytes:
+def _clean_raster(path: Path, name: str, budget: _DecodedBudget | None = None) -> bytes:
     """PNG sem metadados a partir de PNG/JPEG (EXIF, tEXt e afins descartados)."""
     import numpy as np
     from PIL import Image, UnidentifiedImageError
 
     try:
         with Image.open(path) as img:
+            if budget is not None:  # dimensões do cabeçalho, antes de decodificar
+                width, height = img.size
+                per_band = 4 if img.mode in ("I", "F") else 2 if img.mode.startswith("I;16") else 1
+                budget.charge(name, width * height * len(img.getbands()) * per_band)
             img.load()
             mode = img.mode
             if mode in ("I;16", "I;16B", "I;16L"):
@@ -284,7 +353,9 @@ def _clean_raster(path: Path, name: str) -> bytes:
     return buf.getvalue()
 
 
-def _clean_nifti(path: Path, name: str, workdir: Path) -> bytes:
+def _clean_nifti(
+    path: Path, name: str, workdir: Path, budget: _DecodedBudget | None = None
+) -> bytes:
     """NIfTI com campos de texto livre do cabeçalho apagados, gravado como .nii.gz."""
     import importlib.util
 
@@ -302,12 +373,16 @@ def _clean_nifti(path: Path, name: str, workdir: Path) -> bytes:
     try:
         img: Any = nib.load(str(src))
         header = img.header
+        if budget is not None:  # nib.load só leu o cabeçalho; o volume ainda não
+            budget.charge(name, nifti_decoded_bytes(header))
         for key in ("descrip", "aux_file", "intent_name", "db_name"):
             if key in header:
                 header[key] = b""
         header.extensions.clear()
         target = workdir / f"clean-{path.name}.nii.gz"
         nib.save(img, str(target))
+    except DecodedTooLargeError:
+        raise
     except Exception as exc:  # noqa: BLE001 - reembalado com contexto
         raise IngestRejectedError(f"{name}: NIfTI ilegível: {exc}") from exc
     return target.read_bytes()
@@ -387,6 +462,7 @@ def _prepare(
     key: Callable[[], bytes],
     human: HumanMeta,
     warnings: list[str],
+    max_decoded_bytes: int | None = None,
 ) -> tuple[list[_PreparedImage], str | None, str | None]:
     kinds = {name: _classify(name, path) for name, path in items}
     if not items:
@@ -394,6 +470,7 @@ def _prepare(
     if "dicom" in kinds.values() and set(kinds.values()) != {"dicom"}:
         raise IngestRejectedError("não misture DICOM com NIfTI/PNG/JPEG no mesmo envio")
     overrides = human.overrides()
+    budget = _DecodedBudget(max_decoded_bytes)
     prepared: list[_PreparedImage] = []
     study_uid: str | None = None
     patient_pseudo: str | None = None
@@ -403,7 +480,7 @@ def _prepare(
         studies: set[str] = set()
         skipped = 0
         for name, path in items:
-            done = _deident_dicom(path, name, secret)
+            done = _deident_dicom(path, name, secret, budget)
             if done is None:
                 skipped += 1
                 continue
@@ -454,7 +531,7 @@ def _prepare(
     else:
         for name, path in items:
             if kinds[name] == "raster":
-                data = _clean_raster(path, name)
+                data = _clean_raster(path, name, budget)
                 prepared.append(
                     _PreparedImage(
                         fmt="raster",
@@ -464,7 +541,7 @@ def _prepare(
                     )
                 )
             else:
-                data = _clean_nifti(path, name, workdir)
+                data = _clean_nifti(path, name, workdir, budget)
                 prepared.append(
                     _PreparedImage(
                         fmt="nifti",
@@ -496,7 +573,8 @@ def ingest(
     Raises:
         DeidentKeyMissingError: DICOM sem ``MEDAI_DEIDENT_KEY`` configurada.
         IngestRejectedError: formato, zip inseguro, mistura de estudos, decodificação.
-        UploadTooLargeError: limites de tamanho/membros.
+        UploadTooLargeError: limites de tamanho/membros; ``DecodedTooLargeError`` quando
+            o tamanho decodificado declarado no cabeçalho excede ``max_decoded_bytes``.
     """
     from radiologyai.analysis.routing import infer_exam_type
     from radiologyai.errors import RadiologyAIError
@@ -517,7 +595,12 @@ def ingest(
     try:
         expanded = expand_uploads(items, workdir, settings)
         prepared, study_uid, patient_pseudo = _prepare(
-            expanded, workdir=workdir, key=key, human=human, warnings=warnings
+            expanded,
+            workdir=workdir,
+            key=key,
+            human=human,
+            warnings=warnings,
+            max_decoded_bytes=settings.max_decoded_bytes,
         )
         # 4. decodificação real de cada imagem, a partir dos bytes JÁ des-identificados
         for n, prep in enumerate(prepared):

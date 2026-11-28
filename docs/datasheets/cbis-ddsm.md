@@ -8,16 +8,26 @@
 
 ## Uso no projeto
 
-**Não é conjunto de avaliação.** Foi usado no pré-treino do `ianpan/mammoscreen` (manifesto
-`mammoscreen`, `training_data: [cbis-ddsm, rsna-screening-mammography]`): medir o mammoscreen nele é
-vazamento `known` (linhagem `cbis-ddsm` → `ddsm` em `leakage.py`). Aqui serve só como fonte
-"não tórax" (mamografia) na calibração dos portões de RX (`predict_xr_gates.py`) e como contexto
-publicado (concordância das máscaras de massa, `evidence/published/context.yaml`,
-`cbis_ddsm_mask_dice`). Nenhum item de `evidence/measured/plan.yaml` usa `cbis-ddsm`.
+**Não é conjunto externo para o mammoscreen.** Foi usado no pré-treino do `ianpan/mammoscreen`
+(manifesto `mammoscreen`, `training_data: [cbis-ddsm, rsna-screening-mammography]`): medir o
+mammoscreen nele é vazamento `known` (linhagem `cbis-ddsm` → `ddsm` em `leakage.py`). Serve também
+como fonte "não tórax" (mamografia) na calibração dos portões de RX (`predict_xr_gates.py`) e como
+contexto publicado (concordância das máscaras de massa, `evidence/published/context.yaml`,
+`cbis_ddsm_mask_dice`).
+
+**Avaliação de densidade (`monai-breast-density`).** Item `monai-breast-density@cbis-ddsm` de
+`evidence/measured/plan.yaml` (pré-registrado em 2026-11-28 como `pending`, antes de qualquer
+predição): desfecho `discrimination` mama densa (`breast density` 3-4 ≈ ACR C/D) × não densa
+(1-2 ≈ A/B), escore `(sC+sD)/(sA+sB+sC+sD)` das sigmoides do bundle. O treino do bundle é só
+Mayo Clinic (`mayo-clinic-breast-density` em `leakage.py`; manifesto `monai-breast-density`):
+vazamento pela tabela `none`. Seleção e predição: `scripts/predict_mg_cbis_density.py`
+(`select`/`download`/`predict`/`evidence`).
 
 ## Ressalva principal
 
-CBIS-DDSM está no (pré-)treino do mammoscreen: **nunca** é externo para ele.
+CBIS-DDSM está no (pré-)treino do mammoscreen: **nunca** é externo para ele. Para o
+`monai-breast-density` (treino Mayo, mamografia digital de 2021) é externo, mas com forte mudança
+de domínio (filme digitalizado dos anos 1990).
 
 ## Fonte e licença
 
@@ -42,8 +52,29 @@ União dos quatro CSVs: 1566 `patient_id` distintos (bate com a página). Uma li
 (colunas `left or right breast`, `image view`, `assessment` BI-RADS, `pathology`, `subtlety`).
 
 Imagens: `cbis-ddsm-sample/` tem **uma** série (`Calc-Training_P_01227_RIGHT_CC`, 1 DICOM + LICENSE).
-`cbis_series.json` cataloga 6775 séries (não baixadas); `cbis_sample252_*.txt` listam 252 séries
-candidatas que não foram baixadas para este cache. sha256 por DICOM: **não registrado**.
+`cbis_series.json` (`spikes/mammo/meta/`) cataloga 6775 séries: 3103 "full mammogram images" (1
+DICOM cada; mediana 28,8 MB, máximo 74,6 MB), 3565 "ROI mask images", 107 "cropped images". O
+primeiro componente de `image file path` dos CSVs bate com o `PatientID` (sujeito TCIA) e o
+terceiro com o `SeriesInstanceUID` da série "full mammogram images" em 100% das linhas
+(conferido em 2026-11-28).
+
+`cbis-ddsm-density/` (fora do git): 300 séries "full mammogram images" CC, uma por paciente,
+selecionadas por `predict_mg_cbis_density.py select` (regra no plano; ~9,75 GB); lista e hashes dos
+CSVs em `eval-preds/monai-breast-density/cbis-ddsm/selection.{csv,meta.json}`. sha256 por DICOM:
+**não registrado**.
+
+### Densidade nos CSVs
+
+Coluna `breast density` (calcificações) / `breast_density` (massas), valores 1-4 e dois valores `0`
+(fora da escala; excluídos). União dos quatro CSVs, por linha: 1 → 536, 2 → 1373, 3 → 1103,
+4 → 554, 0 → 2. Por imagem (`patient_id`, mama, incidência) não há valores conflitantes entre
+linhas (0 de 3032 imagens); um paciente tem densidades diferentes entre imagens. Na seleção de
+300: 1 → 41, 2 → 122, 3 → 81, 4 → 56 (densa 137, não densa 163).
+
+DICOM do CBIS (amostra e as 300 da seleção, conferido em 2026-11-28): `Laterality` presente em
+280 de 300 (ausente em 20), `ViewPosition` e `ImageLaterality`
+ausentes (incidência só em `PatientOrientation`), sem `WindowCenter`/`WindowWidth`, sem
+`PatientAge` e `PatientSex` vazio, sem `PixelSpacing`; MONOCHROME2, 16 bits.
 
 ## Padrão de referência
 
@@ -52,6 +83,12 @@ training data are also included", página TCIA). ROIs originais do DDSM indicam 
 of lesions, but not a precise segmentation"; quem as desenhou: **não conferido**.
 
 ## Vieses e limitações
+
+- Densidade: leitura do DDSM (anos 1990), escala ACR 1-4 de edições do BI-RADS anteriores à 5ª
+  (2013); correspondência com A-D aproximada. Quem leu e quantos leitores: **não conferido**.
+- Sem idade: o portão `adult_only` dos manifestos de MG não pode ser verificado (ver ressalva do
+  item do plano).
+- População enriquecida: só pacientes com massa ou calcificação anotada.
 
 - Filmes digitalizados (anos 1990), não mamografia digital atual; codec PVRG-JPEG e conversão para
   DICOM 16 bits pelo curador.

@@ -48,6 +48,14 @@ class PlatformSettings(BaseSettings):
     max_upload_bytes: int = Field(default=2 * 1024**3, ge=1024)
     max_zip_members: int = Field(default=5000, ge=1)
     max_uncompressed_bytes: int = Field(default=4 * 1024**3, ge=1024)
+    max_decoded_bytes: int = Field(
+        default=2 * 1024**3,
+        ge=1024,
+        description="Limite da soma dos bytes DECODIFICADOS das imagens de um envio "
+        "(MEDAI_MAX_DECODED_BYTES, REQ-199), conferido pelo cabeçalho (DICOM: Rows × Columns "
+        "× Frames × SamplesPerPixel × BitsAllocated/8; NIfTI: dimensões × bitpix/8; PNG/JPEG: "
+        "largura × altura × bandas) ANTES de ler os pixels. Excedido: 413.",
+    )
     frames_max_dim: int = Field(default=1024, ge=64, description="Lado máximo padrão do quadro.")
     frames_hard_cap: int = Field(default=4096, ge=64, description="Lado máximo aceito no pedido.")
     decoded_cache_series: int = Field(default=2, ge=0, description="Séries decodificadas em LRU.")

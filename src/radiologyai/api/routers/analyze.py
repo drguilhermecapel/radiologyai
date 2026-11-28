@@ -106,6 +106,15 @@ async def analyze(
         except IngestionError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+        from radiologyai.interop.ingest import dicom_decoded_bytes
+
+        decoded = dicom_decoded_bytes(dataset)
+        if decoded > platform.settings.max_decoded_bytes:  # REQ-199: antes dos pixels
+            raise HTTPException(
+                status_code=413,
+                detail=f"imagem decodificada excederia {platform.settings.max_decoded_bytes} "
+                f"bytes (MEDAI_MAX_DECODED_BYTES; cabeçalho declara {decoded})",
+            )
         metadata = extract_metadata(dataset)
 
         try:

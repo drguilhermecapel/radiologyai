@@ -201,12 +201,15 @@ app.add_typer(users_app, name="users")
 
 
 def _platform_db() -> Any:
+    from radiologyai.persistence.audit import configure_from_settings
     from radiologyai.persistence.config import get_platform_settings
     from radiologyai.persistence.db import Database
 
     settings = get_platform_settings()
     db = Database(settings.database_url)
     db.migrate()
+    # Mesma âncora e chave de HMAC da API: eventos da CLI entram na cadeia verificável.
+    configure_from_settings(db, settings)
     return db, settings
 
 
@@ -302,7 +305,11 @@ def users_set_password(
     username: Annotated[str, typer.Argument(help="Usuário")],
     password_stdin: Annotated[bool, typer.Option("--password-stdin")] = False,
 ) -> None:
-    """Troca a senha e revoga as sessões abertas do usuário."""
+    """Troca a senha e revoga as sessões abertas do usuário.
+
+    A senha definida pelo operador é de uso único (REQ-200): o usuário a troca no
+    próximo acesso, antes de qualquer outra ação.
+    """
     from sqlalchemy import select
 
     from radiologyai.errors import RadiologyAIError
@@ -324,6 +331,7 @@ def users_set_password(
             typer.secho("ERRO: usuário inexistente", fg=typer.colors.RED, err=True)
             raise typer.Exit(code=1)
         user.password_hash = hash_password(password)
+        user.must_change_password = True
         user.updated_at = utcnow()
         user_id = user.id
         session.flush()
@@ -334,7 +342,11 @@ def users_set_password(
             actor_username="cli",
             subject_type="user",
             subject_id=user_id,
-            payload={"revoked_sessions": revoked},
+            payload={
+                "revoked_sessions": revoked,
+                "role": user.role,
+                "must_change_password": True,
+            },
             session=session,
         )
     typer.echo(f"senha alterada; {revoked} sessão(ões) revogada(s)")

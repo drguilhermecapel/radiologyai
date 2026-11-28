@@ -55,6 +55,7 @@ if TYPE_CHECKING:
 __all__ = [
     "EXPORT_DECISION",
     "PHYSICIAN_EXPORT",
+    "SIGNATURE_VERSION",
     "export_codes",
     "HEADER_PT",
     "LEVEL_MEANING_PT",
@@ -232,6 +233,11 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+#: Versão corrente da mensagem assinada (REQ-197). v1: hashes + signatário + horário;
+#: v2: + nome e registro profissional do signatário congelados na assinatura.
+SIGNATURE_VERSION = 2
+
+
 def signature_digest(
     *,
     report_id: str,
@@ -240,24 +246,39 @@ def signature_digest(
     signer_id: str,
     signed_at: datetime,
     key: bytes,
+    version: int = 1,
+    signer_name: str | None = None,
+    signer_professional_id: str | None = None,
 ) -> str:
     """HMAC-SHA256 que amarra a assinatura ao conteúdo exibido e ao resultado analisado.
 
     A chave é do servidor e não fica no banco: quem só pode escrever no banco
-    não consegue forjar uma assinatura válida.
+    não consegue forjar uma assinatura válida. Na ``version`` 2 a mensagem cobre
+    também o nome e o registro profissional do signatário no momento da
+    assinatura (alterar o cadastro depois não muda o laudo assinado); a v1 é
+    mantida só para conferir laudos assinados antes dela.
+
+    Raises:
+        ValueError: versão desconhecida.
     """
     import hmac
 
-    message = canonical_bytes(
-        {
-            "report_id": report_id,
-            "report_sha256": report_sha256,
-            "result_sha256": result_sha256,
-            "signer_id": signer_id,
-            "signed_at": signed_at.isoformat(),
+    fields: dict[str, Any] = {
+        "report_id": report_id,
+        "report_sha256": report_sha256,
+        "result_sha256": result_sha256,
+        "signer_id": signer_id,
+        "signed_at": signed_at.isoformat(),
+    }
+    if version == 2:
+        fields |= {
+            "signature_version": 2,
+            "signer_name": signer_name,
+            "signer_professional_id": signer_professional_id,
         }
-    )
-    return hmac.new(key, message, hashlib.sha256).hexdigest()
+    elif version != 1:
+        raise ValueError(f"versão de assinatura desconhecida: {version}")
+    return hmac.new(key, canonical_bytes(fields), hashlib.sha256).hexdigest()
 
 
 def _fmt(value: float | None) -> str:
