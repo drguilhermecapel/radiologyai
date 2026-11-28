@@ -276,6 +276,35 @@ class TestStructuredOutputs:
         assert ds.SpecificCharacterSet == "ISO_IR 192"
         assert "NÃO significa exame normal".encode() in data
 
+    def test_sr_content_tree_carries_research_only_disclaimer(self, cr_dataset):
+        """O aviso vai como TextEvaluation no conteúdo (o que o PACS mostra), não só no título."""
+        import pydicom
+
+        from radiologyai.analysis.types import DISCLAIMER_PT
+        from radiologyai.reporting.content import HEADER_PT
+        from radiologyai.reporting.dicom_sr import build_sr
+        from radiologyai.reporting.pdf import SignOff
+
+        for content in (content_for(result(finding("a", "B"))), content_for(result())):
+            data = build_sr(
+                content, SignOff(report_id="r", report_sha256="e" * 64), [cr_dataset], {}
+            )
+            found = []
+
+            def walk(seq, found=found):
+                for item in seq:
+                    names = [
+                        c.get("CodeValue") or c.get("LongCodeValue")
+                        for c in getattr(item, "ConceptNameCodeSequence", [])
+                    ]
+                    if "research-only-disclaimer" in names and item.ValueType == "TEXT":
+                        found.append(str(item.TextValue))
+                    if "ContentSequence" in item:
+                        walk(item.ContentSequence)
+
+            walk(pydicom.dcmread(io.BytesIO(data)).ContentSequence)
+            assert found == [f"{HEADER_PT}. {DISCLAIMER_PT}"[:1024]]
+
     def test_sr_without_dicom_evidence_refused(self):
         from radiologyai.reporting.dicom_sr import ReportFormatError, build_sr
         from radiologyai.reporting.pdf import SignOff
