@@ -116,10 +116,10 @@
     "population": "Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG do índice local: 4014 imagens de 2561 laudos",
     "provenance": {
       "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-all@openi-frontal#infiltration",
-      "created_at": "2026-11-28T12:26:09.153246Z",
+      "created_at": "2026-11-28T19:19:39.451891Z",
       "dataset_id": "openi",
       "dataset_sha256": "a96aae74ee11d76c32416d89853e19ac555a4642ae794cf280b2eabb7557a184",
-      "git_sha": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
       "weights_sha256":
 {

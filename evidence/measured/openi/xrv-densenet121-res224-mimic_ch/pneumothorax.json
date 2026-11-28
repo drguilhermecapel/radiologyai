@@ -112,10 +112,10 @@
     "population": "Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG do índice local: 4014 imagens de 2561 laudos",
     "provenance": {
       "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-mimic_ch@openi-frontal#pneumothorax",
-      "created_at": "2026-11-28T12:26:03.112406Z",
+      "created_at": "2026-11-28T19:19:21.936354Z",
       "dataset_id": "openi",
       "dataset_sha256": "fa190a02cd34220ee944f3d405052dce164a4b3732c5e84362473071f95a5abb",
-      "git_sha": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
       "weights_sha256":
 {

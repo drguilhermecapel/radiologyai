@@ -107,10 +107,10 @@
     "population": "Zenodo 7272660 (Xu et al.), massas hepáticas benignas e malignas, deduplicado",
     "provenance": {
       "command": "evidence_run.py --plan evidence/measured/plan.yaml --job us-probe-liver-lesion-malignancy@liver-lesion-us-7272660",
-      "created_at": "2026-11-28T12:17:16.197119Z",
+      "created_at": "2026-11-28T19:08:31.689808Z",
       "dataset_id": "liver-lesion-us-7272660",
       "dataset_sha256": "216cc6045c43f621a44e06c90526b62b6e8751ba96cbed58644466d60ab7bcb4",
-      "git_sha": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
       "weights_sha256":
 {

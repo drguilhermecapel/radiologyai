@@ -114,10 +114,10 @@
     "population": "NLM Shenzhen No.3 People's Hospital (China); conjunto inteiro (662 casos)",
     "provenance": {
       "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xr-probe-tb@tb-shenzhen",
-      "created_at": "2026-11-28T12:16:41.596029Z",
+      "created_at": "2026-11-28T19:08:17.631165Z",
       "dataset_id": "tb-shenzhen",
       "dataset_sha256": "8aceaefc5865dd13e30ad59e4258ee48acf8c6ff1c31caf0a91b08d36615ff2f",
-      "git_sha": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
       "weights_sha256":
 {

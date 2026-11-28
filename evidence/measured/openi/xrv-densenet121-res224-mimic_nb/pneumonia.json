@@ -112,10 +112,10 @@
     "population": "Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG do índice local: 4014 imagens de 2561 laudos",
     "provenance": {
       "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-mimic_nb@openi-frontal#pneumonia",
-      "created_at": "2026-11-28T12:25:53.756545Z",
+      "created_at": "2026-11-28T19:19:01.709400Z",
       "dataset_id": "openi",
       "dataset_sha256": "7c555405abf5ad9f58e78e1e167ee03023e8e211d18e3349ea267234e013323c",
-      "git_sha": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
       "weights_sha256":
 {
