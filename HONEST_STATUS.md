@@ -130,6 +130,8 @@ validação clínica**.
 | FE reduzida / `medsam2-echo-lv` (sem prompt) | CAMUS, externo, `possible` | ICC 0,000 [−0,031; 0,017], n=100 — `evidence/measured/camus/medsam2-echo-lv/lv_ef.prompt_free.json` | sem a caixa do usuário a FE não concorda com a referência |
 | Câncer de mama / `mammoscreen` (`mammoscreen@cmmd`) | CMMD (TCIA, biópsia), externo, treino sem sobreposição | AUROC 0,790 [0,715; 0,859], metade de teste n=156 mamas (75 malignas) — `evidence/measured/cmmd/mammoscreen/malignancy.json` | **refuta** `mg.breast_cancer` pela regra do protocolo (AUROC < 0,80 e limite inferior < 0,75); só mede benigno x maligno em lesões biopsiadas, não rastreamento |
 
+**Reprodução CQ500 de 28/11/2026:** uma execução Colab posterior também reprovou o protocolo; a diferença foi localizada em uma decisão binária por correspondência exata do hash canônico. A causa da divergência de inferência permanece aberta. Os dois registros e os limites da conciliação estão na [auditoria de reprodução](docs/reproducibility/cq500-20261128/README.md). O catálogo mantém o registro do PR #57, sem contar essa reprodução como nova coorte.
+
 **Não elegíveis (abaixo dos mínimos; não aprovam nem refutam):**
 
 | Condição / modelo | Dataset | Motivo — registro |
