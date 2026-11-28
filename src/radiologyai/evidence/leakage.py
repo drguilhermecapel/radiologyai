@@ -106,6 +106,16 @@ DATASETS: dict[str, DatasetInfo] = {
         DatasetInfo("vindr-mammo"),
         DatasetInfo("rsna-screening-mammo"),
         DatasetInfo("inbreast"),
+        DatasetInfo(
+            "mayo-clinic-breast-density",
+            note=(
+                "treino do bundle MONAI breast_density_classification: PACS da Mayo Clinic "
+                "(Flórida), jun-set/2021, FFDM + C-View/I-View + projeções de tomossíntese, "
+                "26.411 pacientes (Gupta et al., arXiv:2202.08238 §2; docs/README.md do bundle: "
+                "'fine tuned using the Mayo Clinic Data'); não público; nenhum dataset público "
+                "citado como dado de treino"
+            ),
+        ),
         # --- ultrassom / eco
         DatasetInfo("busi"),
         DatasetInfo("bus-bra"),
