@@ -419,10 +419,11 @@ def flip_to_measure(plan_path: Path, datasets: list[str], preds_root: Path) -> i
     from radiologyai.evidence.leakage import lineage
 
     data = yaml.safe_load(plan_path.read_text(encoding="utf-8"))
+    ours = {x["id"] for x in all_jobs(datasets, "pending", None)}
     targets = [
         j for j in data["jobs"]
         if j["status"] == "pending" and "@" in j["id"] and job_dataset(j["id"]) in datasets
-        and j["id"] in {x["id"] for x in all_jobs(datasets, "pending", None)}
+        and j["id"] in ours
     ]  # fmt: skip
     problems = []
     for j in targets:

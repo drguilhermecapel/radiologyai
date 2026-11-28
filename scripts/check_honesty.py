@@ -9,9 +9,13 @@ Quebra o build em qualquer um destes:
 
 1. Alegação numérica de desempenho (AUROC, AUPRC, AUC, ICC, Dice, ECE,
    sensibilidade, especificidade, acurácia, VPP/VPN, MAE; ponto ou vírgula
-   decimal; também em tabelas cujo cabeçalho nomeia a métrica) em Markdown fora de
-   ``legacy/`` ou em docstring/comentário de ``src/``, sem proveniência na linha
-   (``artifacts/eval/``, ``evidence/``, marca ``NÃO VERIFICÁVEL``...).
+   decimal; também em tabelas cujo cabeçalho nomeia a métrica; precision/recall,
+   IoU/Jaccard, Brier, "acerto") em Markdown fora de ``legacy/`` — inclusive
+   ``HONEST_STATUS.md`` e ``ROADMAP.md`` — ou em docstring/comentário de ``src/``,
+   sem proveniência na linha. Proveniência é um CAMINHO existente em
+   ``artifacts/eval/``, ``evidence/measured|published|selection/`` ou
+   ``reports/EVALUATION_*.md``; palavra-chave só vale para retratar o número
+   (``fabricado``, ``RETRATADO``, ``NÃO VERIFICÁVEL``).
 2. ``np.random`` / ``random.`` fora dos locais permitidos.
 3. Campo sha256 em model card que não seja 64 hex minúsculos.
 4. ``except ImportError`` em ``src/`` (detectado por AST, não por texto).
@@ -39,13 +43,14 @@ SRC = REPO / "src" / "radiologyai"
 
 EXCLUDED_DIRS = {"legacy", ".git", ".venv", "artifacts", "node_modules", "__pycache__"}
 
-# Documentos que existem exatamente para retratar números fabricados.
-HONESTY_DOCS = {"HONEST_STATUS.md", "ROADMAP.md"}
+# HONEST_STATUS.md e ROADMAP.md NÃO são mais isentos: retratação vai marcada na linha
+# (``fabricado``/``RETRATADO``/``NÃO VERIFICÁVEL``) e número medido cita o registro.
 
 # 1. Alegação de desempenho
 METRIC_WORDS = (
     r"(?:AU(?:ROC|PRC|C)|ICC|Dice|ECE|F1|kappa|MAE|sensibilidade|especificidade|"
-    r"sensitivity|specificity|acur[áa]cia|accuracy|precis[ãa]o|VPP|VPN|PPV|NPV)"
+    r"sensitivity|specificity|acur[áa]cia|accuracy|precis[ãa]o|precision|recall|"
+    r"revoca[çc][ãa]o|m?IoU|Jaccard|Brier|acertos?|VPP|VPN|PPV|NPV)"
 )
 METRIC_RE = re.compile(r"\b" + METRIC_WORDS + r"\b", re.I)
 # Número decimal (ponto ou vírgula) ou porcentagem. Não casa dentro de parênteses
@@ -58,8 +63,20 @@ THRESHOLD_GAP = re.compile(
     r"\bacima de\b|\babaixo de\b|\bat least\b",
     re.I,
 )
+#: Distância máxima entre a métrica e o número na mesma frase. Era 40 caracteres:
+#: "AUROC, medida no conjunto externo de validação do hospital parceiro, foi 0,93"
+#: escapava. Agora vale a frase inteira (até 160 caracteres), sem atravessar fim de
+#: frase (". ", "; ") nem célula de tabela ("|").
+GAP_MAX = 160
 METRIC_NUMBER_RE = re.compile(
-    r"\b" + METRIC_WORDS + r"\b(?P<gap>[^\n]{0,40}?)(?P<num>" + NUMBER + r")", re.I
+    r"\b"
+    + METRIC_WORDS
+    + r"\b(?P<gap>(?:(?![.;]\s)[^\n|]){0,"
+    + str(GAP_MAX)
+    + r"}?)(?P<num>"
+    + NUMBER
+    + r")",
+    re.I,
 )
 PERF_PATTERNS = (
     re.compile(
@@ -71,13 +88,36 @@ PERF_PATTERNS = (
     re.compile(r"\bAUC\s*[:=]\s*0?\.\d+", re.I),
     re.compile(r"\bvalidad[oa]s?\s+clinicamente\b", re.I),
 )
-# Um bloco só pode alegar número se citar sua proveniência.
-PROVENANCE = re.compile(
-    r"artifacts/eval/|reports/EVALUATION_|evidence/measured/|evidence/published/|"
-    r"evidence/selection/|levels\.json|METAS|RETRATAD|fabricad|"
-    r"N[ÃA]O MEDIDA|N[ÃA]O VERIFIC[ÁA]VEL|sint[ée]tic|HONEST_STATUS|legacy/|relatório da v1",
-    re.I,
+# Um bloco só pode alegar número se citar sua proveniência: um CAMINHO de arquivo de
+# evidência ou de artefato de avaliação que EXISTE no repositório. Palavra-chave não
+# basta ("AUROC 0,93 (ver HONEST_STATUS)" passava).
+PROVENANCE_PATH = re.compile(
+    r"(?<![\w/])(?P<path>(?:artifacts/eval|evidence/(?:measured|published|selection))"
+    r"(?:/[\w.@+\-]+)+/?|reports/EVALUATION_[\w.@+\-]+\.md)"
 )
+# Retratação explícita do número (fabricado/inverificável da v1): não é alegação.
+RETRACTION = re.compile(r"RETRATAD|fabricad|N[ÃA]O VERIFIC[ÁA]VEL", re.I)
+
+
+def has_provenance(line: str) -> bool:
+    """A linha cita um caminho de evidência/artefato existente, ou retrata o número?"""
+    if RETRACTION.search(line):
+        return True
+    for m in PROVENANCE_PATH.finditer(line):
+        if (REPO / m["path"].rstrip("/.")).exists():
+            return True
+    return False
+
+
+class _Provenance:
+    """Compatível com o uso ``PROVENANCE.search(texto)`` (verdadeiro/falso)."""
+
+    @staticmethod
+    def search(line: str) -> bool:
+        return has_provenance(line)
+
+
+PROVENANCE = _Provenance()
 # Documentos que definem os limiares pré-registrados (barra, não resultado).
 THRESHOLD_DOCS = {
     "docs/protocolo-evidencia.md",
@@ -89,6 +129,10 @@ TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}")
 TABLE_NUMBER = re.compile(NUMBER)
 
 
+#: Nível de confiança do intervalo ("IC 95%", "95% CI", "IC95%") não é resultado medido.
+CI_LEVEL = re.compile(r"\b(?:IC|CI)\s*(?:de\s*)?\d{2}(?:[.,]\d+)?\s*%|\b\d{2}\s*%\s*(?:IC|CI)\b", re.I)
+
+
 def claims_in_line(line: str, *, phrases: bool = True) -> bool:
     """A linha alega um número de desempenho (sem olhar a proveniência)?
 
@@ -98,6 +142,7 @@ def claims_in_line(line: str, *, phrases: bool = True) -> bool:
     """
     if phrases and any(p.search(line) for p in PERF_PATTERNS):
         return True
+    line = CI_LEVEL.sub(" ", line)
     return any(not THRESHOLD_GAP.search(m.group("gap")) for m in METRIC_NUMBER_RE.finditer(line))
 
 
@@ -221,7 +266,7 @@ def rule_1_performance_claims() -> list[Violation]:
     out: list[Violation] = []
     for path in walk(REPO, ".md"):
         rel = path.relative_to(REPO).as_posix()
-        if path.name in HONESTY_DOCS or rel in THRESHOLD_DOCS:
+        if rel in THRESHOLD_DOCS:
             continue
         generated = GENERATED_REPORT.match(rel)
         if (

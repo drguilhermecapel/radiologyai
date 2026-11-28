@@ -36,7 +36,7 @@ depends_on: [REG-01, REG-04, REG-07]
 | Divulgação de informação | PHI em log, em erro, em texto gravado no pixel, em backup | des-identificação na ingestão; logs sem identificador nem nome de arquivo; limpeza de pixel em US/eco (pendente) | parcial |
 | Negação de serviço | upload gigante, volume malformado | limites medidos no fluxo da ingestão (REQ-152); decodificação que recusa em vez de adivinhar (`UnsupportedInputError`) | parcial |
 | Elevação de privilégio | pesquisador acessa função de administrador | RBAC por papel imposto rota a rota; testes de autorização (REQ-151) | código presente; verificação em andamento |
-| Cadeia de suprimentos | dependência com vulnerabilidade; pesos trocados no servidor de origem | `uv.lock`; lista SOUP gerada; pip-audit; SBOM CycloneDX; sha256 fixado por manifesto; sem rede na inferência | implementado (pip-audit ainda não bloqueia o build — ver §5) |
+| Cadeia de suprimentos | dependência com vulnerabilidade; pesos trocados no servidor de origem | `uv.lock`; lista SOUP gerada; pip-audit; SBOM CycloneDX; sha256 fixado por manifesto; sem rede na inferência | implementado (pip-audit bloqueia o build; exceções justificadas no workflow — ver §5) |
 | Vazamento de segredo pelo código | credencial em commit ou configuração | gitleaks no histórico completo e bandit no CI (`security.yml`); segredos só por variável de ambiente (`.env.example`); contêiner sem segredo embutido | implementado; histórico do legado ainda contém segredos (§5) |
 | Superfície de execução | processo comprometido com privilégio | contêiner `Dockerfile` com usuário não-root e `--workers 1`; validação estrita de entrada por pydantic | implementado |
 
@@ -105,8 +105,11 @@ Antes de qualquer implantação com dados reais de pacientes em ambiente hospita
    qualquer credencial que ele possa ter guardado. Até lá, tratar o conteúdo como exposto.
    O mesmo vale para segredos do legado (`medai_config.json`, senhas padrão do
    `docker-compose.yml`) presentes no histórico.
-2. `pip-audit` roda com `|| true` no workflow de segurança: reporta mas não bloqueia. Decidir
-   política (bloquear vulnerabilidade com correção disponível).
+2. ~~`pip-audit` roda com `|| true`~~ — resolvido (2026-11-28): o workflow audita o conjunto
+   travado (`uv export` do `uv.lock`) e **bloqueia** o build — estrito no conjunto do CI; em todos
+   os extras, sem `--strict` só porque torch/torchvision `+cpu` não são auditáveis pelo PyPI.
+   Exceções explícitas e justificadas no próprio workflow: PYSEC-2025-224/225/226 (vtk 9.3.1,
+   `vtkGLTFDocumentLoader`; vtk preso <9.4 por `fury`, a plataforma nunca lê GLTF).
 3. Limpeza de texto gravado no pixel para US/eco ainda não implementada.
 4. RBAC, autenticação e sessão da plataforma: escritos (REQ-150, REQ-151); falta política de expiração/rotação de sessão documentada e revisão de segurança independente.
 5. SBOM é gerado no CI; falta anexá-lo a cada liberação.

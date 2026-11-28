@@ -19,9 +19,9 @@
   têm artefato** e não contam. Nenhuma métrica deve ser lida neste repositório sem o caminho do
   artefato que a sustenta.
 - **Duas condições têm nível A, ambas em RX de tórax e com modelos de terceiros:** cardiomegalia
-  (`xrv-densenet121-res224-pc`, teste oficial do NIH, rótulo NLP, AUROC 0,813 [0,783; 0,839]) e
-  opacidade pulmonar (`xrv-densenet121-res224-chex`, subconjunto do NIH adjudicado por
-  radiologistas, AUROC 0,872 [0,848; 0,894]). Nível A aqui significa só *validação externa
+  (`xrv-densenet121-res224-pc`, teste oficial do NIH, rótulo NLP, AUROC 0,813 [0,783; 0,839] — `evidence/measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json`)
+  e opacidade pulmonar (`xrv-densenet121-res224-chex`, subconjunto do NIH adjudicado por
+  radiologistas, AUROC 0,872 [0,848; 0,894] — `evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json`). Nível A aqui significa só *validação externa
   retrospectiva de algoritmo isolado* em um conjunto público; não é validação clínica. O nível A
   de tuberculose que `levels.json` chegou a mostrar foi **retratado** (ver "Nível A retratado").
   **Nenhuma condição tem nível B.** O B de derrame pericárdico em TC anunciado em 2026-11-27 foi
@@ -47,12 +47,12 @@ As versões anteriores do `README.md`, `MODELS_LICENSE.md` e `docs/USER_GUIDE.md
 
 | Alegação anterior | Realidade |
 |---|---|
-| "Acurácia Validada: 92.3%" | nenhum modelo foi treinado; nenhuma acurácia foi medida |
+| "Acurácia Validada: 92.3%" | fabricado: nenhum modelo foi treinado; nenhuma acurácia foi medida |
 | "Alta Acurácia: >95% para condições críticas" | fabricado |
-| "arquiteturas ensemble validadas clinicamente" | nenhuma validação clínica ocorreu |
+| "arquiteturas ensemble validadas clinicamente" | fabricado: nenhuma validação clínica ocorreu |
 | "Sistema validado sem viés detectado" | nenhuma análise de viés foi executada |
 | "Pronto para Produção: Sistema validado" | fabricado |
-| `model_registry.json`: `accuracy: 0.92, auc: 0.94` | referia-se a arquivos que nunca existiram; o campo `sha256_hash` não era sequer hexadecimal |
+| `model_registry.json`: `accuracy: 0.92, auc: 0.94` | fabricado: referia-se a arquivos que nunca existiram; o campo `sha256_hash` não era sequer hexadecimal |
 
 **Todas essas alegações são retratadas por este documento.**
 
@@ -76,7 +76,7 @@ documentados aqui porque quem usou ou leu este repositório precisa saber:
 
 7. **Os dados de exemplo eram desenhos de OpenCV com nomes de arquivos do NIH ChestX-ray14.** Não eram radiografias.
 
-8. **Todo artefato real de treino registrava falha**: `success_rate: 0.0`, `mean_auc: NaN`, `AUC_mean: 0.5`, acurácia 0,3333 em 3 classes.
+8. **Todo artefato real de treino registrava falha**: `success_rate: 0.0`, `mean_auc: NaN`, `AUC_mean: 0.5`, acurácia 0,3333 em 3 classes (arquivos da v1, fora deste checkout: NÃO VERIFICÁVEL aqui).
 
 ## Por que este documento existe
 
@@ -155,9 +155,9 @@ Como ler:
 - **Aprovados sem vazamento pelo treino (sustentam A):** cardiomegalia com `pc`; opacidade
   pulmonar com `chex`, `mimic_ch` e `mimic_nb`.
 - **A cardiomegalia é um A limítrofe, que depende do sorteio da metade de teste.** O registro
-  (metade de teste, semente pré-registrada 20261124) dá AUROC 0,813. No **teste oficial completo**
+  (metade de teste, semente pré-registrada 20261124, `evidence/measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json`) dá AUROC 0,813. No **teste oficial completo**
   o mesmo modelo dá **0,796**, e na metade de calibração 0,773 — abaixo da barra de 0,80.
-  Repetindo a divisão com 40 sementes, a AUROC da metade de teste varia de 0,763 a 0,820
+  Repetindo a divisão com 40 sementes (conta da revisão, sem artefato versionado — NÃO VERIFICÁVEL), a AUROC da metade de teste varia de 0,763 a 0,820
   (mediana 0,795) e só um terço das sementes passaria. O mesmo 0,796 já constava da medição de
   setembro (`artifacts/eval/xrv-densenet121-pc__20260912T215742Z/metrics.json`). Quatro modelos sem
   vazamento foram testados para cardiomegalia e só `pc` passa. O subgrupo feminino tem limite
@@ -169,8 +169,8 @@ Como ler:
   registro do NIH (maior `n_total` entre os registros A, regra do REQ-192).
   Próxima versão do protocolo (não retroativa): considerar exigir a barra também na amostra
   completa.
-- **Opacidade pulmonar é estável:** AUROC 0,873 na amostra completa, 0,874 na calibração e 0,872
-  no teste. O subconjunto do Google é enriquecido (~58% de opacidade): limiares, VPP e VPN não se
+- **Opacidade pulmonar é estável:** AUROC 0,873 na amostra completa, 0,874 na calibração (sem artefato versionado: NÃO VERIFICÁVEL) e 0,872
+  no teste (`evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json`). O subconjunto do Google é enriquecido (~58% de opacidade): limiares, VPP e VPN não se
   transferem à prevalência clínica.
 - **Escolha dos pesos `pc`:** feita em c80c22e (2026-09-09), antes de qualquer medição; não houve
   comparação entre modelos no NIH. A inferência do teste oficial foi feita em fragmentos ao longo
@@ -281,8 +281,8 @@ Seis modelos TorchXRayVision em **todas as frontais do Open-i** (Indiana Univers
 4.014 imagens de 2.561 laudos. Rótulos: termos MeSH **automáticos** (extraídos por máquina do laudo) por
 busca de substring, como no torchxrayvision — não o MeSH de curadores, nem leitura adjudicada da
 imagem; 1957 frontais sem termo automático contam como negativas. Com o MeSH de curadores, a
-AUROC de cardiomegalia na metade de teste muda pouco (`pc` 0,867; `nih` 0,826; conferido pela
-revisão adversarial). A cardiomegalia é robusta à divisão no Open-i: `pc` 0,873 / 0,873 / 0,874 e
+AUROC de cardiomegalia na metade de teste muda pouco (`pc` 0,867; `nih` 0,826; NÃO VERIFICÁVEL:
+conferido pela revisão adversarial, sem artefato versionado). A cardiomegalia é robusta à divisão no Open-i: `pc` 0,873 / 0,873 / 0,874 e
 `nih` 0,825 / 0,825 / 0,826 (amostra completa / calibração / teste). O Open-i não publica id de paciente: divisão e bootstrap
 são agrupados por laudo, e um paciente com mais de um laudo pode cair nas duas metades, o que
 tende a otimizar a estimativa. Itens pré-especificados (`scripts/xrv_nih_evidence.py plan
@@ -309,8 +309,8 @@ Como ler:
   é hold-out limpo — parte destas imagens esteve no treino.
 - **Derrame pleural reprovado de novo nos modelos sem vazamento** (`pc` 0,798, `nih` 0,775,
   `mimic_nb` 0,739, `mimic_ch` 0,737, `chex` 0,723), como no NIH.
-- **Fratura em RX de tórax refutada** (era não elegível no subconjunto do Google): AUROC de 0,50 a
-  0,66 em todos os modelos, 44 imagens positivas na metade de teste; por isso a coluna "Refutadas"
+- **Fratura em RX de tórax refutada** (era não elegível no subconjunto do Google): AUROC de 0,50 a 0,66 (`evidence/measured/openi/*/fracture.json`)
+  em todos os modelos, 44 imagens positivas na metade de teste; por isso a coluna "Refutadas"
   de `cxr` sobe para 15.
 - **Não elegíveis** (positivos contados por laudo na metade de teste, mínimo 30): edema 27,
   pneumonia 25, nódulo 25, hérnia 19, espessamento pleural 10, pneumotórax 8, fibrose 7, massa 3
@@ -452,8 +452,8 @@ ela divergir.
 ### Nível A retratado
 
 O commit `23af5ca` gerou um `levels.json` com **nível A** para tuberculose
-(`xr-probe-tb.trained-montgomery`, AUROC 0,944 em Shenzhen —
-`evidence/measured/tb-shenzhen/xr-probe-tb.trained-montgomery/tuberculosis.json`) e C para FE
+(`xr-probe-tb.trained-montgomery`, AUROC 0,944 em Shenzhen — `evidence/measured/tb-shenzhen/xr-probe-tb.trained-montgomery/tuberculosis.json`)
+e C para FE
 reduzida e lesão mamária. **O nível A está retratado**, por dois motivos independentes:
 
 1. **Reuso na seleção.** O codificador RAD-DINO de todas as sondas de RX foi escolhido comparando
