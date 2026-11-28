@@ -367,7 +367,7 @@ class TestConvert:
 # --------------------------------------------------------------------------- plano
 @pytest.fixture(scope="module")
 def jobs(ce):
-    return ce.all_jobs(list(ce.SPECS), "pending", None)
+    return ce.all_jobs([*ce.SPECS, ce.MAMMO], "pending", None)
 
 
 class TestPlanItems:
@@ -525,7 +525,12 @@ class TestFlip:
                 assert a == b
         load_plan(plan)  # itens 'measure' válidos (pesos, treino, linhagem)
 
-    def test_flip_refuses_key_outside_lineage(self, ce, plan, tmp_path):
+    def test_flip_refuses_key_outside_lineage(self, ce, plan, tmp_path, monkeypatch):
+        from radiologyai.evidence import leakage
+
+        datasets = dict(leakage.DATASETS)
+        datasets.pop("chexpert-test")
+        monkeypatch.setattr(leakage, "DATASETS", datasets)
         self._touch_preds(ce, tmp_path / "preds", "chexpert-test")
         before = plan.read_text(encoding="utf-8")
         assert ce.flip_to_measure(plan, ["chexpert-test"], tmp_path / "preds") == 2

@@ -66,7 +66,15 @@ DATASETS: dict[str, DatasetInfo] = {
         DatasetInfo("padchest", note="PadChest (Hospital San Juan, Alicante)"),
         DatasetInfo("chexpert", note="CheXpert (Stanford)"),
         DatasetInfo("chexpert-valid", ("chexpert",), "validação oficial do CheXpert"),
+        DatasetInfo(
+            "chexpert-test", ("chexpert",), "teste oficial do CheXpert (500 estudos, 5 radiologistas)"
+        ),
         DatasetInfo("mimic-cxr", note="MIMIC-CXR (BIDMC)"),
+        DatasetInfo(
+            "mimic-cxr-test-radiologist",
+            ("mimic-cxr",),
+            "teste do MIMIC-CXR-JPG com laudos anotados por um radiologista",
+        ),
         DatasetInfo("openi", note="Open-i / Indiana University"),
         DatasetInfo("vindr-cxr"),
         DatasetInfo("brax", note="BRAX (Hospital Israelita Albert Einstein, São Paulo)"),
