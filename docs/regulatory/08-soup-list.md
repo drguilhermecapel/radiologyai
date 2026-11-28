@@ -3,7 +3,7 @@ doc_id: REG-08
 title: Lista SOUP (Software of Unknown Provenance)
 status: GERADO AUTOMATICAMENTE — não editar à mão
 generated_by: scripts/soup.py
-source_commit: 8554c64
+source_commit: 0b5c9cd
 ---
 
 # Lista SOUP
@@ -24,7 +24,7 @@ anomalias publicadas (CVE/OSV) e avaliação de impacto a cada atualização.
 | `fastapi` | `fastapi>=0.110,<1` | 0.165.0 | api | não | Camada de API REST |
 | `python-multipart` | `python-multipart>=0.0.9` | 0.0.34 | api | não | Upload de arquivos na API |
 | `uvicorn` | `uvicorn[standard]>=0.29` | 0.54.0 | api | não | Servidor ASGI |
-| `numpy` | `numpy>=2.0,<3` | 2.4.6 | core | **sim** | Aritmética de arrays em todo o pipeline de imagem e métricas |
+| `numpy` | `numpy>=2.0,<2.5` | 2.4.6 | core | **sim** | Aritmética de arrays em todo o pipeline de imagem e métricas |
 | `pydantic` | `pydantic>=2.7,<3` | 2.14.4 | core | **sim** | Validação de contratos de dados (model cards, metadados, resultados) |
 | `pydantic-settings` | `pydantic-settings>=2.3,<3` | 2.16.3 | core | não | Carga de configuração a partir do ambiente |
 | `pydicom` | `pydicom>=3.0.1,<4` | 3.0.2 | core | **sim** | Parsing de DICOM, acesso a tags e des-identificação |

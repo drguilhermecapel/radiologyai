@@ -194,8 +194,8 @@ export interface paths {
          * Verify
          * @description Recalcula a cadeia inteira; aponta o primeiro evento adulterado ou elo quebrado.
          *
-         *     Compara também com o último checkpoint externo (fora do banco):
-         *     eventos recentes apagados reprovam a verificação.
+         *     Confere também TODOS os checkpoints externos (fora do banco) contra o banco
+         *     (REQ-196): eventos apagados, truncados e regravados ou forjados reprovam.
          */
         get: operations["verify_api_v1_audit_verify_get"];
         put?: never;
