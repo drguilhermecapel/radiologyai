@@ -24,6 +24,13 @@ def guard(monkeypatch, tmp_path):
     monkeypatch.setattr(module, "SRC", src)
     module.tmp_repo = tmp_path
     module.tmp_src = src
+    # Proveniência é caminho EXISTENTE (REQ-187): os registros citados nos casos abaixo.
+    for rel in (
+        "evidence/measured/tb-shenzhen/xr-probe-tb/tuberculosis.json",
+        "artifacts/eval/run/metrics.json",
+    ):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text("{}", encoding="utf-8")
     return module
 
 
@@ -117,3 +124,46 @@ def test_code_formatting_is_not_a_claim(guard):
         "def f(e):\n    return f\"{e['auroc']:.3f}\"\n", encoding="utf-8"
     )
     assert not guard.rule_1_performance_claims()
+
+
+# Auditoria de main (achado F9): formas que escapavam do R1 por palavra-chave, distância
+# de 40 caracteres, métrica fora da lista ou documento isento.
+EVASIONS = [
+    "AUROC 0,93 (ver HONEST_STATUS)",
+    "AUROC, medida no conjunto externo de validação do hospital parceiro, foi 0,93",
+    "precision 0.91 e recall 0.88",
+    "IoU médio 0,82",
+    "Jaccard 0,71 na validação",
+    "taxa de acerto de 93%",
+    "revocação 0,90",
+    "AUROC 0,93 (`artifacts/eval/inexistente/metrics.json`)",
+    "AUROC 0,93 em dados sintéticos",
+]
+
+
+@pytest.mark.requirement("REQ-187")
+@pytest.mark.parametrize("line", EVASIONS)
+def test_audit_evasions_are_caught(guard, line):
+    assert _md(guard, line)
+
+
+@pytest.mark.requirement("REQ-187")
+def test_honesty_docs_are_not_exempt(guard):
+    (guard.tmp_repo / "HONEST_STATUS.md").write_text("AUROC 0,93 no teste\n", encoding="utf-8")
+    (guard.tmp_repo / "ROADMAP.md").write_text("Dice 0,91 no CAMUS\n", encoding="utf-8")
+    found = {v.path for v in guard.rule_1_performance_claims()}
+    assert found == {"HONEST_STATUS.md", "ROADMAP.md"}
+
+
+@pytest.mark.requirement("REQ-187")
+@pytest.mark.parametrize(
+    "line",
+    [
+        "| `model_registry.json`: `accuracy: 0.92` | fabricado |",
+        "AUROC [IC 95%] por condição",
+        "sensibilidade 0,70 (IC95% 0,55–0,82) — `artifacts/eval/run/metrics.json`",
+        "A AUROC é calculada por bootstrap. A coorte tem 12,5 mil imagens.",
+    ],
+)
+def test_retractions_ci_level_and_sentence_boundary_pass(guard, line):
+    assert not _md(guard, line)

@@ -18,16 +18,17 @@ EVIDENCE_NOTE = (
     "nem validação clínica. O nível de cada (condição, modelo, rótulo) — que decide se um "
     "achado é exibido — está no catálogo, com os registros de evidence/."
 )
-EVIDENCE_LEVELS_URL = "/api/v1/catalog/levels"
+EVIDENCE_LEVELS_URL = "/api/v1/catalog"
 
 
 def _run_time(path: Path) -> tuple[int, str, str]:
     """Chave de ordenação por ``timestamp_utc`` do próprio metrics.json (não pelo nome)."""
-    from datetime import datetime
+    from datetime import UTC, datetime
 
     try:
         stamp = str(json.loads(path.read_text(encoding="utf-8")).get("timestamp_utc") or "")
         parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        parsed = parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
         return 1, parsed.isoformat(), path.parent.name
     except (OSError, ValueError, AttributeError):
         return 0, "", path.parent.name  # sem horário legível: nunca vence um com horário
