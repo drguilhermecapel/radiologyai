@@ -204,7 +204,7 @@ class TestDecodedSizeCap:
     """Tamanho DECODIFICADO conferido pelo cabeçalho antes dos pixels (auditoria F5)."""
 
     @pytest.fixture
-    def small(self, settings, tmp_path):
+    def small(self, settings):
         from radiologyai.persistence.blobs import BlobStore
         from radiologyai.persistence.db import Database
 
@@ -276,7 +276,11 @@ class TestDecodedSizeCap:
         _db, _blobs, tight = small
         platform = Platform.create(tight.model_copy(update={"worker_enabled": False}))
         user = create_user(
-            platform.db, username="tec", full_name="T", role="technician", password="senha-forte-123"
+            platform.db,
+            username="tec",
+            full_name="T",
+            role="technician",
+            password="senha-forte-123",
         )
         token, _ = issue_session(platform.db, user, 1.0)
         p = tmp_path / "big.png"

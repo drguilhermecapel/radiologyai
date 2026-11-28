@@ -26,7 +26,8 @@ Regras:
 * Nenhuma frase afirma normalidade. Sem achados A-C, o laudo diz exatamente
   isso e que ausência de achado sugerido não significa exame normal.
 * ``report_sha256`` é o sha256 do JSON canônico do conteúdo; a assinatura
-  cobre ``report_sha256`` + ``result_sha256`` + signatário + horário.
+  cobre ``report_sha256`` + ``result_sha256`` + signatário + horário (+ nome e
+  registro profissional do signatário na versão 2, REQ-197).
 """
 
 from __future__ import annotations

@@ -5,9 +5,13 @@ Campos de carga que derivam da saída de IA (contagens de achados, estado do
 resultado, estado por modelo, decisões de revisão...) são servidos como ``None``
 a quem não pode ver a saída de IA, e a carga ganha ``shadow_redacted`` com os
 nomes dos campos retidos. O ``record_hash`` do evento redigido (e o
-``prev_hash`` do evento seguinte, que é o mesmo valor) é servido vazio: é o
-sha256 do JSON canônico e, com os demais campos visíveis, permitiria recuperar
-por força bruta um valor redigido de domínio pequeno (ex.: ``n_findings``).
+``prev_hash`` do evento seguinte, que é o mesmo valor) é servido vazio: nos
+eventos do esquema legado (``sha256-v1``) é o sha256 sem chave do JSON canônico
+e, com os demais campos visíveis, permitiria recuperar por força bruta um valor
+redigido de domínio pequeno (ex.: ``n_findings``); nos eventos HMAC (REQ-196) a
+retenção é mantida pela mesma regra.
+
+As próprias leituras são auditadas (``audit.read``, ``audit.verified``).
 
 A redação é só na leitura: o evento gravado e os hashes no banco não mudam e a
 cadeia continua verificável (``/audit/verify`` recalcula a partir do banco, não
@@ -149,8 +153,8 @@ def verify(
 ) -> AuditVerifyOut:
     """Recalcula a cadeia inteira; aponta o primeiro evento adulterado ou elo quebrado.
 
-    Compara também com o último checkpoint externo (fora do banco):
-    eventos recentes apagados reprovam a verificação.
+    Confere também TODOS os checkpoints externos (fora do banco) contra o banco
+    (REQ-196): eventos apagados, truncados e regravados ou forjados reprovam.
     """
     from radiologyai.api.shadow import ai_visible
     from radiologyai.persistence.audit import append_event, verify_chain

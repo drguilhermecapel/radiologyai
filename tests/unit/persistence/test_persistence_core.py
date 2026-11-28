@@ -231,10 +231,11 @@ class TestAuditChainKeyedAndFullyAnchored:
         with db.session() as session:
             return verify_chain(session)
 
-    def test_new_events_use_hmac_scheme(self, db, anchored):
+    @pytest.mark.usefixtures("anchored")
+    def test_new_events_use_hmac_scheme(self, db):
         from sqlalchemy import select
 
-        from radiologyai.persistence.audit import HASH_SCHEME_HMAC, canonical_hash, _fields
+        from radiologyai.persistence.audit import HASH_SCHEME_HMAC, _fields, canonical_hash
         from radiologyai.persistence.models import AuditEvent
 
         self._fill(db, 2)
@@ -245,13 +246,14 @@ class TestAuditChainKeyedAndFullyAnchored:
             assert all(r.record_hash != canonical_hash(_fields(r)) for r in rows)
         assert self._verify(db).ok
 
-    def test_forged_tail_with_public_hash_is_rejected(self, db, anchored):
+    @pytest.mark.usefixtures("anchored")
+    def test_forged_tail_with_public_hash_is_rejected(self, db):
         """Atacante só com o banco forja um evento final com o sha256 público (t_forge)."""
         from datetime import UTC, datetime
 
         from sqlalchemy import select
 
-        from radiologyai.persistence.audit import append_event, canonical_hash, _fields
+        from radiologyai.persistence.audit import _fields, append_event, canonical_hash
         from radiologyai.persistence.models import AuditEvent
 
         self._fill(db, 3)
@@ -281,7 +283,8 @@ class TestAuditChainKeyedAndFullyAnchored:
         append_event(db, "auth.login", actor_username="dr", payload={})
         assert not self._verify(db).ok
 
-    def test_truncate_and_regrow_is_rejected(self, db, anchored):
+    @pytest.mark.usefixtures("anchored")
+    def test_truncate_and_regrow_is_rejected(self, db):
         """Apagar os últimos eventos e deixar a cadeia crescer de novo (t_anchor)."""
         from sqlalchemy import delete
 
@@ -304,7 +307,8 @@ class TestAuditChainKeyedAndFullyAnchored:
         assert not status.ok
         assert "ausente" in status.detail
 
-    def test_empty_database_without_anchor_file_is_ok(self, db, anchored):
+    @pytest.mark.usefixtures("anchored")
+    def test_empty_database_without_anchor_file_is_ok(self, db):
         assert self._verify(db).ok
 
     def test_conflicting_duplicate_anchor_seq_is_rejected(self, db, anchored):
@@ -341,7 +345,9 @@ class TestAuditChainKeyedAndFullyAnchored:
         assert self._verify(db).ok
         self._fill(db, 2)
         status = self._verify(db)
-        assert status.ok and status.events == 5 and status.anchored_seq == 5
+        assert status.ok
+        assert status.events == 5
+        assert status.anchored_seq == 5
         with db.session() as session:
             schemes = [
                 r.hash_scheme
@@ -349,10 +355,11 @@ class TestAuditChainKeyedAndFullyAnchored:
             ]
         assert schemes == [HASH_SCHEME_LEGACY] * 3 + [HASH_SCHEME_HMAC] * 2
 
-    def test_downgrade_to_legacy_after_hmac_is_rejected(self, db, anchored):
+    @pytest.mark.usefixtures("anchored")
+    def test_downgrade_to_legacy_after_hmac_is_rejected(self, db):
         from sqlalchemy import select
 
-        from radiologyai.persistence.audit import canonical_hash, _fields
+        from radiologyai.persistence.audit import _fields, canonical_hash
         from radiologyai.persistence.models import AuditEvent
 
         self._fill(db, 2)

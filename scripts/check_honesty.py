@@ -103,10 +103,7 @@ def has_provenance(line: str) -> bool:
     """A linha cita um caminho de evidência/artefato existente, ou retrata o número?"""
     if RETRACTION.search(line):
         return True
-    for m in PROVENANCE_PATH.finditer(line):
-        if (REPO / m["path"].rstrip("/.")).exists():
-            return True
-    return False
+    return any((REPO / m["path"].rstrip("/.")).exists() for m in PROVENANCE_PATH.finditer(line))
 
 
 class _Provenance:
@@ -130,7 +127,9 @@ TABLE_NUMBER = re.compile(NUMBER)
 
 
 #: Nível de confiança do intervalo ("IC 95%", "95% CI", "IC95%") não é resultado medido.
-CI_LEVEL = re.compile(r"\b(?:IC|CI)\s*(?:de\s*)?\d{2}(?:[.,]\d+)?\s*%|\b\d{2}\s*%\s*(?:IC|CI)\b", re.I)
+CI_LEVEL = re.compile(
+    r"\b(?:IC|CI)\s*(?:de\s*)?\d{2}(?:[.,]\d+)?\s*%|\b\d{2}\s*%\s*(?:IC|CI)\b", re.I
+)
 
 
 def claims_in_line(line: str, *, phrases: bool = True) -> bool:

@@ -5,8 +5,11 @@
   achado; grava ``content_json`` e ``report_sha256``. Laudo novo = linha nova.
 * ``sign_report``: exige que o signatário reenvie os DOIS hashes que viu
   (``report_sha256`` e ``result_sha256``) e a própria senha; todos os achados
-  do laudo precisam estar revisados. A assinatura é um hash sobre esses dois
-  valores + signatário + horário; qualquer divergência posterior a invalida.
+  do laudo precisam estar revisados. A assinatura é um HMAC sobre esses dois
+  valores + signatário + horário + nome e registro profissional congelados na
+  assinatura (v2, REQ-197); qualquer divergência posterior a invalida.
+* Assinatura e emissão reconferem suspensões (REQ-193) e o nível corrente: achado
+  rebaixado a D depois do laudo recusa a operação (REQ-198).
 * Suspensão de decisão (REQ-193) criada DEPOIS do laudo: o laudo que ainda traz a
   decisão do trio suspenso não é assinado nem emitido (``stale_holds``); cria-se um
   laudo novo, que sai só com o escore.
