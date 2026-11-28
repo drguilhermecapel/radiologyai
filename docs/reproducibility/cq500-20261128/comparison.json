@@ -1,0 +1,245 @@
+{
+  "format": "radiologyai.cq500.replication-comparison/v1",
+  "status": "DECISION_DIFFERENCE_LOCALIZED_CAUSE_UNRESOLVED",
+  "reviewed_at_utc": "2026-11-28T17:34:46.923380+00:00",
+  "canonical_main_commit_at_review": "87653e5e940c497eeb9506f02b950f6efd96b5ce",
+  "pr57": {
+    "record_file": "records/pr57.json",
+    "source_url": "https://github.com/drguilhermecapel/radiologyai/blob/87653e5e940c497eeb9506f02b950f6efd96b5ce/evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json",
+    "file_sha256": "83d424932939ad0e35bb97984f0ed0234d31bc86364f6fa68d4ebdcc0f703f48",
+    "git_blob_sha": "2906388fd1c5ff7c9f7792458c6e96690174ef9f",
+    "measurement_commit": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+    "measured_at_utc": "2026-11-28T12:26:36.296969Z",
+    "predictions_sha256": "be72481d9d94b8a4abf8907fa221638d19a5e8cfd34d045362f94b6e4d855cd3",
+    "metrics": {
+      "npv": {
+        "ci_high": 0.851063829787234,
+        "ci_low": 0.6842105263157895,
+        "value": 0.7647058823529411
+      },
+      "ppv": {
+        "ci_high": 1.0,
+        "ci_low": 0.8928571428571429,
+        "value": 0.9655172413793104
+      },
+      "sensitivity": {
+        "ci_high": 0.825,
+        "ci_low": 0.55,
+        "value": 0.7
+      },
+      "specificity": {
+        "ci_high": 1.0,
+        "ci_low": 0.925,
+        "value": 0.975
+      }
+    },
+    "confusion_matrix": {
+      "tp": 28,
+      "fn": 12,
+      "tn": 39,
+      "fp": 1
+    },
+    "passes_protocol": false
+  },
+  "colab": {
+    "record_file": "records/colab.json",
+    "source_url": "https://github.com/drguilhermecapel/radiologyai/blob/244e9913183119a2b2b01f07c4eed1b44354ed74/evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json",
+    "file_sha256": "0b3f044384f7a33fbf6c6f4ee58b89ba8d337da9a97d2a8e2e49253567bab59d",
+    "git_blob_sha": "22a4105e7597bae402ec2efbe535d6c218589c25",
+    "measurement_commit": "bd2efc9c5c46f6b6a76c68b41ce006d6ccdd89ad",
+    "measured_at_utc": "2026-11-28T16:42:03.423882Z",
+    "predictions_sha256": "3c98048fcda5d38a12896a6d7c793685d64eaedde9b3fb3daf3584e6a2adf31a",
+    "metrics": {
+      "npv": {
+        "ci_high": 0.8333333333333334,
+        "ci_low": 0.6778351309707243,
+        "value": 0.75
+      },
+      "ppv": {
+        "ci_high": 1.0,
+        "ci_low": 0.8888888888888888,
+        "value": 0.9642857142857143
+      },
+      "sensitivity": {
+        "ci_high": 0.8,
+        "ci_low": 0.525,
+        "value": 0.675
+      },
+      "specificity": {
+        "ci_high": 1.0,
+        "ci_low": 0.925,
+        "value": 0.975
+      }
+    },
+    "confusion_matrix": {
+      "tp": 27,
+      "fn": 13,
+      "tn": 39,
+      "fp": 1
+    },
+    "passes_protocol": false
+  },
+  "common": {
+    "n_total": 80,
+    "n_positive": 40,
+    "n_negative": 40,
+    "reference_manifest_sha256": "001f18df3c87daa4074e42766e6d9c87a541ab7fb99e2b65339620681bd142e8",
+    "protocol_id": "2026-11-v1",
+    "detection_rule": "volume segmentado de hemorragia >= 0,1 mL (ponto de operação do manifesto)",
+    "model_artifact_hashes": {
+      "Dataset150_icb_v0__checkpoint_final.pth": "ec3631e060dd08e5602093531915e9095a09fe4783b9739603d183ec3ea71033",
+      "Dataset150_icb_v0__dataset.json": "21996c4158b757f97a446cbf681a3239a2cc21a4ca0e762a2582a902761164d8",
+      "Dataset150_icb_v0__plans.json": "a398431826ee81d8715f4ab380c26512615180e831b8e57d9d54ae590c95750a",
+      "Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth": "3489323a4b759506ab46b489eb78b72142f2143aea6e6d828604d754bd7a9270",
+      "Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json": "e804e08ad8912e3a6f541741c8c78799d75acbd3f4f3f18ff5f211bbd3da961a",
+      "Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json": "bfd9ab6cfc0e094ced3aff7d7ad23e00e4d50376110b9fdfce0fbca5564c8ca8"
+    },
+    "six_model_artifact_hashes_equal": true,
+    "same_canonical_reference_manifest": true,
+    "dicom_input_identity_between_runs_verified": false
+  },
+  "canonical_hash_audit": {
+    "reference_and_colab_prediction_hashes_reproduced_before_search": true,
+    "input_origin": "Canonical rows reconstructed from persisted checkpoints plus the final recovered result and selection CSV; both canonical hashes verified before searching.",
+    "canonical_source_file_sha256": "111766f44d53674e855f06c9ac694f03bc5af711325a9df0bd1dd102067e3dd6",
+    "canonical_functions_match_source_ast": true,
+    "search_scope": "Each of the 13 Colab false negatives was changed individually from decision 0 to 1, in memory only.",
+    "n_candidates": 13,
+    "n_exact_matches": 1,
+    "matched_candidate_predictions_sha256": "be72481d9d94b8a4abf8907fa221638d19a5e8cfd34d045362f94b6e4d855cd3",
+    "localized_canonical_decision_difference_count": 1,
+    "reference_label": 1,
+    "colab_decision": 0,
+    "pr57_canonical_decision": 1,
+    "colab_session_containing_case": "first T4 session; part of the initial 57 preserved results",
+    "case_identifiers_in_public_report": false,
+    "private_receipt_file_sha256": "025340c43e3158154ce0f8d33a1c410c942fea9920b4f9ff7d517091b54b83f9",
+    "original_pr57_parquet_available": false,
+    "original_pr57_parquet_recreated": false,
+    "inference_or_measurements_modified": false
+  },
+  "leaf_differences": [
+    {
+      "path": "/inputs/predictions_sha256",
+      "pr57": "be72481d9d94b8a4abf8907fa221638d19a5e8cfd34d045362f94b6e4d855cd3",
+      "colab": "3c98048fcda5d38a12896a6d7c793685d64eaedde9b3fb3daf3584e6a2adf31a"
+    },
+    {
+      "path": "/record/failure_reasons",
+      "pr57": [
+        "limite inferior do IC da sensibilidade 0.5500 < sens_spec_ci_low_min 0.8"
+      ],
+      "colab": [
+        "limite inferior do IC da sensibilidade 0.5250 < sens_spec_ci_low_min 0.8"
+      ]
+    },
+    {
+      "path": "/record/metrics/npv/ci_high",
+      "pr57": 0.851063829787234,
+      "colab": 0.8333333333333334
+    },
+    {
+      "path": "/record/metrics/npv/ci_low",
+      "pr57": 0.6842105263157895,
+      "colab": 0.6778351309707243
+    },
+    {
+      "path": "/record/metrics/npv/value",
+      "pr57": 0.7647058823529411,
+      "colab": 0.75
+    },
+    {
+      "path": "/record/metrics/ppv/ci_low",
+      "pr57": 0.8928571428571429,
+      "colab": 0.8888888888888888
+    },
+    {
+      "path": "/record/metrics/ppv/value",
+      "pr57": 0.9655172413793104,
+      "colab": 0.9642857142857143
+    },
+    {
+      "path": "/record/metrics/sensitivity/ci_high",
+      "pr57": 0.825,
+      "colab": 0.8
+    },
+    {
+      "path": "/record/metrics/sensitivity/ci_low",
+      "pr57": 0.55,
+      "colab": 0.525
+    },
+    {
+      "path": "/record/metrics/sensitivity/value",
+      "pr57": 0.7,
+      "colab": 0.675
+    },
+    {
+      "path": "/record/provenance/created_at",
+      "pr57": "2026-11-28T12:26:36.296969Z",
+      "colab": "2026-11-28T16:42:03.423882Z"
+    },
+    {
+      "path": "/record/provenance/git_sha",
+      "pr57": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "colab": "bd2efc9c5c46f6b6a76c68b41ce006d6ccdd89ad"
+    },
+    {
+      "path": "/report/npv/ci_high",
+      "pr57": 0.851063829787234,
+      "colab": 0.8333333333333334
+    },
+    {
+      "path": "/report/npv/ci_low",
+      "pr57": 0.6842105263157895,
+      "colab": 0.6778351309707243
+    },
+    {
+      "path": "/report/npv/value",
+      "pr57": 0.7647058823529411,
+      "colab": 0.75
+    },
+    {
+      "path": "/report/ppv/ci_low",
+      "pr57": 0.8928571428571429,
+      "colab": 0.8888888888888888
+    },
+    {
+      "path": "/report/ppv/value",
+      "pr57": 0.9655172413793104,
+      "colab": 0.9642857142857143
+    },
+    {
+      "path": "/report/sensitivity/ci_high",
+      "pr57": 0.825,
+      "colab": 0.8
+    },
+    {
+      "path": "/report/sensitivity/ci_low",
+      "pr57": 0.55,
+      "colab": 0.525
+    },
+    {
+      "path": "/report/sensitivity/value",
+      "pr57": 0.7,
+      "colab": 0.675
+    }
+  ],
+  "interpretation": [
+    "Both executions fail the same prespecified protocol; no level promotion is justified.",
+    "An exact canonical hash match localizes one binary decision difference; it does not recover original parquet bytes or segmentation volumes.",
+    "The dataset hash covers reference-manifest fields, not DICOM pixels or the selected series.",
+    "The difference was already present in the first T4 session and is not the final L4 recovery case.",
+    "The two results use the same reference cohort and must not be counted as independent validation cohorts."
+  ],
+  "remaining_evidence_needed": [
+    "Original per-exam output and input_sha256 for the localized case from the PR57 execution.",
+    "Selected DICOM series, raw bleed volume, applicability/abstention details, and software/hardware from that execution.",
+    "Compare these artifacts to the preserved Colab result before assigning a root cause or choosing a replacement canonical result."
+  ],
+  "catalog_policy_for_this_change": {
+    "canonical_measured_record_unchanged": true,
+    "ledger_unchanged": true,
+    "levels_json_unchanged": true,
+    "archived_records_outside_catalog_loader": true
+  }
+}
