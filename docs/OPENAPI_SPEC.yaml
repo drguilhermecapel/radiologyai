@@ -3758,9 +3758,9 @@ paths:
       description: 'Recalcula a cadeia inteira; aponta o primeiro evento adulterado ou elo quebrado.
 
 
-        Compara também com o último checkpoint externo (fora do banco):
+        Confere também TODOS os checkpoints externos (fora do banco) contra o banco
 
-        eventos recentes apagados reprovam a verificação.'
+        (REQ-196): eventos apagados, truncados e regravados ou forjados reprovam.'
       operationId: verify_api_v1_audit_verify_get
       responses:
         '200':

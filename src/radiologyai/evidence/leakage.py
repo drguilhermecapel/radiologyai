@@ -67,7 +67,9 @@ DATASETS: dict[str, DatasetInfo] = {
         DatasetInfo("chexpert", note="CheXpert (Stanford)"),
         DatasetInfo("chexpert-valid", ("chexpert",), "validação oficial do CheXpert"),
         DatasetInfo(
-            "chexpert-test", ("chexpert",), "teste oficial do CheXpert (500 estudos, 5 radiologistas)"
+            "chexpert-test",
+            ("chexpert",),
+            "teste oficial do CheXpert (500 estudos, 5 radiologistas)",
         ),
         DatasetInfo("mimic-cxr", note="MIMIC-CXR (BIDMC)"),
         DatasetInfo(
