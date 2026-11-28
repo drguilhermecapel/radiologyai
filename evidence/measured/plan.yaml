@@ -4972,11 +4972,7 @@ jobs:
     # PRÉ-ESPECIFICADO em 2026-11-28, antes de qualquer predição do monai-breast-density no
     # CBIS-DDSM. Passa a 'measure' só depois de este item estar commitado e as predições
     # completas; nada abaixo muda depois de ver resultados.
-    status: pending
-    reason: >-
-      pré-registro: seleção, desfecho e escore fixados antes da inferência; aguarda o commit
-      deste item e a inferência completa das 300 imagens da seleção (nenhuma métrica
-      calculada).
+    status: measure
     endpoint: discrimination
     model_id: monai-breast-density
     dataset_id: cbis-ddsm
