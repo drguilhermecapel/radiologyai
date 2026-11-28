@@ -129,6 +129,7 @@ validação clínica**.
 | Lesão hepática maligna / `us-probe-liver-lesion-malignancy` | Zenodo 7272660, interno, `known` | AUROC 0,811 [0,609; 0,848], n=362 — `evidence/measured/liver-lesion-us-7272660/us-probe-liver-lesion-malignancy/liver_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
 | FE reduzida / `medsam2-echo-lv` (sem prompt) | CAMUS, externo, `possible` | ICC 0,000 [−0,031; 0,017], n=100 — `evidence/measured/camus/medsam2-echo-lv/lv_ef.prompt_free.json` | sem a caixa do usuário a FE não concorda com a referência |
 | Câncer de mama / `mammoscreen` (`mammoscreen@cmmd`) | CMMD (TCIA, biópsia), externo, treino sem sobreposição | AUROC 0,790 [0,715; 0,859], metade de teste n=156 mamas (75 malignas) — `evidence/measured/cmmd/mammoscreen/malignancy.json` | **refuta** `mg.breast_cancer` pela regra do protocolo (AUROC < 0,80 e limite inferior < 0,75); só mede benigno x maligno em lesões biopsiadas, não rastreamento |
+| Densidade mamária / `monai-breast-density` (`monai-breast-density@cbis-ddsm`) | CBIS-DDSM (TCIA, filme digitalizado dos anos 1990, leitura única de densidade), externo: treino só com dados da Mayo Clinic (arXiv:2202.08238 §2) | AUROC 0,929 [0,887; 0,964] para densa (C/D) x não densa (A/B), metade de teste n=150 pacientes (69 densas); ECE 0,25 após calibração — `evidence/measured/cbis-ddsm/monai-breast-density/density.json` | passa a barra do protocolo, mas `mg.breast_density` fica em **D**: o manifesto restringe o modelo ao modo pesquisa (o bundle MONAI declara "not to be used for diagnostic purposes"); população enriquecida com lesão, sem idade (portão de adulto dispensado só por idade ausente), BI-RADS anterior a 2013; probabilidade mal calibrada |
 
 **Reprodução CQ500 de 28/11/2026:** uma execução Colab posterior também reprovou o protocolo; a diferença foi localizada em uma decisão binária por correspondência exata do hash canônico. A causa da divergência de inferência permanece aberta. Os dois registros e os limites da conciliação estão na [auditoria de reprodução](docs/reproducibility/cq500-20261128/README.md). O catálogo mantém o registro do PR #57, sem contar essa reprodução como nova coorte.
 
@@ -394,7 +395,6 @@ incompleto). Itens excluídos do plano (provas de caminho, calibração de port�
 fumaça, `mammoscreen@rsna-screening-mammo` por ter sido treinado no próprio conjunto) e o motivo de
 cada um estão no ledger.
 
-- Pré-registro aguardando inferência: `monai-breast-density@cbis-ddsm`.
 - **Aguardam credenciamento pessoal do responsável** (VinDr-CXR e MIMIC-CXR-JPG na PhysioNet,
   CheXpert na Stanford AIMI, RSNA no Kaggle): 301 itens pré-especificados em 2026-11-28 por
   `scripts/credentialed/cred_evidence.py plan`, antes de qualquer acesso ao dado. Nenhum foi medido;

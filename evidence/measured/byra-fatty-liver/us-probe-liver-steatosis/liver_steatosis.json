@@ -111,10 +111,10 @@
     "population": "Byra et al. 2018, 55 pacientes obesos graves (pré-bariátrica), um centro",
     "provenance": {
       "command": "evidence_run.py --plan evidence/measured/plan.yaml --job us-probe-liver-steatosis@byra-fatty-liver",
-      "created_at": "2026-11-28T12:17:17.035834Z",
+      "created_at": "2026-11-28T19:08:32.588484Z",
       "dataset_id": "byra-fatty-liver",
       "dataset_sha256": "36b325fab3a7920a1653ab61187df6059a24f1f6e7e965be360de72355c79860",
-      "git_sha": "bb306f87430ad5344f101990a57ceaf4d92c97d2",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
       "weights_sha256":
 {
