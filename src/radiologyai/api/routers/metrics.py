@@ -12,6 +12,26 @@ from radiologyai.api.schemas import MetricsOut
 
 router = APIRouter(tags=["metrics"])
 
+#: O número servido aqui é medição de uma execução; o nível de evidência mora no catálogo.
+EVIDENCE_NOTE = (
+    "Medição de uma única execução de avaliação (artifacts/eval); NÃO é nível de evidência "
+    "nem validação clínica. O nível de cada (condição, modelo, rótulo) — que decide se um "
+    "achado é exibido — está no catálogo, com os registros de evidence/."
+)
+EVIDENCE_LEVELS_URL = "/api/v1/catalog/levels"
+
+
+def _run_time(path: Path) -> tuple[int, str, str]:
+    """Chave de ordenação por ``timestamp_utc`` do próprio metrics.json (não pelo nome)."""
+    from datetime import datetime
+
+    try:
+        stamp = str(json.loads(path.read_text(encoding="utf-8")).get("timestamp_utc") or "")
+        parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        return 1, parsed.isoformat(), path.parent.name
+    except (OSError, ValueError, AttributeError):
+        return 0, "", path.parent.name  # sem horário legível: nunca vence um com horário
+
 
 @router.get("/metrics", response_model=MetricsOut, openapi_extra=perm(PUBLIC))
 def metrics(request: Request) -> MetricsOut:
@@ -32,7 +52,9 @@ def metrics(request: Request) -> MetricsOut:
             ),
             how_to_produce="radiologyai evaluate --card <id> --manifest <csv> --data-root <dir>",
         )
-    latest = json.loads(runs[-1].read_text(encoding="utf-8"))
+    # A execução mais recente pelo horário gravado nela; o nome do diretório começa
+    # pelo id do modelo e não ordena no tempo.
+    latest = json.loads(max(runs, key=_run_time).read_text(encoding="utf-8"))
     return MetricsOut(
         measured=True,
         run_id=latest["run_id"],
@@ -45,6 +67,9 @@ def metrics(request: Request) -> MetricsOut:
         subgroups=latest["subgroups"],
         limitations=latest["limitations"],
         provenance=latest["environment"],
+        timestamp_utc=latest.get("timestamp_utc"),
+        evidence_note=EVIDENCE_NOTE,
+        evidence_levels_url=EVIDENCE_LEVELS_URL,
     )
 
 

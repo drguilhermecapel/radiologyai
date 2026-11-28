@@ -77,8 +77,13 @@ def events(
     after_seq: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> AuditListOut:
-    """Eventos em ordem de sequência; reconstrói decisões por ``subject_id``."""
+    """Eventos em ordem de sequência; reconstrói decisões por ``subject_id``.
+
+    A própria leitura é auditada (``audit.read``, depois da consulta: não aparece na
+    página que a originou).
+    """
     from radiologyai.api.shadow import ai_visible
+    from radiologyai.persistence.audit import append_event
 
     redact = not ai_visible(platform, principal)
     query = select(AuditEvent).where(AuditEvent.seq > after_seq)
@@ -119,6 +124,21 @@ def events(
             )
             for r in rows
         )
+    append_event(
+        platform.db,
+        "audit.read",
+        actor_id=principal.user_id,
+        actor_username=principal.username,
+        subject_type="audit",
+        payload={
+            "filter_event": event,
+            "filter_subject_id": subject_id,
+            "after_seq": after_seq,
+            "limit": limit,
+            "returned": len(items),
+            "redacted": redact,
+        },
+    )
     return AuditListOut(items=items, next_after_seq=items[-1].seq if len(items) == limit else None)
 
 
@@ -133,7 +153,7 @@ def verify(
     eventos recentes apagados reprovam a verificação.
     """
     from radiologyai.api.shadow import ai_visible
-    from radiologyai.persistence.audit import verify_chain
+    from radiologyai.persistence.audit import append_event, verify_chain
 
     last_hash = None
     with platform.db.session() as session:
@@ -148,6 +168,15 @@ def verify(
                 last.event, json.loads(last.payload_json)
             ):
                 last_hash = WITHHELD_HASH
+    # Auditada DEPOIS do cálculo: o resultado servido descreve a cadeia sem este evento.
+    append_event(
+        platform.db,
+        "audit.verified",
+        actor_id=principal.user_id,
+        actor_username=principal.username,
+        subject_type="audit",
+        payload={"ok": status.ok, "events": status.events, "broken_at_seq": status.broken_at_seq},
+    )
     return AuditVerifyOut(
         ok=status.ok,
         events=status.events,

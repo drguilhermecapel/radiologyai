@@ -10,6 +10,8 @@
   do limiar é ``decision.below_threshold`` (não exclui a condição). A decisão
   FINAL do médico (aceite, emenda, rejeição) vai em avaliação própria.
 * Quando modelos roteados não concluíram, o SR diz isso em texto.
+* O primeiro grupo do conteúdo é uma ``TextEvaluation`` com o aviso de uso
+  exclusivo em pesquisa (``HEADER_PT`` + aviso do resultado).
 * Os UIDs do SR/SEG derivam deterministicamente do id do laudo.
 * O SR só existe para estudo DICOM: as imagens de origem são a evidência.
 """
@@ -136,8 +138,23 @@ def build_sr(
         )
     context = ObservationContext(observer_person_context=person, observer_device_context=device)
 
-    groups = []
-    from radiologyai.reporting.content import export_codes
+    from radiologyai.reporting.content import HEADER_PT, export_codes
+
+    # Primeiro item do conteúdo: aviso de uso exclusivo em pesquisa, em texto, para que
+    # o PACS/visualizador o mostre junto dos achados (não só em SeriesDescription).
+    groups = [
+        MeasurementsAndQualitativeEvaluations(
+            tracking_identifier=TrackingIdentifier(
+                uid=_uid(content.analysis_id, "disclaimer"), identifier="uso-exclusivo-pesquisa"
+            ),
+            text_evaluations=[
+                TextEvaluation(
+                    name=private("research-only-disclaimer", "Research use only disclaimer"),
+                    value=f"{HEADER_PT}. {content.disclaimer}"[:1024],
+                )
+            ],
+        )
+    ]
 
     for f in content.findings:
         model_code, final_code = export_codes(f)
