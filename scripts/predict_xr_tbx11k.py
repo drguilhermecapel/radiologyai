@@ -263,6 +263,8 @@ def tb_type(xml_text: str) -> str:
     names = set(re.findall(r"<name>\s*([A-Za-z]+)\s*</name>", xml_text))
     active = "ActiveTuberculosis" in names
     latent = "ObsoletePulmonaryTuberculosis" in names
+    if not names:
+        return "no_box"
     return {(True, False): "active", (False, True): "latent", (True, True): "active+latent"}.get(
         (active, latent), "other:" + "+".join(sorted(names))
     )
@@ -533,7 +535,10 @@ def plan_job(status: str, reason: str | None, overlap_note: str) -> dict[str, An
             "aplica às classes saudável e doente sem TB não está detalhado: declarado 'other'.",
             "Negativos incluem 'doente sem TB' (metade dos não TB): mais difícil que normal x TB. "
             "TB latente (pasta tb/, caixas 'ObsoletePulmonaryTuberculosis') conta como positiva.",
-            "Imagem = paciente ('each X-ray belongs to a unique person', artigo §3.1.2).",
+            "Imagem = paciente ('each X-ray belongs to a unique person', artigo §3.1.2); mas "
+            "126 imagens 'doente sem TB' do trainval são cópias exatas de pixels de outras "
+            "(removidas; selection.meta.json), o que contradiz parcialmente a afirmação: "
+            "repetição de paciente entre imagens distintas não pode ser excluída.",
             "Imagens redimensionadas pelos autores para 512x512 sem manter a proporção (originais "
             "~3000 px, ex. 1761x2022 no XML): geometria distorcida em relação ao treino da sonda.",
             "Sem idade, sexo nem incidência no arquivo (o artigo cita idade e sexo, não "
@@ -565,7 +570,11 @@ def overlap_note(dest: Path) -> str:
         f"{rep['n_overlap']} de {rep['n_trainval']} imagens do trainval com r >= {R_MIN} "
         f"(removidas); controle positivo extra/mc+shenzhen: {c['matched_same_id']}/{c['n']} "
         f"casadas com a imagem local de mesmo id (r mínimo {c['r_min']}); maior r do "
-        f"trainval {rep['trainval_r_quantiles']['1.0']} (overlap.json do cache)"
+        f"trainval {rep['trainval_r_quantiles']['1.0']} (overlap.json do cache). Limiar "
+        "revisado de 0,95 para 0,99 antes de qualquer predição: a 0,95 marcava 88 imagens, todas "
+        "falsos positivos (uma imagem do Shenzhen 'casava' com até 9; par de maior r "
+        "visivelmente de outra pessoa; overlap.r095.json). Hospitais do TBX11K não nomeados: "
+        "o mesmo paciente em outra radiografia não pode ser excluído."
     )
 
 

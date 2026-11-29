@@ -16701,3 +16701,65 @@ jobs:
       modelos neste conjunto.
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  # ------------------------------------------------------------------ TBX11K (TB)
+  # Gerado por scripts/predict_xr_tbx11k.py plan (pré-especificação, 2026-11-29).
+  - id: xr-probe-tb@tbx11k
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xr-probe-tb
+    dataset_id: tbx11k
+    label: tuberculosis
+    condition_id: cxr.tuberculosis
+    predictions: xr-probe-tb/tbx11k/evidence.parquet
+    label_column: tuberculosis
+    score_scale: logit
+    training_data:
+    - tb-shenzhen
+    - mimic-cxr
+    - chexpert
+    - nih-cxr14
+    - padchest
+    - brax
+    selection_data:
+    - tb-shenzhen
+    - tb-montgomery
+    - fracatlas
+    - grazpedwri-dx-sample
+    reference_standard: other
+    population: 'TBX11K (Liu et al., CVPR 2020; CC BY 4.0): RX de tórax de hospitais chineses não nomeados,
+      redimensionados pelos autores para 512x512; lists/TBX11K_trainval.txt (train 6600 + val 1800; teste
+      com rótulo oculto fora; imgs/extra fora), menos duplicatas exatas e sobreposições confirmadas com
+      Shenzhen/Montgomery (selection.meta.json). TB (ativa, latente, ativa+latente) x não TB (saudável +
+      doente sem TB)'
+    weights:
+      encoder: /root/medai-cache/weights/registry/xr-probe-tb/model.safetensors
+      encoder_config: /root/medai-cache/weights/registry/xr-probe-tb/config.json
+      probe: /root/medai-cache/weights/registry/xr-probe-tb/probe.safetensors
+    manifest: xr-probe-tb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_tbx11k.py), antes de qualquer predição neste conjunto.
+    - 'Referência: segundo o artigo (§3.1.3), toda imagem foi ''definitivamente testada pelo padrão-ouro
+      (microbiologia)'' e anotada por radiologistas; como isso se aplica às classes saudável e doente sem
+      TB não está detalhado: declarado ''other''.'
+    - 'Negativos incluem ''doente sem TB'' (metade dos não TB): mais difícil que normal x TB. TB latente
+      (pasta tb/, caixas ''ObsoletePulmonaryTuberculosis'') conta como positiva.'
+    - 'Imagem = paciente (''each X-ray belongs to a unique person'', artigo §3.1.2); mas 126 imagens ''doente
+      sem TB'' do trainval são cópias exatas de pixels de outras (removidas; selection.meta.json), o que
+      contradiz parcialmente a afirmação: repetição de paciente entre imagens distintas não pode ser excluída.'
+    - 'Imagens redimensionadas pelos autores para 512x512 sem manter a proporção (originais ~3000 px, ex.
+      1761x2022 no XML): geometria distorcida em relação ao treino da sonda.'
+    - 'Sem idade, sexo nem incidência no arquivo (o artigo cita idade e sexo, não distribuídos): o portão
+      adult_only/views do manifesto recusaria toda imagem por dado ausente; análise primária sem portões,
+      como nas medições Shenzhen/Montgomery; decisões dos portões registradas no parquet. Possível presença
+      de crianças não conferida.'
+    - 'Sobreposição com Shenzhen/Montgomery: 0 de 8400 imagens do trainval com r >= 0.99 (removidas); controle
+      positivo extra/mc+shenzhen: 400/400 casadas com a imagem local de mesmo id (r mínimo 0.9999); maior
+      r do trainval 0.9657 (overlap.json do cache). Limiar revisado de 0,95 para 0,99 antes de qualquer
+      predição: a 0,95 marcava 88 imagens, todas falsos positivos (uma imagem do Shenzhen ''casava'' com
+      até 9; par de maior r visivelmente de outra pessoa; overlap.r095.json). Hospitais do TBX11K não nomeados:
+      o mesmo paciente em outra radiografia não pode ser excluído.'
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (tb-shenzhen, mimic-cxr, chexpert, nih-cxr14, padchest, brax)'
+    - Sonda escolhida antes de qualquer medição no TBX11K; o TBX11K não entrou na seleção do codificador
+      nem no ajuste da sonda.
