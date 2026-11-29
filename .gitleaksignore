@@ -6,3 +6,7 @@
 90816dfc3b36f8474c8cb923f7fd89618886eade:tests/unit/persistence/test_persistence_core.py:generic-api-key:89
 90816dfc3b36f8474c8cb923f7fd89618886eade:tests/unit/persistence/test_persistence_core.py:generic-api-key:109
 c763d4f07d39a51850bcb281b3dc13ed99b7a36e:src/radiologyai/analysis/biomarkers/ct.py:generic-api-key:382
+# Falsos positivos verificados (2026-11-28): senhas fictícias de teste (PR #59).
+0b5c9cd692543e53fa2130f7fe72b71bb6500eb8:tests/unit/interop/test_interop_ingest.py:generic-api-key:283
+8c955cb7a00c2965afdae6711c8ade1d46e723bd:tests/unit/interop/test_interop_ingest.py:generic-api-key:279
+8c955cb7a00c2965afdae6711c8ade1d46e723bd:tests/integration/test_audit_fixes_main.py:generic-api-key:16

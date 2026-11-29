@@ -126,6 +126,40 @@ class TestMetricsNeverFabricated:
         assert body["provenance"]["git_sha"] == "abc123"
         assert body["limitations"]
 
+    def test_latest_run_is_chosen_by_recorded_timestamp(self, platform_settings, tmp_path):
+        """O nome do diretório começa pelo modelo: a ordem alfabética não é a temporal."""
+        root = tmp_path / "eval2"
+        for name, stamp, auroc in (
+            ("a-modelo__20261001T000000Z", "2026-10-01T00:00:00+00:00", 0.61),
+            ("z-modelo__20260101T000000Z", "2026-01-01T00:00:00+00:00", 0.99),
+        ):
+            (root / name).mkdir(parents=True)
+            (root / name / "metrics.json").write_text(
+                json.dumps(
+                    {
+                        "run_id": name,
+                        "timestamp_utc": stamp,
+                        "model": {"card_id": name.split("__")[0]},
+                        "dataset": {"name": "x", "external_to_training_data": True},
+                        "macro_auroc": auroc,
+                        "per_label": {},
+                        "not_evaluated": [],
+                        "subgroups": {},
+                        "limitations": ["x"],
+                        "environment": {},
+                    }
+                ),
+                encoding="utf-8",
+            )
+        body = _client(platform_settings, root).get("/api/v1/metrics").json()
+        assert body["run_id"] == "a-modelo__20261001T000000Z"
+        assert body["macro_auroc"] == 0.61
+
+    def test_number_is_served_with_evidence_note(self, client_with_metrics):
+        body = client_with_metrics.get("/api/v1/metrics").json()
+        assert "NÃO é nível de evidência" in body["evidence_note"]
+        assert body["evidence_levels_url"] == "/api/v1/catalog"
+
     def test_leakage_status_exposed(self, client_with_metrics):
         assert (
             client_with_metrics.get("/api/v1/metrics").json()["external_to_training_data"] is True

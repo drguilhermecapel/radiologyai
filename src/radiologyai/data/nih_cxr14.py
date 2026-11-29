@@ -33,7 +33,8 @@ NO_FINDING = "No Finding"
 
 LIMITATIONS: tuple[str, ...] = (
     "Rótulos minerados por NLP dos laudos, não adjudicados por radiologista; "
-    "a acurácia estimada da rotulagem é de aproximadamente 90%.",
+    "a acurácia estimada da rotulagem, declarada pelos autores do dataset (NÃO VERIFICÁVEL "
+    "por este projeto), é de aproximadamente 90%.",
     "Apenas incidências frontais (PA e AP). Perfil não está representado.",
     "Sem sujeitos pediátricos identificados separadamente.",
     "'Infiltration' do NIH não é diretamente comparável ao rótulo homônimo de "

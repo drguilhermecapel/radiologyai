@@ -5,8 +5,11 @@
   achado; grava ``content_json`` e ``report_sha256``. Laudo novo = linha nova.
 * ``sign_report``: exige que o signatário reenvie os DOIS hashes que viu
   (``report_sha256`` e ``result_sha256``) e a própria senha; todos os achados
-  do laudo precisam estar revisados. A assinatura é um hash sobre esses dois
-  valores + signatário + horário; qualquer divergência posterior a invalida.
+  do laudo precisam estar revisados. A assinatura é um HMAC sobre esses dois
+  valores + signatário + horário + nome e registro profissional congelados na
+  assinatura (v2, REQ-197); qualquer divergência posterior a invalida.
+* Assinatura e emissão reconferem suspensões (REQ-193) e o nível corrente: achado
+  rebaixado a D depois do laudo recusa a operação (REQ-198).
 * Suspensão de decisão (REQ-193) criada DEPOIS do laudo: o laudo que ainda traz a
   decisão do trio suspenso não é assinado nem emitido (``stale_holds``); cria-se um
   laudo novo, que sai só com o escore.
@@ -22,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 from radiologyai.errors import RadiologyAIError
 from radiologyai.reporting.content import (
+    SIGNATURE_VERSION,
     ReportContent,
     ReviewInfo,
     build_report_content,
@@ -47,6 +51,7 @@ __all__ = [
     "ReportStateError",
     "create_report",
     "current_level_fn",
+    "demoted_since",
     "held_fn",
     "integrity",
     "latest_reviews",
@@ -54,6 +59,7 @@ __all__ = [
     "render_document",
     "sign_off",
     "sign_report",
+    "signer_identity",
     "signing_key",
     "stale_holds",
 ]
@@ -151,12 +157,33 @@ def stale_holds(content: ReportContent, held: HoldLookup) -> list[int]:
     ]
 
 
+def demoted_since(
+    content: ReportContent, level: Callable[[str, str, str], EvidenceLevel]
+) -> list[int]:
+    """Índices dos achados do laudo cujo nível efetivo AGORA é D (rebaixado depois do laudo)."""
+    from radiologyai.catalog.schema import EvidenceLevel
+
+    return [
+        f.idx
+        for f in content.findings
+        if level(f.condition_id, f.model_id, f.label) == EvidenceLevel.D
+    ]
+
+
 def _refuse_stale(platform: Platform, content: ReportContent, what: str) -> None:
     stale = stale_holds(content, held_fn(platform))
     if stale:
         raise ReportStateError(
             f"achado(s) {stale} deste laudo têm decisão do modelo hoje suspensa (REQ-193); "
             f"o laudo não pode ser {what} — crie um novo laudo, que sai só com o escore"
+        )
+    # Nível reconferido também na assinatura/emissão (REQ-198): achado rebaixado a D
+    # depois do laudo não pode sair num documento — o laudo novo o omite.
+    demoted = demoted_since(content, current_level_fn(platform))
+    if demoted:
+        raise ReportStateError(
+            f"achado(s) {demoted} deste laudo foram rebaixados ao nível D (exploratório) "
+            f"depois do laudo; o laudo não pode ser {what} — crie um novo laudo"
         )
 
 
@@ -281,6 +308,9 @@ def integrity(report: Report, analysis: Analysis, key: bytes | None = None) -> I
                 signer_id=str(report.signed_by),
                 signed_at=report.signed_at,
                 key=key,
+                version=report.signature_version or 1,
+                signer_name=report.signer_name,
+                signer_professional_id=report.signer_professional_id,
             )
         )
         signature = (
@@ -314,12 +344,15 @@ def sign_report(
     from sqlalchemy import update
 
     from radiologyai.persistence.audit import append_event
-    from radiologyai.persistence.models import Analysis, Report, utcnow
+    from radiologyai.persistence.models import Analysis, Report, User, utcnow
 
     with platform.db.session() as session:
         report = session.get(Report, report_id)
         if report is None:
             raise ReportStateError(f"laudo {report_id} inexistente")
+        signer = session.get(User, user_id)
+        if signer is None:
+            raise ReportStateError(f"signatário {user_id} inexistente")
         if report.signed_at is not None:
             raise ReportStateError("laudo já assinado; crie um novo laudo para alterações")
         if report_sha256 != report.report_sha256 or result_sha256 != report.result_sha256:
@@ -341,6 +374,9 @@ def sign_report(
                 "revise todos antes de assinar"
             )
         signed_at = utcnow()
+        # Identidade congelada na assinatura (REQ-197): mudanças posteriores no cadastro
+        # não alteram quem consta no laudo assinado; o HMAC v2 cobre nome e registro.
+        signer_name, signer_pid = signer.full_name, signer.professional_id
         sig = signature_digest(
             report_id=report.id,
             report_sha256=report.report_sha256,
@@ -348,6 +384,9 @@ def sign_report(
             signer_id=user_id,
             signed_at=signed_at,
             key=key,
+            version=SIGNATURE_VERSION,
+            signer_name=signer_name,
+            signer_professional_id=signer_pid,
         )
         won = session.execute(
             update(Report)
@@ -357,7 +396,14 @@ def sign_report(
                 Report.report_sha256 == report_sha256,
                 Report.result_sha256 == result_sha256,
             )
-            .values(signed_by=user_id, signed_at=signed_at, signature_sha256=sig)
+            .values(
+                signed_by=user_id,
+                signed_at=signed_at,
+                signature_sha256=sig,
+                signer_name=signer_name,
+                signer_professional_id=signer_pid,
+                signature_version=SIGNATURE_VERSION,
+            )
             .execution_options(synchronize_session=False)
         )
         if won.rowcount != 1:  # type: ignore[attr-defined]
@@ -378,6 +424,22 @@ def sign_report(
         )
 
 
+def signer_identity(session: Session, report: Report) -> tuple[str | None, str | None]:
+    """``(nome, registro profissional)`` de quem assinou.
+
+    Assinatura v2 (REQ-197): o instantâneo gravado na assinatura (coberto pelo HMAC).
+    Assinatura v1 (anterior ao instantâneo): o cadastro corrente, como antes.
+    """
+    from radiologyai.persistence.models import User
+
+    if report.signed_by is None:
+        return None, None
+    if (report.signature_version or 1) >= 2:
+        return report.signer_name, report.signer_professional_id
+    user = session.get(User, report.signed_by)
+    return (user.full_name, user.professional_id) if user else (None, None)
+
+
 def sign_off(session: Session, report: Report) -> SignOff:
     from radiologyai.persistence.models import User
     from radiologyai.reporting.pdf import SignOff
@@ -385,12 +447,13 @@ def sign_off(session: Session, report: Report) -> SignOff:
     if report.signed_at is None or report.signed_by is None:
         return SignOff(report_id=report.id, report_sha256=report.report_sha256)
     user = session.get(User, report.signed_by)
+    name, professional_id = signer_identity(session, report)
     return SignOff(
         report_id=report.id,
         report_sha256=report.report_sha256,
-        signer_name=user.full_name if user else None,
+        signer_name=name,
         signer_username=user.username if user else None,
-        professional_id=user.professional_id if user else None,
+        professional_id=professional_id,
         signed_at=report.signed_at.isoformat(),
         signature_sha256=report.signature_sha256,
     )

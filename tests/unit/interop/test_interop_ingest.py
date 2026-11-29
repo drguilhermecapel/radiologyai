@@ -197,3 +197,99 @@ class TestFormats:
             loaded = nib.load(str(copy))
             assert b"FULANO" not in bytes(loaded.header["descrip"])
         assert result.exam_type == "unknown"  # NIfTI sem descrição: um humano escolhe
+
+
+@pytest.mark.requirement("REQ-199")
+class TestDecodedSizeCap:
+    """Tamanho DECODIFICADO conferido pelo cabeçalho antes dos pixels (auditoria F5)."""
+
+    @pytest.fixture
+    def small(self, settings):
+        from radiologyai.persistence.blobs import BlobStore
+        from radiologyai.persistence.db import Database
+
+        tight = settings.model_copy(update={"max_decoded_bytes": 64 * 1024})
+        db = Database(tight.database_url)
+        db.migrate()
+        return db, BlobStore(tight.store_dir), tight
+
+    def test_nifti_gz_bomb_refused_from_header(self, small, tmp_path, monkeypatch):
+        """NIfTI gz minúsculo que declara um volume enorme: recusado sem ler o volume."""
+        nib = pytest.importorskip("nibabel")
+        import numpy as np
+
+        from radiologyai.interop.ingest import DecodedTooLargeError, HumanMeta
+
+        img = nib.Nifti1Image(np.zeros((64, 64, 64), np.int16), np.eye(4))  # 512 KiB
+        p = tmp_path / "bomba.nii.gz"
+        nib.save(img, str(p))
+        assert p.stat().st_size < 64 * 1024  # comprimido cabe; decodificado não
+        monkeypatch.setattr(
+            nib, "save", lambda *_a, **_k: pytest.fail("volume lido antes do limite")
+        )
+        with pytest.raises(DecodedTooLargeError, match="MEDAI_MAX_DECODED_BYTES"):
+            run(small, [("bomba.nii.gz", p)], human=HumanMeta(modality="CT"))
+
+    def test_dicom_header_dims_refused_before_pixel_decode(
+        self, small, tmp_path, cr_dataset, monkeypatch
+    ):
+        from radiologyai.analysis import imaging
+        from radiologyai.interop.ingest import DecodedTooLargeError, dicom_decoded_bytes
+
+        ds = cr_dataset.copy()
+        ds.NumberOfFrames = 4096  # cabeçalho declara muitos quadros
+        assert dicom_decoded_bytes(ds) > 64 * 1024
+        monkeypatch.setattr(
+            imaging, "load_dicom", lambda *_a, **_k: pytest.fail("pixels decodificados")
+        )
+        p = tmp_path / "a.dcm"
+        p.write_bytes(dcm(ds))
+        with pytest.raises(DecodedTooLargeError):
+            run(small, [("a.dcm", p)])
+
+    def test_total_of_upload_is_capped(self, small, tmp_path):
+        from PIL import Image
+
+        from radiologyai.interop.ingest import DecodedTooLargeError
+
+        items = []
+        for i in range(3):  # 3 × 150×150×3 = 202 500 bytes > 64 KiB no total
+            p = tmp_path / f"{i}.png"
+            Image.new("RGB", (150, 150)).save(p)
+            items.append((f"{i}.png", p))
+        with pytest.raises(DecodedTooLargeError):
+            run(small, items)
+
+    def test_within_limit_is_ingested(self, env, tmp_path, cr_dataset):
+        p = tmp_path / "a.dcm"
+        p.write_bytes(dcm(cr_dataset))
+        assert run(env, [("a.dcm", p)]).n_images == 1
+
+    def test_http_status_is_413(self, small, tmp_path):
+        from fastapi.testclient import TestClient
+        from PIL import Image
+
+        from radiologyai.api import create_app
+        from radiologyai.persistence.users import create_user, issue_session
+        from radiologyai.worker.runtime import Platform
+
+        _db, _blobs, tight = small
+        platform = Platform.create(tight.model_copy(update={"worker_enabled": False}))
+        user = create_user(
+            platform.db,
+            username="tec",
+            full_name="T",
+            role="technician",
+            password="senha-forte-123",
+        )
+        token, _ = issue_session(platform.db, user, 1.0)
+        p = tmp_path / "big.png"
+        Image.new("RGB", (200, 200)).save(p)
+        with TestClient(create_app(platform=platform, start_worker=False)) as client:
+            r = client.post(
+                "/api/v1/studies",
+                headers={"Authorization": f"Bearer {token}"},
+                files=[("files", ("big.png", p.read_bytes(), "image/png"))],
+            )
+        assert r.status_code == 413, r.text
+        assert "MEDAI_MAX_DECODED_BYTES" in r.json()["detail"]

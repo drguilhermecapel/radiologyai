@@ -159,13 +159,19 @@ def worklist(
     """Lista de trabalho: estudos com o estado da análise mais recente e da revisão.
 
     Modo silencioso (REQ-195) sem ``shadow:view``: o resumo da análise vem com
-    ``shadow: true`` e sem contagens de achados nem estado do resultado.
+    ``shadow: true`` e sem contagens de achados nem estado do resultado; o
+    ``review_status`` de estudo com análise vem ``None`` e o filtro ``review_status``
+    (exceto ``no_analysis``) é recusado com 403 ``ShadowModeError`` — revisão e
+    assinatura derivam da saída de IA.
     """
     from sqlalchemy import func, select
 
+    from radiologyai.api.shadow import block_ai
     from radiologyai.persistence.models import Analysis, Report, Review, Series, Study
 
     visible = ai_visible(platform, principal)
+    if not visible and review_status not in (None, "no_analysis"):
+        block_ai(platform, principal, action="worklist.review_status_filter")
     latest_id = (
         select(Analysis.id)
         .where(Analysis.study_id == Study.id)
@@ -238,7 +244,7 @@ def worklist(
                         if visible
                         else redact_summary(analysis_summary(session, latest))
                     ),
-                    review_status=review,
+                    review_status=review if visible or latest is None else None,
                 )
             )
     return StudyListOut(items=tuple(items), total=int(total), limit=limit, offset=offset)

@@ -60,6 +60,17 @@ export const pt = {
   "login.failed": "Não foi possível entrar: {detail}",
   "login.noDefault":
     "Não há credencial padrão. Contas são criadas pelo administrador com a CLI (radiologyai users create).",
+  "password.title": "Troque sua senha",
+  "password.required":
+    "Sua senha foi definida pelo administrador e é de uso único. Escolha uma senha nova antes de continuar.",
+  "password.current": "Senha atual",
+  "password.new": "Senha nova",
+  "password.confirm": "Repita a senha nova",
+  "password.submit": "Trocar senha",
+  "password.busy": "Trocando…",
+  "password.mismatch": "A confirmação não confere com a senha nova.",
+  "password.same": "A senha nova deve ser diferente da atual.",
+  "password.failed": "Não foi possível trocar a senha: {detail}",
 
   "exam.cxr": "Radiografia de tórax",
   "exam.msk_xr": "Radiografia musculoesquelética",
@@ -448,6 +459,17 @@ export const en: Messages = {
   "login.failed": "Could not sign in: {detail}",
   "login.noDefault":
     "There are no default credentials. Accounts are created by the administrator with the CLI (radiologyai users create).",
+  "password.title": "Change your password",
+  "password.required":
+    "Your password was set by an administrator and is single-use. Choose a new password before continuing.",
+  "password.current": "Current password",
+  "password.new": "New password",
+  "password.confirm": "Repeat the new password",
+  "password.submit": "Change password",
+  "password.busy": "Changing…",
+  "password.mismatch": "The confirmation does not match the new password.",
+  "password.same": "The new password must differ from the current one.",
+  "password.failed": "Could not change the password: {detail}",
 
   "exam.cxr": "Chest X-ray",
   "exam.msk_xr": "Musculoskeletal X-ray",

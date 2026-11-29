@@ -122,6 +122,13 @@ class MetricsOut(_Out):
     subgroups: dict[str, Any] | None = None
     limitations: list[str] | None = None
     provenance: dict[str, Any] | None = None
+    timestamp_utc: str | None = None
+    evidence_note: str | None = Field(
+        default=None,
+        description="A medição de UMA execução não é nível de evidência: o nível que decide "
+        "se um achado é exibido está no catálogo (evidence_levels_url).",
+    )
+    evidence_levels_url: str | None = None
 
 
 # --------------------------------------------------------------------------- #
@@ -145,6 +152,11 @@ class UserOut(_Out):
     created_at: datetime
     last_login_at: datetime | None
     permissions: tuple[str, ...]
+    must_change_password: bool = Field(
+        default=False,
+        description="Senha de uso único definida por administrador: troca obrigatória "
+        "(POST /auth/password) antes de qualquer outra ação (REQ-200).",
+    )
 
 
 class LoginOut(_Out):
@@ -152,6 +164,11 @@ class LoginOut(_Out):
     token_type: Literal["bearer"] = "bearer"
     expires_at: datetime
     user: UserOut
+
+
+class PasswordChangeIn(_In):
+    current_password: str = Field(min_length=1, max_length=1024)
+    new_password: str = Field(min_length=1, max_length=1024)
 
 
 class UserCreateIn(_In):
@@ -254,7 +271,10 @@ class StudyListItem(_Out):
     created_at: datetime
     n_series: int
     latest_analysis: AnalysisSummary | None
-    review_status: ReviewStatus
+    review_status: ReviewStatus | None = Field(
+        description="Estado da revisão da análise mais recente; ``None`` no modo silencioso "
+        "para quem não tem shadow:view (revisão/assinatura derivam da saída de IA)."
+    )
 
 
 class StudyListOut(_Out):
@@ -390,7 +410,11 @@ class ReportOut(_Out):
     result_sha256: str
     signed: bool
     signed_by: str | None
-    signed_by_name: str | None
+    signed_by_name: str | None = Field(
+        description="Nome do signatário congelado na assinatura (REQ-197); laudos assinados "
+        "antes do instantâneo mostram o cadastro corrente."
+    )
+    signed_by_professional_id: str | None = None
     signed_at: datetime | None
     signature_sha256: str | None
     integrity: ReportIntegrity

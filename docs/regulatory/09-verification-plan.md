@@ -31,7 +31,7 @@ simulada, hash inválido) pode ser reintroduzido; (3) os controles de risco do
 | Estático | ruff, mypy `--strict`, `scripts/check_honesty.py`, bandit | zero violações |
 | Pesos reais | jobs `ml` (Python 3.11) e `colab` (Python 3.13, torch mais recente) de `.github/workflows/ci.yml` | testes do backend, do Grad-CAM e da linha de base aprovados; sha256 do card conferido |
 | Trava de regressão | `tests/evaluation/test_baseline_regression.py`; `radiologyai check-regression` | queda de AUROC macro acima da tolerância, menos rótulos avaliados ou dataset não externo ao treino ⇒ reprovação |
-| SOUP e segurança | `scripts/soup.py --check`; `.github/workflows/security.yml` (gitleaks, bandit, pip-audit/OSV, SBOM CycloneDX) | lista SOUP igual ao `uv.lock`; zero segredos; pip-audit ainda não bloqueia ([REG-11](11-cybersecurity-lgpd.md) §5) |
+| SOUP e segurança | `scripts/soup.py --check`; `.github/workflows/security.yml` (gitleaks, bandit, pip-audit/OSV, SBOM CycloneDX) | lista SOUP igual ao `uv.lock`; zero segredos; pip-audit bloqueia vulnerabilidade não justificada no conjunto travado ([REG-11](11-cybersecurity-lgpd.md) §5) |
 
 Todo teste de requisito usa `@pytest.mark.requirement("REQ-NNN")` sob `--strict-markers`; as
 execuções do GitHub Actions ficam vinculadas ao SHA do commit e à PR.

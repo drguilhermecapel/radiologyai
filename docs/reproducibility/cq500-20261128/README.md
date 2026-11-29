@@ -8,7 +8,7 @@ O PR #57 foi incorporado em `87653e5e940c497eeb9506f02b950f6efd96b5ce`. A execu�
 
 ## Resultados e fontes
 
-Fontes fixadas: [registro do PR #57](https://github.com/drguilhermecapel/radiologyai/blob/87653e5e940c497eeb9506f02b950f6efd96b5ce/evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json) e [registro Colab](https://github.com/drguilhermecapel/radiologyai/blob/244e9913183119a2b2b01f07c4eed1b44354ed74/evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json); cópias exatas em [records/pr57.json](records/pr57.json) e [records/colab.json](records/colab.json).
+Fontes fixadas: [registro do PR #57](https://github.com/drguilhermecapel/radiologyai/blob/87653e5e940c497eeb9506f02b950f6efd96b5ce/evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json) e [registro Colab](https://github.com/drguilhermecapel/radiologyai/blob/244e9913183119a2b2b01f07c4eed1b44354ed74/evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json); cópias exatas em [records/pr57.json](records/pr57.json) e [records/colab.json](records/colab.json). Registro canônico neste checkout (= PR #57): `evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json`.
 
 | Execução | Sensibilidade (IC95%) | Especificidade (IC95%) | VPP (IC95%) | VPN (IC95%) |
 |---|---:|---:|---:|---:|

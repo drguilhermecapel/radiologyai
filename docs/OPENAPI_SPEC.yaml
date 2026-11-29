@@ -1300,6 +1300,18 @@ components:
           - type: string
           - type: 'null'
           title: Dataset
+        evidence_levels_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Evidence Levels Url
+        evidence_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: 'A medição de UMA execução não é nível de evidência: o nível que decide se um achado
+            é exibido está no catálogo (evidence_levels_url).'
+          title: Evidence Note
         external_to_training_data:
           anyOf:
           - type: boolean
@@ -1364,6 +1376,11 @@ components:
             type: object
           - type: 'null'
           title: Subgroups
+        timestamp_utc:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Timestamp Utc
       required:
       - measured
       title: MetricsOut
@@ -1644,6 +1661,24 @@ components:
       - 'on'
       - source
       title: OperatingPoint
+      type: object
+    PasswordChangeIn:
+      additionalProperties: false
+      properties:
+        current_password:
+          maxLength: 1024
+          minLength: 1
+          title: Current Password
+          type: string
+        new_password:
+          maxLength: 1024
+          minLength: 1
+          title: New Password
+          type: string
+      required:
+      - current_password
+      - new_password
+      title: PasswordChangeIn
       type: object
     Primitive:
       additionalProperties: false
@@ -2122,7 +2157,14 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+          description: Nome do signatário congelado na assinatura (REQ-197); laudos assinados antes do
+            instantâneo mostram o cadastro corrente.
           title: Signed By Name
+        signed_by_professional_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Signed By Professional Id
       required:
       - id
       - analysis_id
@@ -2667,13 +2709,17 @@ components:
           title: N Series
           type: integer
         review_status:
-          enum:
-          - no_analysis
-          - pending_review
-          - in_review
-          - signed
+          anyOf:
+          - enum:
+            - no_analysis
+            - pending_review
+            - in_review
+            - signed
+            type: string
+          - type: 'null'
+          description: Estado da revisão da análise mais recente; ``None`` no modo silencioso para quem
+            não tem shadow:view (revisão/assinatura derivam da saída de IA).
           title: Review Status
-          type: string
       required:
       - id
       - modalities
@@ -2882,6 +2928,12 @@ components:
             type: string
           - type: 'null'
           title: Last Login At
+        must_change_password:
+          default: false
+          description: 'Senha de uso único definida por administrador: troca obrigatória (POST /auth/password)
+            antes de qualquer outra ação (REQ-200).'
+          title: Must Change Password
+          type: boolean
         permissions:
           items:
             type: string
@@ -3534,9 +3586,13 @@ paths:
       description: 'Artefato indexado (só os registrados no banco); hash conferido na leitura.
 
 
-        Modo silencioso (REQ-195): mapa de explicação e máscara (saída de IA) => 403
+        Tipos permitidos: ``input``, ``explanation`` e ``labelmap`` (ver o módulo).
 
-        ``ShadowModeError`` para quem não tem ``shadow:view``.'
+        Modo silencioso (REQ-195): saída de IA => 403 ``ShadowModeError`` para quem não
+
+        tem ``shadow:view``. Artefato exploratório (sem achado A-C ligado) => 403 sem
+
+        ``research:view``. Documento de laudo => 403 (use ``/reports/{id}/...``).'
       operationId: artifact_api_v1_artifacts__sha256__get
       parameters:
       - in: path
@@ -3601,7 +3657,12 @@ paths:
       x-permission: analyses:read
   /api/v1/audit:
     get:
-      description: Eventos em ordem de sequência; reconstrói decisões por ``subject_id``.
+      description: 'Eventos em ordem de sequência; reconstrói decisões por ``subject_id``.
+
+
+        A própria leitura é auditada (``audit.read``, depois da consulta: não aparece na
+
+        página que a originou).'
       operationId: events_api_v1_audit_get
       parameters:
       - in: query
@@ -3697,9 +3758,9 @@ paths:
       description: 'Recalcula a cadeia inteira; aponta o primeiro evento adulterado ou elo quebrado.
 
 
-        Compara também com o último checkpoint externo (fora do banco):
+        Confere também TODOS os checkpoints externos (fora do banco) contra o banco
 
-        eventos recentes apagados reprovam a verificação.'
+        (REQ-196): eventos apagados, truncados e regravados ou forjados reprovam.'
       operationId: verify_api_v1_audit_verify_get
       responses:
         '200':
@@ -3833,6 +3894,50 @@ paths:
                 $ref: '#/components/schemas/ErrorOut'
           description: Unauthorized
       summary: Me
+      tags:
+      - auth
+      x-permission: authenticated
+  /api/v1/auth/password:
+    post:
+      description: 'O próprio usuário troca a senha (exige a atual); encerra as demais sessões.
+
+
+        Única ação (além de ``me``/``logout``) aceita com senha de uso único pendente
+
+        (REQ-200): a senha definida por administrador deixa de valer.'
+      operationId: change_password_api_v1_auth_password_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeIn'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Too Many Requests
+      summary: Change Password
       tags:
       - auth
       x-permission: authenticated
@@ -4285,7 +4390,7 @@ paths:
       x-permission: public
   /api/v1/reports/{report_id}:
     get:
-      description: Laudo com verificação de integridade recalculada a cada leitura.
+      description: Laudo com verificação de integridade recalculada a cada leitura (auditada).
       operationId: get_api_v1_reports__report_id__get
       parameters:
       - in: path
@@ -5020,7 +5125,13 @@ paths:
 
         Modo silencioso (REQ-195) sem ``shadow:view``: o resumo da análise vem com
 
-        ``shadow: true`` e sem contagens de achados nem estado do resultado.'
+        ``shadow: true`` e sem contagens de achados nem estado do resultado; o
+
+        ``review_status`` de estudo com análise vem ``None`` e o filtro ``review_status``
+
+        (exceto ``no_analysis``) é recusado com 403 ``ShadowModeError`` — revisão e
+
+        assinatura derivam da saída de IA.'
       operationId: worklist_api_v1_studies_get
       parameters:
       - description: Estado da análise mais recente
@@ -5549,7 +5660,13 @@ paths:
       description: 'Altera nome, papel, registro profissional, senha ou ativação.
 
 
-        Mudança de papel, senha ou desativação revoga as sessões do usuário.'
+        Mudança de papel, senha ou desativação revoga as sessões do usuário. Senha
+
+        definida aqui é de USO ÚNICO (REQ-200): o usuário precisa trocá-la no próximo
+
+        acesso antes de qualquer outra ação, e o administrador não pode agir (ex.: assinar)
+
+        como ele com a senha que escolheu. O evento registra o papel do alvo e o anterior.'
       operationId: update_api_v1_users__user_id__patch
       parameters:
       - in: path

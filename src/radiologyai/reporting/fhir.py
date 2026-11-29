@@ -41,6 +41,10 @@ def _coding(scheme: str, value: str, meaning: str) -> dict[str, str]:
     }
 
 
+#: Decisões finais que contam como "achado sugerido" na conclusão.
+_SUGGESTED_FINAL = frozenset({"positive", "category"})
+
+
 def build_diagnostic_report(content: ReportContent, sign: SignOff, *, issued: str) -> bytes:
     """``DiagnosticReport`` FHIR R4 serializado (UTF-8, chaves ordenadas)."""
     from pydicom.sr.codedict import codes
@@ -146,10 +150,33 @@ def build_diagnostic_report(content: ReportContent, sign: SignOff, *, issued: st
         patient["identifier"] = [
             {"system": "urn:radiologyai:pseudonym", "value": content.patient_pseudo_id}
         ]
+    # Só conta como "achado sugerido" o que tem decisão FINAL positiva ou categoria
+    # (a do médico quando revisado; a do modelo quando não). Escore abaixo do limiar,
+    # indeterminado, somente escore, abstenção e texto livre do médico são listados à parte.
     rejected = sum(f.physician_decision == "rejected" for f in content.findings)
-    kept = len(content.findings) - rejected
+    finals = [
+        (f, f.decision if f.physician_decision is None else f.physician_decision)
+        for f in content.findings
+    ]
+    suggested = sum(final in _SUGGESTED_FINAL for _, final in finals)
+    others = [f for f, final in finals if final not in _SUGGESTED_FINAL and final != "rejected"]
     conclusion = content.no_findings_statement or (
-        f"{kept} achado(s) sugerido(s) com nível de evidência A-C; requerem confirmação médica."
+        f"{suggested} achado(s) sugerido(s) (decisão final positiva ou categoria) com nível de "
+        "evidência A-C; requerem confirmação médica."
+        + (
+            f" {len(others)} outro(s) achado(s) A-C sem sugestão positiva (abaixo do limiar, "
+            "indeterminado, somente escore, abstenção ou texto do médico; não excluem a "
+            "condição): "
+            + "; ".join(
+                f"{f.condition_name} — {f.physician_decision_pt}"
+                if f.physician_decision is not None
+                else f"{f.condition_name} — {f.decision_pt}"
+                for f in others
+            )
+            + "."
+            if others
+            else ""
+        )
         + (f" {rejected} sugestão(ões) rejeitada(s) pelo médico." if rejected else "")
     )
     if content.runs_statement:

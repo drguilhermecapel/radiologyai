@@ -18,7 +18,7 @@ from radiologyai.api.schemas import (
     SignIn,
 )
 from radiologyai.api.shadow import block_ai, block_care_export
-from radiologyai.persistence.models import Analysis, Report, User
+from radiologyai.persistence.models import Analysis, Report
 from radiologyai.persistence.security import Permission
 from radiologyai.reporting.content import ReportContent
 from radiologyai.worker.runtime import Platform
@@ -28,7 +28,7 @@ router = APIRouter(tags=["reports"])
 
 def report_out(platform: Platform, report_id: str) -> ReportOut:
     from radiologyai.persistence.config import server_key
-    from radiologyai.reporting.service import integrity
+    from radiologyai.reporting.service import integrity, signer_identity
 
     with platform.db.session() as session:
         report = session.get(Report, report_id)
@@ -37,7 +37,7 @@ def report_out(platform: Platform, report_id: str) -> ReportOut:
         analysis = session.get(Analysis, report.analysis_id)
         assert analysis is not None
         check = integrity(report, analysis, server_key(platform.settings))
-        signer = session.get(User, report.signed_by) if report.signed_by else None
+        signer_name, signer_pid = signer_identity(session, report)
         content = ReportContent.model_validate_json(report.content_json)
         base = f"{API_PREFIX}/reports/{report.id}"
         downloads = {"pdf": f"{base}/pdf", "fhir": f"{base}/fhir", "sr": f"{base}/sr"}
@@ -55,7 +55,8 @@ def report_out(platform: Platform, report_id: str) -> ReportOut:
             result_sha256=report.result_sha256,
             signed=report.signed_at is not None,
             signed_by=report.signed_by,
-            signed_by_name=signer.full_name if signer else None,
+            signed_by_name=signer_name,
+            signed_by_professional_id=signer_pid,
             signed_at=report.signed_at,
             signature_sha256=report.signature_sha256,
             integrity=ReportIntegrity(
@@ -131,9 +132,21 @@ def get(
     platform: Annotated[Platform, Depends(get_platform)],
     report_id: str,
 ) -> ReportOut:
-    """Laudo com verificação de integridade recalculada a cada leitura."""
+    """Laudo com verificação de integridade recalculada a cada leitura (auditada)."""
+    from radiologyai.persistence.audit import append_event
+
     block_ai(platform, principal, action="report.read", subject_type="report", subject_id=report_id)
-    return report_out(platform, report_id)
+    out = report_out(platform, report_id)
+    append_event(
+        platform.db,
+        "report.read",
+        actor_id=principal.user_id,
+        actor_username=principal.username,
+        subject_type="report",
+        subject_id=report_id,
+        payload={"role": principal.role, "signed": out.signed},
+    )
+    return out
 
 
 @router.post(
@@ -172,11 +185,33 @@ def sign(
 
 
 def _download(
-    platform: Platform, report_id: str, kind: str, seg_index: int | None = None
+    platform: Platform,
+    principal: Principal,
+    report_id: str,
+    kind: str,
+    seg_index: int | None = None,
 ) -> Response:
+    """Renderiza e serve; cada download emitido é auditado (``report.downloaded``)."""
+    import hashlib
+
+    from radiologyai.persistence.audit import append_event
     from radiologyai.reporting.service import render_document
 
     data, media, name = render_document(platform, report_id, kind, seg_index=seg_index)
+    append_event(
+        platform.db,
+        "report.downloaded",
+        actor_id=principal.user_id,
+        actor_username=principal.username,
+        subject_type="report",
+        subject_id=report_id,
+        payload={
+            "kind": kind,
+            "seg_index": seg_index,
+            "role": principal.role,
+            "document_sha256": hashlib.sha256(data).hexdigest(),
+        },
+    )
     return Response(
         content=data,
         media_type=media,
@@ -197,7 +232,7 @@ def pdf(
 ) -> Response:
     """PDF em português com cabeçalho de uso exclusivo em pesquisa e bloco de assinatura."""
     block_ai(platform, principal, action="report.pdf", subject_type="report", subject_id=report_id)
-    return _download(platform, report_id, "pdf")
+    return _download(platform, principal, report_id, "pdf")
 
 
 @router.get(
@@ -213,7 +248,7 @@ def sr(
 ) -> Response:
     """DICOM SR TID 1500 (Comprehensive 3D SR). 409 se o estudo não é DICOM."""
     block_ai(platform, principal, action="report.sr", subject_type="report", subject_id=report_id)
-    return _download(platform, report_id, "sr")
+    return _download(platform, principal, report_id, "sr")
 
 
 @router.get(
@@ -230,7 +265,7 @@ def seg(
 ) -> Response:
     """DICOM SEG (LABELMAP) da segmentação ``seg_index`` do resultado."""
     block_ai(platform, principal, action="report.seg", subject_type="report", subject_id=report_id)
-    return _download(platform, report_id, "seg", seg_index)
+    return _download(platform, principal, report_id, "seg", seg_index)
 
 
 @router.get(
@@ -246,7 +281,7 @@ def fhir(
 ) -> Response:
     """FHIR R4 ``DiagnosticReport`` com ``status: preliminary``."""
     block_ai(platform, principal, action="report.fhir", subject_type="report", subject_id=report_id)
-    return _download(platform, report_id, "fhir")
+    return _download(platform, principal, report_id, "fhir")
 
 
 @router.post(
