@@ -35,9 +35,15 @@ Regras PRÉ-ESPECIFICADAS (2026-11-29, antes de qualquer predição neste conjun
   coincidem; se divergem, o grupo sai.
 * Sobreposição com Shenzhen/Montgomery (treino da sonda / seleção do codificador): imagem
   em tons de cinza redimensionada inteira (sem manter proporção) para 64x64 bilinear,
-  padronizada (z); correlação de Pearson com cada imagem local; ``r >= 0.95`` = sobreposição
+  padronizada (z); correlação de Pearson com cada imagem local; ``r >= 0.99`` = sobreposição
   confirmada -> imagem removida da avaliação e registrada. Controle positivo: as 400 imagens
   de ``extra/mc+shenzhen`` (as mesmas imagens, redimensionadas pelos autores) devem casar.
+  Revisão do limiar (2026-11-29, antes de qualquer predição): a primeira passada usou
+  ``r >= 0.95`` e marcou 88 imagens, todas falsos positivos — o controle positivo casa com
+  ``r >= 0.9999`` (400/400), o maior ``r`` do trainval é 0,966, uma mesma imagem do Shenzhen
+  "casava" com até 9 imagens do TBX11K e o par de maior ``r`` é visivelmente de outra pessoa
+  (bolha gástrica e marcador diferentes). Limiar fixado em 0,99, no vão entre as duas
+  distribuições; o relatório da primeira passada fica em ``overlap.r095.json``.
 * Portões: o TBX11K não distribui idade, sexo nem incidência. A aplicabilidade estática do
   manifesto recusaria toda imagem por ``view[0]`` e ``adult[0]`` AUSENTES; nenhuma idade ou
   incidência é inventada. Como nas medições Shenzhen/Montgomery do mesmo modelo, a análise
@@ -78,7 +84,7 @@ DATASET_ID = "tbx11k"
 CLASSES = {"health": 0, "sick": 0, "tb": 1}
 LOCAL_SETS = ("tb-shenzhen", "tb-montgomery")
 SIDE = 64
-R_MIN = 0.95
+R_MIN = 0.99
 WAIVABLE = re.compile(r"^(view|adult)\[\d+\]$")
 SELECTION_FIELDS = ("image_id", "file", "split", "class", "tb_type", "pixel_md5", "y_true")
 
