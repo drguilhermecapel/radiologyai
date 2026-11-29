@@ -46,6 +46,7 @@ def test_tb_type() -> None:
         "active+latent"
     )
     assert mod.tb_type(xml("PulmonaryTuberculosis")) == "other:PulmonaryTuberculosis"
+    assert mod.tb_type("<annotation><size/></annotation>") == "no_box"
 
 
 def _r(image_id: str, md5: str, y: int, file: str | None = None) -> dict[str, Any]:
