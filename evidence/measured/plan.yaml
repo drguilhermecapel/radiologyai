@@ -14348,3 +14348,2356 @@ jobs:
       rotulado da competição não foi liberado'
     model_id: mammoscreen
     dataset_id: rsna-screening-mammo
+  # ------------------------------------------------------------------ Mamografia: CDD-CESM
+  # PRÉ-ESPECIFICADO em 2026-11-29 (scripts/predict_mg_cddcesm.py), antes de qualquer imagem
+  # baixada e de qualquer predição no CDD-CESM. Passa a 'measure' só com as predições completas;
+  # nada abaixo muda depois de ver resultados (só status/reason).
+  - id: mammoscreen@cdd-cesm#cancer
+    status: pending
+    reason: &cdd_reason >-
+      imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta
+      está bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e
+      nenhuma predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+    endpoint: discrimination
+    model_id: mammoscreen
+    dataset_id: cdd-cesm
+    label: malignancy
+    label_column: cancer
+    condition_id: mg.breast_cancer
+    predictions: mammoscreen/cdd-cesm/evidence.parquet
+    score_scale: probability
+    training_data: [cbis-ddsm, rsna-screening-mammo]
+    reference_standard: other
+    population: &cdd_population >-
+      CDD-CESM (TCIA, CC BY 4.0, doi:10.7937/29kw-ae92; Khaled et al., Sci Data 2022): mamografia com
+      contraste (CESM) do National Cancer Institute, Universidade do Cairo (Egito), jan/2019-fev/2021,
+      326 mulheres de 18-90 anos, GE Senographe DS e Hologic Selenia Dimensions; só as imagens de BAIXA
+      ENERGIA (DM, JPEG exportado do DICOM pelo RadiAnt). Seleção determinística
+      (scripts/predict_mg_cddcesm.py select, planilha Radiology-manual-annotations.xlsx sha256
+      9feef3e38a2b826b3bd75fe85b991f65c21b10e4c3d043b13041c4ef69105345): mama = (Patient_ID, Side)
+      com exatamente uma CC e uma MLO DM de nome canônico P{n}_{L|R}_DM_{CC|MLO}, fora das abas
+      'postoperative' e 'postneoajuvant chemotherapy', idade >= 18; todas as mamas elegíveis, sem
+      amostragem (401 mamas de 234 pacientes; excluídas 131 sem as duas incidências e 34 pós-operatórias
+      ou pós-neoadjuvantes). Mama cuja imagem falte no pacote baixado é excluída e contada.
+    weights: &cdd_screen_weights
+      model: /root/medai-cache/weights/registry/mammoscreen/model.safetensors
+    manifest: mammoscreen
+    caveats:
+      - "Desfecho primário: mama com classe Malignant (y=1) vs Benign ou Normal (y=0). Classe da mama = a mais grave entre todas as linhas da mama na planilha (DM e CESM; Malignant > Benign > Normal). Referência mista: maligno por patologia; benigno por patologia (lesão suspeita) ou seguimento (lesão de aspecto benigno), segundo o artigo; para 'Normal' o artigo não descreve seguimento (não conferido)."
+      - "População diagnóstica e enriquecida (CESM é exame de resolução de problema; 136 de 401 mamas malignas): não é rastreamento; VPP/VPN não generalizam."
+      - "Baixa energia da CESM (26-31 kVp, após contraste iodado) é próxima da FFDM, mas não idêntica; o mammoscreen foi treinado em FFDM de rastreamento (RSNA) e filme digitalizado (CBIS-DDSM)."
+      - "Entrada JPEG 8 bits (exportação 'lossless' do RadiAnt segundo o artigo; janela/VOI aplicada na exportação não conferida); ~30% das imagens foram recortadas à mão pelos autores. Entra no adaptador como raster 8 bits (uso do cartão do modelo), polaridade assumida MONOCHROME2. Recorte prévio por mammo-crop (sha256 57bd1f259c2b1588d96953195665bca3972e0954194d8eaeaf2bd12af47591d2, conferido no manifesto mammo-crop)."
+      - "Lateralidade e incidência: o JPEG não tem cabeçalho DICOM; vêm do nome do arquivo (convenção do artigo) conferido contra Side/View da planilha, divergência é erro; nunca do pixel. Idade da planilha passada ao portão adult_only."
+      - "Unidade = mama (CC + MLO), bootstrap agrupado por paciente; as duas mamas da mesma paciente entram."
+      - "Egito, um centro, dois fabricantes; sem subgrupo por fabricante pré-especificado."
+      - "Vazamento esperado: none (cdd-cesm não deriva de cbis-ddsm nem de rsna-screening-mammo; centro e período distintos)."
+      - "Termos: dataset CC BY 4.0 + política de uso da TCIA (uso comercial permitido com atribuição); uso comercial do mammoscreen 'unclear' (termos da competição RSNA não lidos)."
+  - id: mammoscreen@cdd-cesm#malignant_vs_benign
+    status: pending
+    reason: *cdd_reason
+    endpoint: discrimination
+    model_id: mammoscreen
+    dataset_id: cdd-cesm
+    label: malignancy_vs_benign
+    label_column: malignant_vs_benign
+    condition_id: mg.breast_cancer
+    predictions: mammoscreen/cdd-cesm/evidence.parquet
+    score_scale: probability
+    training_data: [cbis-ddsm, rsna-screening-mammo]
+    reference_standard: other
+    population: *cdd_population
+    weights: *cdd_screen_weights
+    manifest: mammoscreen
+    caveats:
+      - "Desfecho secundário (comparável ao do CMMD): só mamas Malignant (y=1) vs Benign (y=0); mamas Normal ficam fora (y=-1). Mesmo escore e mesmas mamas do item #cancer."
+      - "Benigno por patologia ou por seguimento (artigo); proporção de cada um não conferida."
+      - "Demais ressalvas como em mammoscreen@cdd-cesm#cancer (população diagnóstica, baixa energia da CESM, JPEG, lateralidade do nome do arquivo)."
+  - id: mammoscreen@cdd-cesm#dense
+    status: pending
+    reason: *cdd_reason
+    endpoint: discrimination
+    model_id: mammoscreen
+    dataset_id: cdd-cesm
+    label: density
+    label_column: dense
+    condition_id: mg.breast_density
+    predictions: mammoscreen/cdd-cesm/evidence.parquet
+    score_scale: probability
+    training_data: [cbis-ddsm, rsna-screening-mammo]
+    reference_standard: other
+    population: *cdd_population
+    weights: *cdd_screen_weights
+    manifest: mammoscreen
+    caveats:
+      - "Desfecho binário pré-especificado: mama densa (ACR C/D, y=1) vs não densa (A/B, y=0); densidade ausente ('_') ou diferente entre CC e MLO fica fora (y=-1). Escore = pC + pD da softmax density_{lado} do mammoscreen (ordem A/B/C/D da codificação do repositório de treino)."
+      - "Referência: coluna 'Breast density (ACR)' das linhas DM, anotada por 'expert radiologists' segundo o léxico ACR BI-RADS 2013 (artigo); número de leitores e adjudicação não conferidos: padrão declarado 'other'."
+      - "Densidade A rara (4 mamas): o corte C/D vs A/B é dominado por B vs C."
+      - "Demais ressalvas como em mammoscreen@cdd-cesm#cancer."
+  - id: monai-breast-density@cdd-cesm#dense
+    status: pending
+    reason: *cdd_reason
+    endpoint: discrimination
+    model_id: monai-breast-density
+    dataset_id: cdd-cesm
+    label: density
+    label_column: dense
+    condition_id: mg.breast_density
+    predictions: monai-breast-density/cdd-cesm/evidence.parquet
+    score_scale: probability
+    training_data: [mayo-clinic-breast-density]
+    reference_standard: other
+    population: *cdd_population
+    weights:
+      model: /root/medai-cache/weights/registry/monai-breast-density/model.pt
+    manifest: monai-breast-density
+    caveats:
+      - "Modelo só de pesquisa (visibility_default research): nível limitado a D qualquer que seja o resultado."
+      - "Mesmas mamas e mesmo rótulo do item mammoscreen@cdd-cesm#dense; entrada = só a incidência CC de baixa energia da mama (JPEG 8 bits, como a entrada do bundle). Escore = (sC + sD) / (sA + sB + sC + sD), como no item do CBIS-DDSM."
+      - "Vazamento esperado: none (treino mayo-clinic-breast-density, não público, Flórida)."
+      - "Demais ressalvas como em mammoscreen@cdd-cesm#cancer e #dense."
+  # ------------------------------------------------------------------ ChestX-Det (xrv)
+  # Gerado por scripts/predict_xr_chestxdet.py plan (pré-especificação, 2026-11-29).
+  - id: xrv-densenet121-res224-pc@chestx-det#atelectasis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#cardiomegaly
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#consolidation
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#emphysema
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: emphysema
+    condition_id: cxr.emphysema
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: emphysema
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#fibrosis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: fibrosis
+    condition_id: cxr.pulmonary_fibrosis
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: fibrosis
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#fracture
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: fracture
+    condition_id: cxr.fracture
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: fracture
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#mass
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: mass
+    condition_id: cxr.lung_mass
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: mass
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#nodule
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: nodule
+    condition_id: cxr.lung_nodule
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: nodule
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#pleural_effusion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#pleural_thickening
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: pleural_thickening
+    condition_id: cxr.pleural_thickening
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: pleural_thickening
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-pc@chestx-det#pneumothorax
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-pc
+    dataset_id: chestx-det
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-densenet121-res224-pc/chestx-det/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - padchest
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-pc
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (padchest)'
+  - id: xrv-densenet121-res224-chex@chestx-det#atelectasis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-chex@chestx-det#cardiomegaly
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-chex@chestx-det#consolidation
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-chex@chestx-det#fracture
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: fracture
+    condition_id: cxr.fracture
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: fracture
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-chex@chestx-det#lung_lesion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: lung_lesion
+    condition_id: cxr.lung_lesion
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: lung_lesion
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-chex@chestx-det#pleural_effusion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-chex@chestx-det#pneumothorax
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-chex
+    dataset_id: chestx-det
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-densenet121-res224-chex/chestx-det/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - chexpert
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-chex
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (chexpert)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#consolidation
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#fracture
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: fracture
+    condition_id: cxr.fracture
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: fracture
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: lung_lesion
+    condition_id: cxr.lung_lesion
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: lung_lesion
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_nb
+    dataset_id: chestx-det
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-densenet121-res224-mimic_nb/chestx-det/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_nb
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#cardiomegaly
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#consolidation
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#fracture
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: fracture
+    condition_id: cxr.fracture
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: fracture
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#lung_lesion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: lung_lesion
+    condition_id: cxr.lung_lesion
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: lung_lesion
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#pleural_effusion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-mimic_ch@chestx-det#pneumothorax
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-mimic_ch
+    dataset_id: chestx-det
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-densenet121-res224-mimic_ch/chestx-det/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - mimic-cxr
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-mimic_ch
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
+      (mimic-cxr)'
+  - id: xrv-densenet121-res224-all@chestx-det#atelectasis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#cardiomegaly
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#consolidation
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#emphysema
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: emphysema
+    condition_id: cxr.emphysema
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: emphysema
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#fibrosis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: fibrosis
+    condition_id: cxr.pulmonary_fibrosis
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: fibrosis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#fracture
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: fracture
+    condition_id: cxr.fracture
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: fracture
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#lung_lesion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: lung_lesion
+    condition_id: cxr.lung_lesion
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: lung_lesion
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#mass
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: mass
+    condition_id: cxr.lung_mass
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: mass
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#nodule
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: nodule
+    condition_id: cxr.lung_nodule
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: nodule
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#pleural_effusion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#pleural_thickening
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: pleural_thickening
+    condition_id: cxr.pleural_thickening
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: pleural_thickening
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-all@chestx-det#pneumothorax
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-all
+    dataset_id: chestx-det
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-densenet121-res224-all/chestx-det/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    - padchest
+    - chexpert
+    - mimic-cxr
+    - nih-cxr14-google
+    - openi
+    - rsna-pneumonia
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-all
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
+      (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#atelectasis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#cardiomegaly
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#consolidation
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#emphysema
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: emphysema
+    condition_id: cxr.emphysema
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: emphysema
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#fibrosis
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: fibrosis
+    condition_id: cxr.pulmonary_fibrosis
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: fibrosis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#mass
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: mass
+    condition_id: cxr.lung_mass
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: mass
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#nodule
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: nodule
+    condition_id: cxr.lung_nodule
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: nodule
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#pleural_effusion
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#pleural_thickening
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: pleural_thickening
+    condition_id: cxr.pleural_thickening
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: pleural_thickening
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
+  - id: xrv-densenet121-res224-nih@chestx-det#pneumothorax
+    status: pending
+    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
+      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    model_id: xrv-densenet121-res224-nih
+    dataset_id: chestx-det
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-densenet121-res224-nih/chestx-det/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: radiologist_adjudicated
+    population: 'ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578
+      radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores ''para cobrir
+      a faixa de aparências'' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas
+      exatas de pixel (selection.meta.json)'
+    weights:
+      model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-nih
+    caveats:
+    - Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste
+      conjunto.
+    - 'Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta
+      anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no
+      ChestX-Det o procedimento não foi conferido.'
+    - 'Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em
+      tudo); achados fora das 13 classes não são marcados. ''Diffuse Nodule'' sem ''Nodule'' fica ausente
+      em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem
+      par: não entra.'
+    - 'Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática;
+      VPP/VPN não generalizam.'
+    - 'Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada
+      como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).'
+    - Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).
+    - Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre
+      modelos neste conjunto.
+    - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
+      o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
