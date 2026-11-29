@@ -47,6 +47,9 @@ class TestRule1PerformanceClaims:
         assert guard.rule_1_performance_claims()
 
     def test_allows_claim_backed_by_artifact(self, guard):
+        run = guard.tmp_repo / "artifacts" / "eval" / "run-2026-01-01"
+        run.mkdir(parents=True)
+        (run / "metrics.json").write_text("{}", encoding="utf-8")
         (guard.tmp_repo / "R.md").write_text(
             "AUC: 0.78 (ver artifacts/eval/run-2026-01-01/metrics.json)", encoding="utf-8"
         )

@@ -32,6 +32,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.sql.expression import false
 from sqlalchemy.types import TypeDecorator
 
 __all__ = [
@@ -107,6 +108,11 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
     last_login_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    #: Senha definida por outra pessoa (administrador/CLI): uso único, troca obrigatória
+    #: no próximo acesso antes de qualquer outra ação (REQ-200).
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false()
+    )
 
 
 class AuthSession(Base):
@@ -281,6 +287,11 @@ class Report(Base):
     signed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     signed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     signature_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Identidade do signatário CONGELADA na assinatura (REQ-197) e coberta pelo HMAC
+    # (``signature_version`` 2). Nulo = assinatura v1, anterior ao instantâneo.
+    signer_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    signer_professional_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    signature_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class AuditEvent(Base):
@@ -298,3 +309,7 @@ class AuditEvent(Base):
     payload_json: Mapped[str] = mapped_column(Text)
     prev_hash: Mapped[str] = mapped_column(String(64), unique=True)
     record_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    #: Esquema do ``record_hash`` (REQ-196): ``sha256-v1`` legado ou ``hmac-sha256-v2``.
+    hash_scheme: Mapped[str] = mapped_column(
+        String(16), default="sha256-v1", server_default="sha256-v1"
+    )

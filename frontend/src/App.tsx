@@ -13,6 +13,8 @@ import type { MessageKey } from "./i18n/messages";
 import { navigate, routeHref, useRoute, type Route } from "./lib/route";
 import { AuditPage } from "./pages/AuditPage";
 import { CatalogPage } from "./pages/CatalogPage";
+import { mustChangePassword } from "./lib/password";
+import { ChangePasswordPage } from "./pages/ChangePasswordPage";
 import { LoginPage } from "./pages/LoginPage";
 import { StudyPage } from "./pages/StudyPage";
 import { WorklistPage } from "./pages/WorklistPage";
@@ -111,7 +113,13 @@ export function App(): ReactNode {
       <Header route={route} />
       {research ? <ResearchModeBanner /> : null}
       <main id="main" tabIndex={-1}>
-        {loading ? <Loading /> : user || route.name === "login" ? <Page route={route} /> : null}
+        {loading ? (
+          <Loading />
+        ) : mustChangePassword(user) ? (
+          <ChangePasswordPage />
+        ) : user || route.name === "login" ? (
+          <Page route={route} />
+        ) : null}
       </main>
     </div>
   );

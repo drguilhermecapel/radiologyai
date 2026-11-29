@@ -58,6 +58,8 @@ def create(
         min_length=platform.settings.password_min_length,
         actor_id=principal.user_id,
         actor_username=principal.username,
+        # Senha escolhida pelo administrador: uso único (REQ-200).
+        must_change_password=True,
     )
     return user_out(user)
 
@@ -76,7 +78,10 @@ def update(
 ) -> UserOut:
     """Altera nome, papel, registro profissional, senha ou ativação.
 
-    Mudança de papel, senha ou desativação revoga as sessões do usuário.
+    Mudança de papel, senha ou desativação revoga as sessões do usuário. Senha
+    definida aqui é de USO ÚNICO (REQ-200): o usuário precisa trocá-la no próximo
+    acesso antes de qualquer outra ação, e o administrador não pode agir (ex.: assinar)
+    como ele com a senha que escolheu. O evento registra o papel do alvo e o anterior.
     """
     from radiologyai.persistence.audit import append_event
     from radiologyai.persistence.models import User, utcnow
@@ -90,6 +95,7 @@ def update(
         user = session.get(User, user_id)
         if user is None:
             raise HTTPException(status_code=404, detail="usuário inexistente")
+        previous_role = user.role
         if body.full_name is not None:
             user.full_name = body.full_name
             changed.append("full_name")
@@ -105,6 +111,7 @@ def update(
         if body.password is not None:
             check_password_policy(body.password, platform.settings.password_min_length)
             user.password_hash = hash_password(body.password)
+            user.must_change_password = True
             changed.append("password")
         user.updated_at = utcnow()
         session.flush()
@@ -117,7 +124,13 @@ def update(
             actor_username=principal.username,
             subject_type="user",
             subject_id=user_id,
-            payload={"fields": changed, "role": user.role, "active": user.active},
+            payload={
+                "fields": changed,
+                "role": user.role,
+                "previous_role": previous_role,
+                "active": user.active,
+                "must_change_password": user.must_change_password,
+            },
             session=session,
         )
     return user_out(user)

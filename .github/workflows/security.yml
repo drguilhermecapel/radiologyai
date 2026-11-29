@@ -34,8 +34,30 @@ jobs:
       - name: Análise estática de segurança (bandit)
         run: uv run --with bandit bandit -r src/ -ll
 
-      - name: Anomalias publicadas em SOUP (pip-audit / OSV)
-        run: uv run --with pip-audit pip-audit --strict || true
+      # Audita o conjunto TRAVADO (uv.lock), não o ambiente: o próprio pacote
+      # radiologyai é instalado como editável e não está no PyPI, o que faria
+      # `--strict` falhar sempre (era o motivo do antigo `|| true`, que escondia
+      # também vulnerabilidades reais). Falha o job em qualquer vulnerabilidade.
+      - name: Anomalias publicadas em SOUP (pip-audit / OSV) — conjunto do CI, estrito
+        run: |
+          uv export --frozen --extra dev --extra eval --no-emit-project --no-hashes -o req-ci.txt
+          uv run --with pip-audit pip-audit --strict --disable-pip --no-deps -r req-ci.txt
+
+      # Todos os extras (ml/cpu/totalseg...). Sem `--strict` só porque torch/torchvision
+      # `+cpu` vêm de download.pytorch.org e não podem ser auditados pelo PyPI (aparecem
+      # como "não auditado" no log). Vulnerabilidade encontrada FALHA o job.
+      # Ignoradas, com justificativa:
+      #   PYSEC-2025-224/225/226 (vtk 9.3.1): todas em vtkGLTFDocumentLoader (arquivos
+      #   GLTF). vtk só entra por totalsegmentator -> dipy -> fury, que fixa vtk<9.4
+      #   (correção em 9.5.1; `uv lock --upgrade-package vtk` não sobe). A plataforma
+      #   nunca carrega GLTF nem chama VTK sobre arquivo enviado. Rever quando o fury
+      #   liberar vtk>=9.5.1.
+      - name: Anomalias publicadas em SOUP (pip-audit / OSV) — todos os extras
+        run: |
+          uv export --frozen --all-extras --no-emit-project --no-hashes -o req-all.txt
+          uv run --with pip-audit pip-audit --disable-pip --no-deps -r req-all.txt \
+            --ignore-vuln PYSEC-2025-224 --ignore-vuln PYSEC-2025-225 \
+            --ignore-vuln PYSEC-2025-226
 
       - name: SBOM CycloneDX
         run: |

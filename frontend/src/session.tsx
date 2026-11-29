@@ -34,6 +34,8 @@ interface SessionValue {
   can: (p: Permission) => boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Troca da própria senha (obrigatória quando ``user.must_change_password``, REQ-200). */
+  changePassword: (current: string, next: string) => Promise<void>;
   research: boolean;
   setResearch: (on: boolean) => void;
   /** Servidor no modo silencioso do piloto (``/status.shadow_mode``, REQ-195). */
@@ -113,6 +115,15 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
     }
   }, []);
 
+  const changePassword = useCallback(async (current: string, next: string) => {
+    const out = unwrap(
+      await api.POST("/api/v1/auth/password", {
+        body: { current_password: current, new_password: next },
+      }),
+    );
+    setUser(out);
+  }, []);
+
   const setResearch = useCallback(
     (on: boolean) => setResearchState(on && user !== null && user.permissions.includes("research:view")),
     [user],
@@ -125,13 +136,14 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactNod
       can,
       login,
       logout,
+      changePassword,
       research: research && can("research:view"),
       setResearch,
       shadow: shadowState === "on",
       shadowState,
       aiHidden: shadowState === "on" && !can("shadow:view"),
     }),
-    [user, loading, can, login, logout, research, setResearch, shadowState],
+    [user, loading, can, login, logout, changePassword, research, setResearch, shadowState],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

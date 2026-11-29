@@ -66,13 +66,39 @@ DATASETS: dict[str, DatasetInfo] = {
         DatasetInfo("padchest", note="PadChest (Hospital San Juan, Alicante)"),
         DatasetInfo("chexpert", note="CheXpert (Stanford)"),
         DatasetInfo("chexpert-valid", ("chexpert",), "validação oficial do CheXpert"),
+        DatasetInfo(
+            "chexpert-test",
+            ("chexpert",),
+            "teste oficial do CheXpert (500 estudos, 5 radiologistas)",
+        ),
         DatasetInfo("mimic-cxr", note="MIMIC-CXR (BIDMC)"),
+        DatasetInfo(
+            "mimic-cxr-test-radiologist",
+            ("mimic-cxr",),
+            "teste do MIMIC-CXR-JPG com laudos anotados por um radiologista",
+        ),
         DatasetInfo("openi", note="Open-i / Indiana University"),
         DatasetInfo("vindr-cxr"),
         DatasetInfo("brax", note="BRAX (Hospital Israelita Albert Einstein, São Paulo)"),
         DatasetInfo("tb-shenzhen"),
         DatasetInfo("tb-montgomery"),
         DatasetInfo("kaggle-pneumonia-pediatric", note="Guangzhou pediátrico (Kermany 2018)"),
+        DatasetInfo(
+            "chestx-det",
+            ("nih-cxr14",),
+            "ChestX-Det (Deepwise): 3578 imagens do NIH ChestX-ray14 renomeadas, caixas e "
+            "polígonos de 13 achados por 3 radiologistas "
+            "(github Deepwise-AILab/ChestX-Det-Dataset)",
+        ),
+        DatasetInfo(
+            "tbx11k",
+            note=(
+                "TBX11K (Liu et al., CVPR 2020; CC BY 4.0): 11.200 RX de hospitais chineses não "
+                "nomeados, 512x512; só train+val têm rótulo. Pasta extra/ (outros datasets "
+                "públicos) fora. Sobreposição com tb-shenzhen/tb-montgomery: ver "
+                "docs/datasheets/tbx11k.md"
+            ),
+        ),
         # --- musculoesquelético
         DatasetInfo("fracatlas"),
         DatasetInfo("grazpedwri-dx"),
@@ -103,9 +129,27 @@ DATASETS: dict[str, DatasetInfo] = {
         DatasetInfo("cbis-ddsm", ("ddsm",), "subconjunto curado do DDSM"),
         DatasetInfo("ddsm"),
         DatasetInfo("cmmd"),
+        DatasetInfo(
+            "cdd-cesm",
+            note=(
+                "CDD-CESM (TCIA, doi:10.7937/29kw-ae92, CC BY 4.0): CESM do National Cancer "
+                "Institute, Universidade do Cairo (Egito), jan/2019-fev/2021, 326 pacientes; "
+                "imagens de baixa energia (DM) e subtraídas em JPEG; não deriva de outro dataset"
+            ),
+        ),
         DatasetInfo("vindr-mammo"),
         DatasetInfo("rsna-screening-mammo"),
         DatasetInfo("inbreast"),
+        DatasetInfo(
+            "mayo-clinic-breast-density",
+            note=(
+                "treino do bundle MONAI breast_density_classification: PACS da Mayo Clinic "
+                "(Flórida), jun-set/2021, FFDM + C-View/I-View + projeções de tomossíntese, "
+                "26.411 pacientes (Gupta et al., arXiv:2202.08238 §2; docs/README.md do bundle: "
+                "'fine tuned using the Mayo Clinic Data'); não público; nenhum dataset público "
+                "citado como dado de treino"
+            ),
+        ),
         # --- ultrassom / eco
         DatasetInfo("busi"),
         DatasetInfo("bus-bra"),

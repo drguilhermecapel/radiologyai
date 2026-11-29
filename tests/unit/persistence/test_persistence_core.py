@@ -204,3 +204,169 @@ class TestAuditChain:
 
         with pytest.raises(AuditError, match="dado pessoal"):
             append_event(db, "x", payload={"nested": {"PatientName": "FULANO"}})
+
+
+@pytest.mark.requirement("REQ-196")
+class TestAuditChainKeyedAndFullyAnchored:
+    """HMAC no record_hash e conferência de TODOS os checkpoints externos (auditoria F1)."""
+
+    KEY = b"k" * 32
+
+    @pytest.fixture
+    def anchored(self, db, tmp_path):
+        from radiologyai.persistence.audit import AnchorConfig, configure_anchor
+
+        configure_anchor(db, tmp_path / "anchor.jsonl", self.KEY)
+        return AnchorConfig(tmp_path / "anchor.jsonl", self.KEY)
+
+    def _fill(self, db, n, event="teste"):
+        from radiologyai.persistence.audit import append_event
+
+        for i in range(n):
+            append_event(db, event, actor_username="dr", subject_id=f"r{i}", payload={"i": i})
+
+    def _verify(self, db):
+        from radiologyai.persistence.audit import verify_chain
+
+        with db.session() as session:
+            return verify_chain(session)
+
+    @pytest.mark.usefixtures("anchored")
+    def test_new_events_use_hmac_scheme(self, db):
+        from sqlalchemy import select
+
+        from radiologyai.persistence.audit import HASH_SCHEME_HMAC, _fields, canonical_hash
+        from radiologyai.persistence.models import AuditEvent
+
+        self._fill(db, 2)
+        with db.session() as session:
+            rows = list(session.execute(select(AuditEvent)).scalars())
+            assert {r.hash_scheme for r in rows} == {HASH_SCHEME_HMAC}
+            # Não é o sha256 público: sem a chave não se recalcula.
+            assert all(r.record_hash != canonical_hash(_fields(r)) for r in rows)
+        assert self._verify(db).ok
+
+    @pytest.mark.usefixtures("anchored")
+    def test_forged_tail_with_public_hash_is_rejected(self, db):
+        """Atacante só com o banco forja um evento final com o sha256 público (t_forge)."""
+        from datetime import UTC, datetime
+
+        from sqlalchemy import select
+
+        from radiologyai.persistence.audit import _fields, append_event, canonical_hash
+        from radiologyai.persistence.models import AuditEvent
+
+        self._fill(db, 3)
+        with db.session() as session:
+            last = session.execute(
+                select(AuditEvent).order_by(AuditEvent.seq.desc()).limit(1)
+            ).scalar_one()
+            row = AuditEvent(
+                seq=last.seq + 1,
+                timestamp_utc=datetime.now(UTC).isoformat(),
+                event="report.signed",
+                actor_username="forjado",
+                subject_type="report",
+                subject_id="forged",
+                payload_json=json.dumps({"x": 1}),
+                prev_hash=last.record_hash,
+                record_hash="",
+            )
+            for scheme in ("sha256-v1", "hmac-sha256-v2"):
+                row.hash_scheme = scheme
+                row.record_hash = canonical_hash(_fields(row))
+            session.add(row)
+        status = self._verify(db)
+        assert not status.ok
+        assert status.broken_at_seq == 4
+        # Evento legítimo seguinte NÃO "cimenta" o forjado.
+        append_event(db, "auth.login", actor_username="dr", payload={})
+        assert not self._verify(db).ok
+
+    @pytest.mark.usefixtures("anchored")
+    def test_truncate_and_regrow_is_rejected(self, db):
+        """Apagar os últimos eventos e deixar a cadeia crescer de novo (t_anchor)."""
+        from sqlalchemy import delete
+
+        from radiologyai.persistence.models import AuditEvent
+
+        self._fill(db, 10)
+        assert self._verify(db).ok
+        with db.session() as session:
+            session.execute(delete(AuditEvent).where(AuditEvent.seq >= 8))
+        self._fill(db, 4, event="auth.login")
+        status = self._verify(db)
+        assert not status.ok
+        assert "checkpoint externo" in status.detail
+        assert "evento 8" in status.detail
+
+    def test_missing_anchor_file_with_events_is_rejected(self, db, anchored):
+        self._fill(db, 2)
+        anchored.path.unlink()
+        status = self._verify(db)
+        assert not status.ok
+        assert "ausente" in status.detail
+
+    @pytest.mark.usefixtures("anchored")
+    def test_empty_database_without_anchor_file_is_ok(self, db):
+        assert self._verify(db).ok
+
+    def test_conflicting_duplicate_anchor_seq_is_rejected(self, db, anchored):
+        from radiologyai.persistence.audit import _anchor_line
+
+        self._fill(db, 2)
+        with anchored.path.open("ab") as fh:
+            fh.write(_anchor_line(anchored, 1, "0" * 64))
+        status = self._verify(db)
+        assert not status.ok
+        assert "hashes diferentes" in status.detail
+
+    def test_legacy_v1_chain_still_verifies_and_continues_with_hmac(self, db, tmp_path):
+        """Compatibilidade: cadeia antiga (sha256 sem chave) verifica; eventos novos são HMAC."""
+        from sqlalchemy import select
+
+        from radiologyai.persistence.audit import (
+            HASH_SCHEME_HMAC,
+            HASH_SCHEME_LEGACY,
+            AnchorConfig,
+            _write_anchor,
+            configure_anchor,
+        )
+        from radiologyai.persistence.models import AuditEvent
+
+        self._fill(db, 3)  # sem chave: v1
+        cfg = AnchorConfig(tmp_path / "anchor.jsonl", self.KEY)
+        with db.session() as session:
+            rows = list(session.execute(select(AuditEvent).order_by(AuditEvent.seq)).scalars())
+            assert {r.hash_scheme for r in rows} == {HASH_SCHEME_LEGACY}
+            for r in rows:  # checkpoints que a versão anterior já gravava
+                _write_anchor(cfg, r.seq, r.record_hash)
+        configure_anchor(db, cfg.path, self.KEY)
+        assert self._verify(db).ok
+        self._fill(db, 2)
+        status = self._verify(db)
+        assert status.ok
+        assert status.events == 5
+        assert status.anchored_seq == 5
+        with db.session() as session:
+            schemes = [
+                r.hash_scheme
+                for r in session.execute(select(AuditEvent).order_by(AuditEvent.seq)).scalars()
+            ]
+        assert schemes == [HASH_SCHEME_LEGACY] * 3 + [HASH_SCHEME_HMAC] * 2
+
+    @pytest.mark.usefixtures("anchored")
+    def test_downgrade_to_legacy_after_hmac_is_rejected(self, db):
+        from sqlalchemy import select
+
+        from radiologyai.persistence.audit import _fields, canonical_hash
+        from radiologyai.persistence.models import AuditEvent
+
+        self._fill(db, 2)
+        with db.session() as session:
+            row = session.execute(select(AuditEvent).where(AuditEvent.seq == 2)).scalar_one()
+            row.hash_scheme = "sha256-v1"
+            row.record_hash = canonical_hash(_fields(row))
+        status = self._verify(db)
+        assert not status.ok
+        assert status.broken_at_seq == 2

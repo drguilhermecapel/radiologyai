@@ -5,9 +5,13 @@ Campos de carga que derivam da saída de IA (contagens de achados, estado do
 resultado, estado por modelo, decisões de revisão...) são servidos como ``None``
 a quem não pode ver a saída de IA, e a carga ganha ``shadow_redacted`` com os
 nomes dos campos retidos. O ``record_hash`` do evento redigido (e o
-``prev_hash`` do evento seguinte, que é o mesmo valor) é servido vazio: é o
-sha256 do JSON canônico e, com os demais campos visíveis, permitiria recuperar
-por força bruta um valor redigido de domínio pequeno (ex.: ``n_findings``).
+``prev_hash`` do evento seguinte, que é o mesmo valor) é servido vazio: nos
+eventos do esquema legado (``sha256-v1``) é o sha256 sem chave do JSON canônico
+e, com os demais campos visíveis, permitiria recuperar por força bruta um valor
+redigido de domínio pequeno (ex.: ``n_findings``); nos eventos HMAC (REQ-196) a
+retenção é mantida pela mesma regra.
+
+As próprias leituras são auditadas (``audit.read``, ``audit.verified``).
 
 A redação é só na leitura: o evento gravado e os hashes no banco não mudam e a
 cadeia continua verificável (``/audit/verify`` recalcula a partir do banco, não
@@ -77,8 +81,13 @@ def events(
     after_seq: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
 ) -> AuditListOut:
-    """Eventos em ordem de sequência; reconstrói decisões por ``subject_id``."""
+    """Eventos em ordem de sequência; reconstrói decisões por ``subject_id``.
+
+    A própria leitura é auditada (``audit.read``, depois da consulta: não aparece na
+    página que a originou).
+    """
     from radiologyai.api.shadow import ai_visible
+    from radiologyai.persistence.audit import append_event
 
     redact = not ai_visible(platform, principal)
     query = select(AuditEvent).where(AuditEvent.seq > after_seq)
@@ -119,6 +128,21 @@ def events(
             )
             for r in rows
         )
+    append_event(
+        platform.db,
+        "audit.read",
+        actor_id=principal.user_id,
+        actor_username=principal.username,
+        subject_type="audit",
+        payload={
+            "filter_event": event,
+            "filter_subject_id": subject_id,
+            "after_seq": after_seq,
+            "limit": limit,
+            "returned": len(items),
+            "redacted": redact,
+        },
+    )
     return AuditListOut(items=items, next_after_seq=items[-1].seq if len(items) == limit else None)
 
 
@@ -129,11 +153,11 @@ def verify(
 ) -> AuditVerifyOut:
     """Recalcula a cadeia inteira; aponta o primeiro evento adulterado ou elo quebrado.
 
-    Compara também com o último checkpoint externo (fora do banco):
-    eventos recentes apagados reprovam a verificação.
+    Confere também TODOS os checkpoints externos (fora do banco) contra o banco
+    (REQ-196): eventos apagados, truncados e regravados ou forjados reprovam.
     """
     from radiologyai.api.shadow import ai_visible
-    from radiologyai.persistence.audit import verify_chain
+    from radiologyai.persistence.audit import append_event, verify_chain
 
     last_hash = None
     with platform.db.session() as session:
@@ -148,6 +172,15 @@ def verify(
                 last.event, json.loads(last.payload_json)
             ):
                 last_hash = WITHHELD_HASH
+    # Auditada DEPOIS do cálculo: o resultado servido descreve a cadeia sem este evento.
+    append_event(
+        platform.db,
+        "audit.verified",
+        actor_id=principal.user_id,
+        actor_username=principal.username,
+        subject_type="audit",
+        payload={"ok": status.ok, "events": status.events, "broken_at_seq": status.broken_at_seq},
+    )
     return AuditVerifyOut(
         ok=status.ok,
         events=status.events,

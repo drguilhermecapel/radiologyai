@@ -2696,6 +2696,20 @@ entries:
   reasons:
   - AUROC 0.7896 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.7154 < auroc_ci_low_min 0.75
+- job: monai-breast-density@cbis-ddsm
+  outcome: aprovado
+  model_id: monai-breast-density
+  dataset_id: cbis-ddsm
+  label: density
+  condition_id: mg.breast_density
+  endpoint: discrimination
+  awaiting_condition: false
+  record: measured/cbis-ddsm/monai-breast-density/density.json
+  kind: measured_external
+  leakage: none
+  n_total: 150
+  n_positive: 69
+  reasons: []
 - job: totalseg-cerebral-bleed@cq500
   outcome: reprovado
   model_id: totalseg-cerebral-bleed
@@ -2758,3 +2772,4535 @@ entries:
   n_positive: null
   reasons:
   - 'ct-samples/: execuções de fumaça de TC/RM em exames isolados (sem rótulo de condição).'
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#emphysema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#fibrosis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#infiltration
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#pleural_thickening
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@mimic-cxr-jpg-test-radiologist#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: mimic-cxr-test-radiologist
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-pc@chexpert-valid#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-valid#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-valid
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@chexpert-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chexpert-test
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-pc@rsna-pneumonia-train#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: rsna-pneumonia
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@mimic-cxr-jpg-test-radiologist#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: mimic-cxr-test-radiologist
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-chex@chexpert-valid#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-valid#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-valid
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@chexpert-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chexpert-test
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-chex@rsna-pneumonia-train#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: rsna-pneumonia
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@mimic-cxr-jpg-test-radiologist#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: mimic-cxr-test-radiologist
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-valid#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-valid
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@chexpert-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chexpert-test
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_nb@rsna-pneumonia-train#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: rsna-pneumonia
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@mimic-cxr-jpg-test-radiologist#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: mimic-cxr-test-radiologist
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-valid#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-valid
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@chexpert-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chexpert-test
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-mimic_ch@rsna-pneumonia-train#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: rsna-pneumonia
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#emphysema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#fibrosis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#infiltration
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#pleural_thickening
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@mimic-cxr-jpg-test-radiologist#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: mimic-cxr-test-radiologist
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-all@chexpert-valid#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-valid#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-valid
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#enlarged_cardiomediastinum
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: enlarged_cardiomediastinum
+  condition_id: cxr.enlarged_cardiomediastinum
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@chexpert-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chexpert-test
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-all@rsna-pneumonia-train#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: rsna-pneumonia
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#emphysema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#fibrosis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#infiltration
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#pleural_thickening
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@mimic-cxr-jpg-test-radiologist#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: mimic-cxr-test-radiologist
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xrv-densenet121-res224-nih@chexpert-valid#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-valid#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-valid#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-valid#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-valid#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-valid#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-valid#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-valid
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@chexpert-test#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chexpert-test
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)
+- job: xrv-densenet121-res224-nih@rsna-pneumonia-train#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: rsna-pneumonia
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: monai-breast-density@rsna-screening-mammo
+  outcome: pendente
+  model_id: monai-breast-density
+  dataset_id: rsna-screening-mammo
+  label: density
+  condition_id: mg.breast_density
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+- job: mammoscreen@rsna-screening-mammo
+  outcome: excluido
+  model_id: mammoscreen
+  dataset_id: rsna-screening-mammo
+  label: null
+  condition_id: null
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'mammoscreen foi treinado no RSNA Screening Mammography (manifesto: training_data cbis-ddsm, rsna-screening-mammo);
+    medir nele seria vazamento ''known'' sem valor de validação externa, e o teste rotulado da competição
+    não foi liberado'

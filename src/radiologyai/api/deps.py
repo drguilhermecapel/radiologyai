@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from radiologyai.worker.queue import Worker
 
 __all__ = [
+    "PASSWORD_CHANGE_REQUIRED",
     "PUBLIC",
     "Principal",
     "current_principal",
@@ -34,6 +35,9 @@ __all__ = [
 ]
 
 PUBLIC = "public"
+#: Código (prefixo do ``detail`` e cabeçalho ``X-Password-Change-Required``) do 403 de
+#: quem está com senha de uso único definida por administrador (REQ-200).
+PASSWORD_CHANGE_REQUIRED = "password_change_required"
 _SEEN_THROTTLE = timedelta(minutes=1)
 
 
@@ -45,6 +49,7 @@ class Principal:
     role: str
     professional_id: str | None
     session_id: str
+    must_change_password: bool = False
 
     def can(self, permission: Permission) -> bool:
         return allowed(self.role, permission)
@@ -105,13 +110,26 @@ def current_principal(
             role=user.role,
             professional_id=user.professional_id,
             session_id=row.id,
+            must_change_password=bool(user.must_change_password),
         )
 
 
 def require(permission: Permission) -> Callable[..., Principal]:
-    """Dependência que exige ``permission``; papel sem permissão => 403."""
+    """Dependência que exige ``permission``; papel sem permissão => 403.
+
+    Senha de uso único pendente (REQ-200) => 403 ``password_change_required`` em TODA
+    rota com permissão: antes de qualquer outra ação, só ``/auth/me``, ``/auth/logout``
+    e ``/auth/password``.
+    """
 
     def dependency(principal: Annotated[Principal, Depends(current_principal)]) -> Principal:
+        if principal.must_change_password:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"{PASSWORD_CHANGE_REQUIRED}: senha definida pelo administrador é de "
+                "uso único; troque-a em POST /api/v1/auth/password antes de qualquer outra ação",
+                headers={"X-Password-Change-Required": "true"},
+            )
         if not principal.can(permission):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

@@ -146,8 +146,10 @@ export interface paths {
          * Artifact
          * @description Artefato indexado (só os registrados no banco); hash conferido na leitura.
          *
-         *     Modo silencioso (REQ-195): mapa de explicação e máscara (saída de IA) => 403
-         *     ``ShadowModeError`` para quem não tem ``shadow:view``.
+         *     Tipos permitidos: ``input``, ``explanation`` e ``labelmap`` (ver o módulo).
+         *     Modo silencioso (REQ-195): saída de IA => 403 ``ShadowModeError`` para quem não
+         *     tem ``shadow:view``. Artefato exploratório (sem achado A-C ligado) => 403 sem
+         *     ``research:view``. Documento de laudo => 403 (use ``/reports/{id}/...``).
          */
         get: operations["artifact_api_v1_artifacts__sha256__get"];
         put?: never;
@@ -168,6 +170,9 @@ export interface paths {
         /**
          * Events
          * @description Eventos em ordem de sequência; reconstrói decisões por ``subject_id``.
+         *
+         *     A própria leitura é auditada (``audit.read``, depois da consulta: não aparece na
+         *     página que a originou).
          */
         get: operations["events_api_v1_audit_get"];
         put?: never;
@@ -189,8 +194,8 @@ export interface paths {
          * Verify
          * @description Recalcula a cadeia inteira; aponta o primeiro evento adulterado ou elo quebrado.
          *
-         *     Compara também com o último checkpoint externo (fora do banco):
-         *     eventos recentes apagados reprovam a verificação.
+         *     Confere também TODOS os checkpoints externos (fora do banco) contra o banco
+         *     (REQ-196): eventos apagados, truncados e regravados ou forjados reprovam.
          */
         get: operations["verify_api_v1_audit_verify_get"];
         put?: never;
@@ -258,6 +263,29 @@ export interface paths {
         get: operations["me_api_v1_auth_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Password
+         * @description O próprio usuário troca a senha (exige a atual); encerra as demais sessões.
+         *
+         *     Única ação (além de ``me``/``logout``) aceita com senha de uso único pendente
+         *     (REQ-200): a senha definida por administrador deixa de valer.
+         */
+        post: operations["change_password_api_v1_auth_password_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -488,7 +516,7 @@ export interface paths {
         };
         /**
          * Get
-         * @description Laudo com verificação de integridade recalculada a cada leitura.
+         * @description Laudo com verificação de integridade recalculada a cada leitura (auditada).
          */
         get: operations["get_api_v1_reports__report_id__get"];
         put?: never;
@@ -733,7 +761,10 @@ export interface paths {
          * @description Lista de trabalho: estudos com o estado da análise mais recente e da revisão.
          *
          *     Modo silencioso (REQ-195) sem ``shadow:view``: o resumo da análise vem com
-         *     ``shadow: true`` e sem contagens de achados nem estado do resultado.
+         *     ``shadow: true`` e sem contagens de achados nem estado do resultado; o
+         *     ``review_status`` de estudo com análise vem ``None`` e o filtro ``review_status``
+         *     (exceto ``no_analysis``) é recusado com 403 ``ShadowModeError`` — revisão e
+         *     assinatura derivam da saída de IA.
          */
         get: operations["worklist_api_v1_studies_get"];
         put?: never;
@@ -865,7 +896,10 @@ export interface paths {
          * Update
          * @description Altera nome, papel, registro profissional, senha ou ativação.
          *
-         *     Mudança de papel, senha ou desativação revoga as sessões do usuário.
+         *     Mudança de papel, senha ou desativação revoga as sessões do usuário. Senha
+         *     definida aqui é de USO ÚNICO (REQ-200): o usuário precisa trocá-la no próximo
+         *     acesso antes de qualquer outra ação, e o administrador não pode agir (ex.: assinar)
+         *     como ele com a senha que escolheu. O evento registra o papel do alvo e o anterior.
          */
         patch: operations["update_api_v1_users__user_id__patch"];
         trace?: never;
@@ -1611,6 +1645,13 @@ export interface components {
         MetricsOut: {
             /** Dataset */
             dataset?: string | null;
+            /** Evidence Levels Url */
+            evidence_levels_url?: string | null;
+            /**
+             * Evidence Note
+             * @description A medição de UMA execução não é nível de evidência: o nível que decide se um achado é exibido está no catálogo (evidence_levels_url).
+             */
+            evidence_note?: string | null;
             /** External To Training Data */
             external_to_training_data?: boolean | null;
             /** How To Produce */
@@ -1641,6 +1682,8 @@ export interface components {
             subgroups?: {
                 [key: string]: unknown;
             } | null;
+            /** Timestamp Utc */
+            timestamp_utc?: string | null;
         };
         /** ModelCardOut */
         ModelCardOut: {
@@ -1789,6 +1832,13 @@ export interface components {
             source: string;
             /** Threshold */
             threshold: number;
+        };
+        /** PasswordChangeIn */
+        PasswordChangeIn: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
         };
         /**
          * Primitive
@@ -2053,8 +2103,13 @@ export interface components {
             signed_at: string | null;
             /** Signed By */
             signed_by: string | null;
-            /** Signed By Name */
+            /**
+             * Signed By Name
+             * @description Nome do signatário congelado na assinatura (REQ-197); laudos assinados antes do instantâneo mostram o cadastro corrente.
+             */
             signed_by_name: string | null;
+            /** Signed By Professional Id */
+            signed_by_professional_id?: string | null;
         };
         /** ReportProvenance */
         ReportProvenance: {
@@ -2336,9 +2391,9 @@ export interface components {
             n_series: number;
             /**
              * Review Status
-             * @enum {string}
+             * @description Estado da revisão da análise mais recente; ``None`` no modo silencioso para quem não tem shadow:view (revisão/assinatura derivam da saída de IA).
              */
-            review_status: "no_analysis" | "pending_review" | "in_review" | "signed";
+            review_status: ("no_analysis" | "pending_review" | "in_review" | "signed") | null;
         };
         /** StudyListOut */
         StudyListOut: {
@@ -2440,6 +2495,12 @@ export interface components {
             id: string;
             /** Last Login At */
             last_login_at: string | null;
+            /**
+             * Must Change Password
+             * @description Senha de uso único definida por administrador: troca obrigatória (POST /auth/password) antes de qualquer outra ação (REQ-200).
+             * @default false
+             */
+            must_change_password: boolean;
             /** Permissions */
             permissions: string[];
             /** Professional Id */
@@ -3416,6 +3477,57 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    change_password_api_v1_auth_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

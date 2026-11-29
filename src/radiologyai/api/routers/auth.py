@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, status
 
 from radiologyai.api.deps import PUBLIC, Principal, current_principal, get_platform, perm
-from radiologyai.api.schemas import ErrorOut, LoginIn, LoginOut, UserOut
+from radiologyai.api.schemas import ErrorOut, LoginIn, LoginOut, PasswordChangeIn, UserOut
 from radiologyai.persistence.security import PERMISSIONS, Role
 from radiologyai.worker.runtime import Platform
 
@@ -29,6 +29,7 @@ def user_out(user: object) -> UserOut:
         created_at=user.created_at,
         last_login_at=user.last_login_at,
         permissions=tuple(sorted(p.value for p, roles in PERMISSIONS.items() if role in roles)),
+        must_change_password=bool(user.must_change_password),
     )
 
 
@@ -90,5 +91,36 @@ def me(
     from radiologyai.persistence.models import User
 
     del request
+    with platform.db.session() as session:
+        return user_out(session.get(User, principal.user_id))
+
+
+@router.post(
+    "/password",
+    response_model=UserOut,
+    responses={401: {"model": ErrorOut}, 422: {"model": ErrorOut}, 429: {"model": ErrorOut}},
+    openapi_extra=perm("authenticated"),
+)
+def change_password(
+    principal: Annotated[Principal, Depends(current_principal)],
+    platform: Annotated[Platform, Depends(get_platform)],
+    body: PasswordChangeIn,
+) -> UserOut:
+    """O próprio usuário troca a senha (exige a atual); encerra as demais sessões.
+
+    Única ação (além de ``me``/``logout``) aceita com senha de uso único pendente
+    (REQ-200): a senha definida por administrador deixa de valer.
+    """
+    from radiologyai.persistence.models import User
+    from radiologyai.persistence.users import change_own_password
+
+    change_own_password(
+        platform.db,
+        principal.user_id,
+        current_password=body.current_password,
+        new_password=body.new_password,
+        min_length=platform.settings.password_min_length,
+        keep_session_id=principal.session_id,
+    )
     with platform.db.session() as session:
         return user_out(session.get(User, principal.user_id))

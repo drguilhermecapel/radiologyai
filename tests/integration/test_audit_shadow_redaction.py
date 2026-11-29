@@ -177,11 +177,15 @@ def test_shadow_withholds_hashes_of_redacted_events(api, headers, platform, done
         params={"after_seq": completed["seq"], "limit": 1},
     ).json()["items"]
     assert nxt[0]["prev_hash"] == ""
-    # O último hash da verificação é o record_hash do último evento (aqui, redigido).
-    last = items[-1]
+    # O último hash da verificação é o record_hash do último evento: redigido => retido.
+    # (As leituras de /audit agora são auditadas — `audit.read` —, então o último evento é
+    # gravado aqui, imediatamente antes da verificação.)
+    from radiologyai.persistence.audit import append_event
+
+    append_event(platform.db, "report.signed", payload={"result_sha256": "0" * 64})
     verify = api.get("/api/v1/audit/verify", headers=headers["admin"]).json()
     assert verify["ok"] is True
-    assert ("shadow_redacted" in last["payload"]) == (verify["last_hash"] == "")
+    assert verify["last_hash"] == ""
     # Fora do modo silencioso, tudo volta (nada foi alterado no banco).
     _shadow(platform, False)
     full = _all(api, headers)
@@ -201,12 +205,13 @@ def test_shadow_redacts_failed_error_and_review_report_fields(api, headers, plat
         payload={"error": "modelo x: abstenção em 3 achados"},
     )
     _shadow(platform, True)
-    (failed,) = _items(api, headers, "analysis.failed")
-    assert failed["payload"] == {"error": None, "shadow_redacted": ["error"]}
-    assert failed["record_hash"] == ""
+    # Verificação ANTES da listagem: ler /audit também grava evento (``audit.read``).
     verify = api.get("/api/v1/audit/verify", headers=headers["admin"]).json()
     assert verify["ok"] is True
     assert verify["last_hash"] == ""  # o último evento é o redigido
+    (failed,) = _items(api, headers, "analysis.failed")
+    assert failed["payload"] == {"error": None, "shadow_redacted": ["error"]}
+    assert failed["record_hash"] == ""
     (report,) = _items(api, headers, "report.created")
     for key in ("n_findings", "unreviewed", "demoted"):
         assert report["payload"][key] is None

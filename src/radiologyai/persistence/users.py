@@ -39,6 +39,7 @@ __all__ = [
     "LoginThrottledError",
     "UserExistsError",
     "authenticate",
+    "change_own_password",
     "create_user",
     "issue_session",
     "reauthenticate",
@@ -140,8 +141,12 @@ def create_user(
     min_length: int = 12,
     actor_id: str | None = None,
     actor_username: str | None = None,
+    must_change_password: bool = False,
 ) -> User:
     """Cria usuário com senha argon2id; audita ``user.created``.
+
+    ``must_change_password``: senha definida por outra pessoa (administrador pela API)
+    é de uso único — troca obrigatória no primeiro acesso (REQ-200).
 
     Raises:
         UserExistsError: nome já usado.
@@ -165,6 +170,7 @@ def create_user(
             password_hash=hash_password(password),
             professional_id=professional_id,
             active=True,
+            must_change_password=must_change_password,
         )
         session.add(user)
         session.flush()
@@ -175,7 +181,11 @@ def create_user(
             actor_username=actor_username or "cli",
             subject_type="user",
             subject_id=user.id,
-            payload={"username": username, "role": role},
+            payload={
+                "username": username,
+                "role": role,
+                "must_change_password": must_change_password,
+            },
             session=session,
         )
     return user
@@ -263,6 +273,72 @@ def reauthenticate(db: Database, user_id: str, password: str) -> bool:
             session=session,
         )
     return False
+
+
+def change_own_password(
+    db: Database,
+    user_id: str,
+    *,
+    current_password: str,
+    new_password: str,
+    min_length: int,
+    keep_session_id: str,
+) -> int:
+    """O PRÓPRIO usuário troca a senha (REQ-200); limpa ``must_change_password``.
+
+    Confere a senha atual com o mesmo limite/auditoria da reautenticação, exige
+    senha nova diferente da atual, revoga as DEMAIS sessões do usuário e audita
+    ``user.password_changed``. Devolve quantas sessões foram revogadas.
+
+    Raises:
+        AuthenticationError: senha atual incorreta.
+        LoginThrottledError: falhas demais recentes.
+        WeakPasswordError: senha nova fora da política ou igual à atual.
+    """
+    from sqlalchemy import update
+
+    from radiologyai.persistence.audit import append_event
+    from radiologyai.persistence.models import AuthSession, User, utcnow
+    from radiologyai.persistence.security import WeakPasswordError
+
+    if not reauthenticate(db, user_id, current_password):
+        raise AuthenticationError("senha atual incorreta")
+    check_password_policy(new_password, min_length)
+    if new_password == current_password:
+        raise WeakPasswordError("a senha nova deve ser diferente da atual")
+    with db.session() as session:
+        user = session.get(User, user_id)
+        if user is None or not user.active:
+            raise AuthenticationError("usuário inativo")
+        forced = user.must_change_password
+        user.password_hash = hash_password(new_password)
+        user.must_change_password = False
+        user.updated_at = utcnow()
+        session.flush()
+        revoked = int(
+            session.execute(
+                update(AuthSession)
+                .where(
+                    AuthSession.user_id == user_id,
+                    AuthSession.revoked_at.is_(None),
+                    AuthSession.id != keep_session_id,
+                )
+                .values(revoked_at=utcnow())
+                .execution_options(synchronize_session=False)
+            ).rowcount  # type: ignore[attr-defined]
+            or 0
+        )
+        append_event(
+            None,
+            "user.password_changed",
+            actor_id=user_id,
+            actor_username=user.username,
+            subject_type="user",
+            subject_id=user_id,
+            payload={"role": user.role, "was_forced": forced, "revoked_sessions": revoked},
+            session=session,
+        )
+    return revoked
 
 
 class _LazyHash:
