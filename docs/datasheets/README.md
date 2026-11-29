@@ -11,6 +11,8 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [Open-i (Indiana)](openi.md) | RX tórax | imagens e laudos CC BY-NC-ND 4.0 | avaliação externa (itens pendentes) |
 | [Shenzhen (NLM)](tb-shenzhen.md) | RX tórax | sem licença formal; não compartilhar fora do grupo | treino da sonda de TB |
 | [Montgomery (NLM)](tb-montgomery.md) | RX tórax | idem | teste externo da sonda de TB |
+| [ChestX-Det (Deepwise)](chestx-det.md) | RX tórax (imagens do NIH) | anotações: Apache-2.0 (LICENSE do repositório); imagens: termos do NIH | avaliação externa pendente dos xrv (pc, chex, mimic); `known` para all e nih |
+| [TBX11K](tbx11k.md) | RX tórax | CC BY 4.0 | avaliação externa pendente da sonda de TB (TB x não TB, inclui doentes sem TB) |
 | [FracAtlas](fracatlas.md) | RX musculoesquelético | CC BY 4.0 | sonda de fratura |
 | [GRAZPEDWRI-DX](grazpedwri-dx.md) | RX punho pediátrico | CC BY 4.0 | sondas de gesso, metal, osteopenia |
 | [BUSI](busi.md) | US mama | espelho não oficial; licença **não conferida** na fonte | sonda de lesão mamária (pendência) |
@@ -22,3 +24,4 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [CQ500](cq500.md) | TC crânio | CC BY-NC-SA 4.0 (texto **não conferido** na fonte) | avaliação externa pendente do `totalseg-cerebral-bleed` |
 | [CMMD](cmmd.md) | mamografia | CC BY 4.0 (TCIA, LICENSE no zip) | avaliação externa do mammoscreen (benigno x maligno) |
 | [CBIS-DDSM](cbis-ddsm.md) | mamografia | CC BY 3.0 (TCIA, LICENSE no zip) | pré-treino do mammoscreen — **não** é externo para ele; só portões de RX |
+| [CDD-CESM](cdd-cesm.md) | mamografia (CESM, baixa energia) | CC BY 4.0 (página da TCIA) | avaliação externa pendente do mammoscreen (câncer, densidade) e do MONAI (densidade); imagens não baixadas |
