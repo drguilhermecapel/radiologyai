@@ -20,15 +20,13 @@ PLAN = Path(__file__).resolve().parents[1] / "evidence" / "measured" / "plan.yam
 class _NoAliasDumper(yaml.SafeDumper):
     """Sem âncoras/aliases: o plano é um arquivo único e âncoras repetidas colidiriam."""
 
-    def ignore_aliases(self, data: Any) -> bool:
+    def ignore_aliases(self, data: Any) -> bool:  # noqa: ARG002 (assinatura do PyYAML)
         return True
 
 
 def render_jobs(jobs: list[dict[str, Any]]) -> str:
     """YAML dos itens indentado como a lista ``jobs:`` do plano."""
-    text = yaml.dump(
-        jobs, Dumper=_NoAliasDumper, allow_unicode=True, sort_keys=False, width=100
-    )
+    text = yaml.dump(jobs, Dumper=_NoAliasDumper, allow_unicode=True, sort_keys=False, width=100)
     return "".join(f"  {line}" if line.strip() else line for line in text.splitlines(True))
 
 
