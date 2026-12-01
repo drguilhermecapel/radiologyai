@@ -1,12 +1,12 @@
 # Falsos positivos verificados em cache do GitHub Actions (nao sao segredos).
-299bb2441a6c5f6abb1a458c6a1b53e881912910:.github/workflows/ci.yml:generic-api-key:152
-14f7a4570f2d5e66c95ef0245954415060319082:.github/workflows/ci.yml:generic-api-key:101
-42c3e54b4064d91a14fd24fed5fca04aa3afb017:.gitleaksignore:generic-api-key:1
+03f704fade2a12c0db70d2aa2d8377d55aca0fa2:.github/workflows/ci.yml:generic-api-key:152
+a1ee7fbad474fda1d481d6dd0fa420851ddfbb15:.github/workflows/ci.yml:generic-api-key:101
+379e269ac2facba8cce6b0cd7eaee5a72437d766:.gitleaksignore:generic-api-key:1
 # Falsos positivos verificados (2026-11-25): senhas fictícias de teste e nome de chave de dicionário.
-90816dfc3b36f8474c8cb923f7fd89618886eade:tests/unit/persistence/test_persistence_core.py:generic-api-key:89
-90816dfc3b36f8474c8cb923f7fd89618886eade:tests/unit/persistence/test_persistence_core.py:generic-api-key:109
-c763d4f07d39a51850bcb281b3dc13ed99b7a36e:src/radiologyai/analysis/biomarkers/ct.py:generic-api-key:382
+ec7ca3a87fa3fddca18d37b446be26673be61661:tests/unit/persistence/test_persistence_core.py:generic-api-key:89
+ec7ca3a87fa3fddca18d37b446be26673be61661:tests/unit/persistence/test_persistence_core.py:generic-api-key:109
+009946a71ee8c89150b3beb059e6f0a60c12d77a:src/radiologyai/analysis/biomarkers/ct.py:generic-api-key:382
 # Falsos positivos verificados (2026-11-28): senhas fictícias de teste (PR #59).
-0b5c9cd692543e53fa2130f7fe72b71bb6500eb8:tests/unit/interop/test_interop_ingest.py:generic-api-key:283
-8c955cb7a00c2965afdae6711c8ade1d46e723bd:tests/unit/interop/test_interop_ingest.py:generic-api-key:279
-8c955cb7a00c2965afdae6711c8ade1d46e723bd:tests/integration/test_audit_fixes_main.py:generic-api-key:16
+3d086739d6b4ee18fe4a1d3547dbc20f0377af9b:tests/unit/interop/test_interop_ingest.py:generic-api-key:283
+d6b8cfe7d60b0dd569e4ec3b4c38fa97ebdaace0:tests/unit/interop/test_interop_ingest.py:generic-api-key:279
+d6b8cfe7d60b0dd569e4ec3b4c38fa97ebdaace0:tests/integration/test_audit_fixes_main.py:generic-api-key:16
