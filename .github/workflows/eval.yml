@@ -23,11 +23,34 @@ on:
         required: true
         default: "20260101"
         type: string
-
+      dataset:
+        description: "Nome do dataset"
+        required: true
+        default: "nih-cxr14"
+        type: string
+      data_root:
+        description: "Caminho do diretório de imagens no runner"
+        required: true
+        default: "datasets/images"
+        type: string
+      limit:
+        description: "Limite de exames (0 = todos)"
+        required: false
+        default: "0"
+        type: string
+      runner:
+        description: "Runner para execução"
+        required: false
+        default: "ubuntu-latest"
+        type: choice
+        options:
+          - ubuntu-latest
+          - self-hosted
+          
 jobs:
   evaluate:
     name: Execucao reproduzivel (radiologyai evaluate)
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -48,11 +71,22 @@ jobs:
         run: |
           uv run radiologyai selftest
           test -f "${{ inputs.manifest }}" || { echo "Manifest nao encontrado: ${{ inputs.manifest }}"; exit 1; }
-      - name: Executar avaliacao
+      - name: Validar diretorio de imagens (data_root)
+        run: |
+          if [ ! -d "${{ inputs.data_root }}" ]; then
+            echo "Erro: Diretorio de imagens nao encontrado em '${{ inputs.data_root }}'."
+            echo "As imagens do dataset nao sao versionadas no repositorio."
+            echo "Para executar a avaliacao, utilize um runner self-hosted com o dataset local ou execute via notebook Colab."
+            exit 1
+          fi
+       - name: Executar avaliacao
         run: |
           uv run radiologyai evaluate \
             --card "${{ inputs.card }}" \
             --manifest "${{ inputs.manifest }}" \
+            --dataset "${{ inputs.dataset }}" \
+            --data-root "${{ inputs.data_root }}" \
+            --limit "${{ inputs.limit }}" \
             --bootstrap "${{ inputs.bootstrap }}" \
             --seed "${{ inputs.seed }}" \
             --out artifacts/eval/
