@@ -69,3 +69,18 @@ uv run --no-sync python scripts/check_a_reproduction.py /caminho/dos/novos/agreg
 
 Os registros históricos continuam no ledger. Qualquer diferença de procedência ou métrica
 fica no relato da repetição. A decisão de opacidade segue suspensa até a medição de desempate.
+
+## Repetição de opacidade pulmonar no NIH adjudicado
+
+As coortes reconstruídas de NIH, NIH adjudicado e Open-i conferiram com os hashes canônicos
+dos seis registros A históricos. A junção CSV do NIH adjudicado foi reconstruída a partir da
+fonte verificada. Seu hash de arquivo diverge do CSV antigo, enquanto o hash canônico das
+linhas usadas na avaliação coincide.
+
+A repetição no NIH adjudicado usou 1.962 imagens e três modelos congelados. Os hashes dos
+pesos e da coorte, as contagens, o veredito e os valores e intervalos de AUROC e AUPRC
+coincidiram para os três modelos. O hash das predições brutas divergiu, assim como o erro
+esperado de calibração (ECE) e seu intervalo. A maior diferença absoluta nesses valores
+foi inferior a 10⁻⁹. O relatório inclui as duas proveniências, os hashes e as métricas
+comparadas. A decisão de opacidade pulmonar segue suspensa até o desempate pré-especificado.
+[Relatório agregado](../../reports/reproduction/nih-cxr14-google.json)
