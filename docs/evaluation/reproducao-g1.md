@@ -105,3 +105,22 @@ avaliáveis. O hash v2 do manifest parcial foi
 `5c50286679f6fd55290d5e4200a76a1447b84fe6d0aab0d233b118690aff47fa`.
 Esta execução local verifica o caminho de software. A execução no runner
 institucional e a transferência do artefato pelo GitHub Actions continuam pendentes.
+
+## Repetição de cardiomegalia no NIH
+
+O modelo PadChest processou as 25.596 radiografias do split oficial em dois executores
+independentes. O teste reservado do protocolo reuniu 12.176 imagens, das quais 602 tinham
+referência positiva. Em ambos os executores coincidiram os hashes da coorte e dos pesos,
+as contagens, o veredito, a AUROC, a AUPRC e as medidas nos pontos de operação, com todos
+os respectivos intervalos. O histórico usa rótulos derivados de laudo e agrupamento por paciente.
+
+Na máquina de trabalho, o hash das predições brutas coincidiu com o histórico. A diferença
+máxima entre os valores e limites de calibração foi inferior a 7 × 10⁻¹⁸. No GitHub Actions,
+o hash das predições brutas divergiu. A maior diferença absoluta de calibração ficou abaixo
+de 1,55 × 10⁻⁹. Ambos os relatos preservam os valores e a proveniência de cada execução.
+[Comparação local](../../reports/reproduction/nih-cxr14.json) · [Comparação no GitHub Actions](../../reports/reproduction/nih-cxr14-actions.json) · [Execução](https://github.com/drguilhermecapel/radiologyai/actions/runs/46956237245)
+
+Com esta repetição, os seis registros A da base histórica de G1 foram recalculados.
+Os seis conservaram os vereditos e as métricas de discriminação. Os valores de calibração
+tiveram pequenas divergências, detalhadas por modelo nos relatórios. A suspensão da decisão
+para opacidade pulmonar depende da medição externa de desempate.
