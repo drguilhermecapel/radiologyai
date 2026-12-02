@@ -32,7 +32,7 @@ das predições, da referência e do protocolo.
 | `chexpert-valid` | 7 | 25 | 59 |
 | `mimic-cxr` | 7 | 18 | 59 |
 | `mimic-cxr-test-radiologist` | 7 | 18 | 59 |
-| `chestx-det` | 5 | 10 | 36 |
+| `chestx-det` | 5 | 5 | 29 |
 | `cdd-cesm` | 2 | 2 | 4 |
 | `rsna-pneumonia` | 1 | 4 | 6 |
 | `tbx11k` | 1 | 1 | 1 |

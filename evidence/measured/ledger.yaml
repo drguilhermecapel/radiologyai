@@ -7652,117 +7652,116 @@ entries:
   - AUROC 0.6727 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6218 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: atelectasis
   condition_id: cxr.atelectasis
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/atelectasis.json
+  kind: measured_external
+  leakage: none
+  n_total: 1788
+  n_positive: 149
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.6193 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5743 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: cardiomegaly
   condition_id: cxr.cardiomegaly
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/cardiomegaly.json
+  kind: measured_external
+  leakage: none
+  n_total: 1788
+  n_positive: 147
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.7372 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6996 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#consolidation
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: consolidation
   condition_id: cxr.consolidation
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/consolidation.json
+  kind: measured_external
+  leakage: none
+  n_total: 1788
+  n_positive: 821
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.7266 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.7027 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#fracture
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: fracture
   condition_id: cxr.fracture
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/fracture.json
+  kind: measured_external
+  leakage: none
+  n_total: 1788
+  n_positive: 193
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.5291 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.4839 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: lung_lesion
   condition_id: cxr.lung_lesion
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/lung_lesion.json
+  kind: measured_external
+  leakage: none
+  n_total: 1724
+  n_positive: 247
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.5532 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5140 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: pleural_effusion
   condition_id: cxr.pleural_effusion
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/pleural_effusion.json
+  kind: measured_external
+  leakage: none
+  n_total: 1788
+  n_positive: 721
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.7745 < auroc_min 0.8
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax
-  outcome: pendente
+  outcome: reprovado
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: pneumothorax
   condition_id: cxr.pneumothorax
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/chestx-det/xrv-densenet121-res224-mimic_nb/pneumothorax.json
+  kind: measured_external
+  leakage: none
+  n_total: 1788
+  n_positive: 95
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - AUROC 0.6243 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5712 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis
   outcome: pendente
   model_id: xrv-densenet121-res224-mimic_ch

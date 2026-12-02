@@ -22,7 +22,7 @@ ChestX-Det; o `xrv-pspnet-chestxdet` (segmentação anatômica) foi e não entra
 | Campo | Valor |
 |---|---|
 | Anotações | https://github.com/Deepwise-AILab/ChestX-Det-Dataset (`ChestX_Det_train.json`, `ChestX_Det_test.json`) |
-| Imagens | http://resource.deepwise.com/ChestX-Det/{train,test}_data.zip (download anônimo) |
+| Imagens | https://resource.deepwise.com/ChestX-Det/{train,test}_data.zip (download anônimo) |
 | Licença | arquivo `LICENSE` do repositório: Apache License 2.0 (a API do GitHub não identifica licença; o texto foi lido). Termos próprios para as imagens: **não conferido**; as imagens são do NIH ChestX-ray14 (ver `nih-chest-xray14.md`) |
 | Citação | Liu J, Lian J, Yu Y. *ChestX-Det10: Chest X-ray Dataset on Detection of Thoracic Abnormalities*. arXiv 2006.10550v3, 2020; artigo do SAR-Net citado no README ("A Structure-Aware Relation Network for Thoracic Diseases Detection and Segmentation"; referência completa **não conferida**) |
 
@@ -40,6 +40,11 @@ convertidas a cinza pelo carregador do produto, como no NIH). Os nomes (`36199.p
 NIH: **não há id de paciente nem idade, sexo ou incidência**. A cópia local do NIH tem só o split
 oficial de teste (25.596 de 112.120 imagens): recuperar o id do NIH por hash de pixel seria parcial
 e não foi feito.
+
+Em 2 de dezembro de 2026, os quatro arquivos foram recuperados da fonte oficial por HTTPS e
+conferidos pelos hashes acima. O ZIP de treino foi recuperado em partes depois de respostas 503.
+O comando `download` retoma a transferência e verifica o ZIP antes de extrair. Um ZIP completo
+já guardado em `zips/` passa pela mesma verificação e pode ser usado sem acesso à origem.
 
 ## Padrão de referência
 

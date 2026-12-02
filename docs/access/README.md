@@ -320,21 +320,29 @@ git diff evidence/measured/plan.yaml        # conferir: só status/reason mudara
 # 5) commit do plano ANTES de medir (a medição precisa sair de checkout limpo)
 git add evidence/measured/plan.yaml && git commit -m "evidence: VinDr-CXR passa a measure"
 
-# 6) medição de checkout limpo (regrava o ledger com o desfecho de cada item)
-uv run python scripts/evidence_run.py --plan evidence/measured/plan.yaml
+# 6) medição em checkout limpo, só dos IDs que passaram a measure no passo 4
+lote=$(mktemp -d)
+uv run python scripts/evidence_run.py --plan evidence/measured/plan.yaml --out "$lote" \
+  --job '<primeiro ID do lote>' --job '<segundo ID do lote>'
+# Repetir --job para todos os IDs do lote. Após conferência e autorização de publicação
+# pelo titular, copiar só os novos agregados de "$lote/measured/" para evidence/measured/.
 
 # 7) níveis e documentos de estado
+uv run python scripts/evidence_check_ledger.py --write
 uv run python scripts/evidence_build_levels.py
+uv run python scripts/evidence_coverage.py
+# Atualizar o resumo e o KPI em README.md, ROADMAP.md e HONEST_STATUS.md.
+uv run python scripts/evidence_check_ledger.py
 uv run python scripts/evidence_build_levels.py --check
 uv run pytest -q tests/unit/test_status_docs_levels.py   # HONEST_STATUS lista cada registro
-git add evidence/ src/radiologyai/catalog/levels.json HONEST_STATUS.md
+git add evidence/ src/radiologyai/catalog/levels.json docs/evaluation/cobertura-g1.md \
+  README.md ROADMAP.md HONEST_STATUS.md
 git commit -m "evidence: medição VinDr-CXR (consenso de 5 radiologistas)"
 ```
 
-Antes do passo 4 para **CheXpert teste** e **MIMIC laudos anotados**: as chaves
-`chexpert-test` e `mimic-cxr-test-radiologist` ainda não existem na tabela de linhagem
-(`src/radiologyai/evidence/leakage.py`). Registre-as (derivadas de `chexpert` e `mimic-cxr`,
-respectivamente) num commit próprio; o `flip` recusa enquanto faltarem.
+O passo 4 confere `chexpert-test` e `mimic-cxr-test-radiologist` na tabela de linhagem.
+Elas já estão registradas como derivadas de `chexpert` e `mimic-cxr`, respectivamente.
+[Tabela de linhagem](../../src/radiologyai/evidence/leakage.py)
 
 Nunca commite `predictions.parquet`, `evidence.parquet`, `selection*.csv`, `groundtruth.csv`
 nem nada de `$MEDAI_CACHE/datasets/`. Se publicar, cite cada dataset como pedem as páginas

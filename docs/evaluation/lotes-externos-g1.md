@@ -19,3 +19,16 @@ Antes da primeira inferência de cada novo par, fixar no plano os hashes, as con
 aquisição, a unidade de análise, as exclusões, os mínimos de suporte, os pontos de operação,
 a análise e as permissões de publicação. Um lote pode cobrir vários pares, com vereditos e
 intervalos calculados por condição.
+
+## Desempate de opacidade pulmonar
+
+Os itens `xrv-densenet121-res224-mimic_nb@chexpert-test#lung_opacity` e
+`xrv-densenet121-res224-mimic_ch@chexpert-test#lung_opacity` já foram pré-especificados.
+O teste oficial do CheXpert fornece referência por cinco radiologistas e é externo
+ao treino desses dois modelos. Os itens do CheXpert para os modelos `chex` e `all`
+têm sobreposição conhecida. A anotação de laudos do MIMIC pode complementar a análise
+do modelo `chex`. Para decidir sobre a transferência dos modelos `chex` e `all`,
+segue pendente uma coorte de imagens lidas e adjudicadas por radiologistas com a
+mesma definição de opacidade e independente de cada treino. O rótulo do VinDr é
+mais estreito. O nível A retrospectivo e a suspensão da decisão permanecem
+registrados. [Plano](../../evidence/measured/plan.yaml) · [Suspensão](../../evidence/decision_holds.yaml)
