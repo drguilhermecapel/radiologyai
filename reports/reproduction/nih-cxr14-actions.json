@@ -52,7 +52,8 @@
       "dataset_sha256": "815131ae155720ef8b1f229b4607f9604c56432e19d706d57c7ccbe3f559c06a",
       "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
       "protocol_id": "2026-11-v1",
-      "weights_sha256": {
+      "weights_sha256":
+{
         "pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521"
       }
     },
@@ -111,7 +112,8 @@
       "dataset_sha256": "815131ae155720ef8b1f229b4607f9604c56432e19d706d57c7ccbe3f559c06a",
       "git_sha": "75d42d5829fa40adc0889018f2553289028c41eb",
       "protocol_id": "2026-11-v1",
-      "weights_sha256": {
+      "weights_sha256":
+{
         "pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521"
       }
     },
