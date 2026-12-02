@@ -102,6 +102,24 @@ class TestRunBaselineFailsLoud:
         with pytest.raises(EvaluationError, match="não encontrada"):
             run_baseline(tmp_path, tmp_path / "art", log=lambda _: None)
 
+    def test_missing_later_image_is_rejected_before_loading_model(self, tmp_path):
+        make_nih_dataset(tmp_path)
+        (tmp_path / "images_001" / "images" / "00000000_001.png").unlink()
+        with pytest.raises(EvaluationError, match="não encontrada"):
+            run_baseline(tmp_path, tmp_path / "art", card_id="inexistente")
+
+    def test_input_manifest_is_validated_and_preserved(self, tmp_path):
+        make_nih_dataset(tmp_path)
+        source = tmp_path / "audit.csv"
+        m = prepare_manifest(tmp_path, source)
+        m.rows[0].labels["Cardiomegaly"] = 1 - m.rows[0].labels["Cardiomegaly"]
+        m.to_csv(source)
+        original = source.read_bytes()
+        with pytest.raises(EvaluationError, match="referência oficial"):
+            run_baseline(tmp_path, tmp_path / "art", input_manifest=source)
+        assert source.read_bytes() == original
+        assert not (tmp_path / "art").exists()
+
     def test_unknown_card_raises(self, tmp_path):
         make_nih_dataset(tmp_path)
         with pytest.raises(ModelNotFoundError):

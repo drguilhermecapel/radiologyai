@@ -120,18 +120,22 @@ def _verify_input_manifest(path: Path, expected: Manifest) -> None:
     # O CSV legado representa rótulos ausentes como zero. A referência do
     # dataset continua sendo a fonte dos rótulos desconhecidos na inferência.
     expected_rows = {
-        row.image_id: replace(row, labels={k: row.labels.get(k, 0) for k in expected.label_names})
+        row.image_id: replace(
+            row,
+            labels={k: row.labels.get(k, 0) for k in expected.label_names},
+            patient_age_years=(
+                None if row.patient_age_years is None else float(f"{row.patient_age_years:.1f}")
+            ),
+        )
         for row in expected
     }
     if len(supplied) != len(expected_rows) or supplied.label_names != expected.label_names:
         raise EvaluationError("manifest não corresponde ao split e aos rótulos do dataset")
-    seen: set[str] = set()
     checksums: dict[str, str | None] = {}
     for row in supplied:
         canonical = expected_rows.get(row.image_id)
-        if canonical != replace(row, sha256=None) or row.image_id in seen:
+        if canonical != replace(row, sha256=None) or row.image_id in checksums:
             raise EvaluationError("manifest diverge da referência oficial do dataset")
-        seen.add(row.image_id)
         checksums[row.image_id] = row.sha256
     expected.rows = [replace(row, sha256=checksums[row.image_id]) for row in expected]
 

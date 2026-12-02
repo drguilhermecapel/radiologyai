@@ -21,7 +21,10 @@ if [[ -n "${EVAL_MANIFEST:-}" ]]; then
 fi
 
 uv run --no-sync radiologyai selftest
-uv run --no-sync radiologyai evaluate "${args[@]}"
+uv run --no-sync radiologyai evaluate "${args[@]}" > "$run_dir/evaluation.log" 2>&1 || {
+    echo "A avaliação falhou. Nenhuma métrica foi publicada." >&2
+    exit 1
+}
 
 shopt -s nullglob
 metrics=("$run_dir"/*/metrics.json)
@@ -29,6 +32,15 @@ if (( ${#metrics[@]} != 1 )) || [[ ! -s "${metrics[0]}" ]]; then
     echo "A avaliação deve produzir exatamente um arquivo de métricas agregado e não vazio." >&2
     exit 1
 fi
+uv run --no-sync python - "${metrics[0]}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+if payload.get("n_labels_evaluated", 0) < 1:
+    raise SystemExit("A execução não produziu métricas para nenhum rótulo.")
+PY
 
 # O artefato contém somente o JSON agregado; manifests e resultados por imagem ficam locais.
 {
