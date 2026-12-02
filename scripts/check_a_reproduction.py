@@ -6,26 +6,41 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from radiologyai.catalog.schema import LevelsFile
-from radiologyai.evidence.levels import LEVELS_PATH
 from radiologyai.evidence.measure import MeasuredEvidence
 from radiologyai.evidence.store import EVIDENCE_ROOT, dump_json, load_evidence
+
+# Base de G1 (11bf1aa). As próximas medições podem mudar a base dos níveis atuais.
+HISTORICAL_RECORDS = (
+    "measured:nih-cxr14:xrv-densenet121-res224-pc:cardiomegaly:discrimination",
+    "measured:openi:xrv-densenet121-res224-nih:cardiomegaly:discrimination",
+    "measured:openi:xrv-densenet121-res224-pc:cardiomegaly:discrimination",
+    "measured:nih-cxr14-google:xrv-densenet121-res224-chex:lung_opacity:discrimination",
+    "measured:nih-cxr14-google:xrv-densenet121-res224-mimic_ch:lung_opacity:discrimination",
+    "measured:nih-cxr14-google:xrv-densenet121-res224-mimic_nb:lung_opacity:discrimination",
+)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reproduced", type=Path, help="raiz da saída de evidence_run.py --out")
-    parser.add_argument("--dataset", action="append", help="chave de coorte (repetível)")
+    parser.add_argument(
+        "--dataset",
+        action="append",
+        choices=("nih-cxr14", "nih-cxr14-google", "openi"),
+        help="chave de coorte histórica (repetível)",
+    )
     args = parser.parse_args()
-    levels = LevelsFile.model_validate_json(LEVELS_PATH.read_text(encoding="utf-8"))
-    basis = {rid for entry in levels.entries if entry.level.value == "A" for rid in entry.basis}
+    by_id = {item.record.id: item for item in load_evidence(EVIDENCE_ROOT)}
+    missing = set(HISTORICAL_RECORDS).difference(by_id)
+    if missing:
+        parser.error(f"registros históricos ausentes: {sorted(missing)}")
     expected = [
-        item
-        for item in load_evidence(EVIDENCE_ROOT)
-        if item.record.id in basis and (not args.dataset or item.record.dataset in args.dataset)
+        by_id[rid]
+        for rid in HISTORICAL_RECORDS
+        if not args.dataset or by_id[rid].record.dataset in args.dataset
     ]
     if not expected:
-        parser.error("nenhum registro A nas coortes solicitadas")
+        parser.error("nenhum registro A histórico nas coortes solicitadas")
 
     outcome = []
     ok = True

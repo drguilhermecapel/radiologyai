@@ -58,9 +58,8 @@ Para cada par abaixo, execute `scripts/predict_xr_xrv.py` com `--dataset`, `--mo
 | `nih-google-adjudicated` | `xrv-densenet121-res224-chex,xrv-densenet121-res224-mimic_ch,xrv-densenet121-res224-mimic_nb` |
 
 Repita somente os jobs A do plano, com `--job` por identificador, `--cache-root "$MEDAI_CACHE"`
-e `--out` apontando para uma pasta vazia fora do repositório. O comparador usa o
-`levels.json` para selecionar os registros A e confere identificador, hashes, métricas, IC,
-contagens e veredito.
+e `--out` apontando para uma pasta vazia fora do repositório. O comparador fixa os seis registros A da base histórica `11bf1aa` e confere identificador,
+hashes, métricas, IC, contagens e veredito em cada repetição.
 
 ```sh
 uv run --no-sync python scripts/check_a_reproduction.py /caminho/dos/novos/agregados \
@@ -84,3 +83,25 @@ esperado de calibração (ECE) e seu intervalo. A maior diferença absoluta ness
 foi inferior a 10⁻⁹. O relatório inclui as duas proveniências, os hashes e as métricas
 comparadas. A decisão de opacidade pulmonar segue suspensa até o desempate pré-especificado.
 [Relatório agregado](../../reports/reproduction/nih-cxr14-google.json)
+
+## Repetição de cardiomegalia no Open-i
+
+Os modelos `nih` e `pc` processaram as 4.014 imagens frontais selecionadas. No teste
+reservado de 2.027 imagens, 138 tinham referência positiva. Para ambos os modelos
+coincidiram os hashes de pesos, coorte e predições, as contagens, os vereditos,
+AUROC, AUPRC, as medidas nos pontos de operação e seus intervalos. A maior diferença
+absoluta no ECE ou em seus limites foi de 5,21 × 10⁻¹⁸. O agrupamento por laudo e
+os registros originais foram preservados. [Comparação por modelo](../../reports/reproduction/openi.json)
+
+## Teste do workflow com imagens NIH
+
+Em 2 de dezembro de 2026, o script do workflow executou em CPU com o CSV de
+metadados NIH v2020, o split oficial de 25.596 imagens e o manifest versionado.
+Para o teste de execução, as primeiras 80 imagens (três pacientes) foram
+reconstruídas em PNG a partir dos pixels JPEG do espelho verificado. Os pesos
+PadChest conferiram com o manifesto. Com 50 reamostragens e semente 20260101,
+o script produziu um único arquivo de métricas agregadas, com seis rótulos
+avaliáveis. O hash v2 do manifest parcial foi
+`5c50286679f6fd55290d5e4200a76a1447b84fe6d0aab0d233b118690aff47fa`.
+Esta execução local verifica o caminho de software. A execução no runner
+institucional e a transferência do artefato pelo GitHub Actions continuam pendentes.
