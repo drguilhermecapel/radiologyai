@@ -182,10 +182,10 @@ def _pairs(mid: str, ds: str) -> list[tuple[str, str, str]]:
     return [(k, m[k], c) for k, c in sorted(labels.items()) if k in m]
 
 
-def convert(datasets: list[str]) -> int:
+def convert(datasets: list[str], models: tuple[str, ...] = MODELS) -> int:
     import pandas as pd
 
-    for mid in MODELS:
+    for mid in models:
         for ds in datasets:
             src = PREDS_ROOT / mid / ds / "predictions.parquet"
             if not src.is_file():
@@ -245,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=("convert", "plan"))
     ap.add_argument("--datasets", default=",".join(DATASETS), help="separados por vírgula")
+    ap.add_argument("--models", default=",".join(MODELS), help="conversão, separados por vírgula")
     ap.add_argument("--status", choices=("measure", "pending"), default="measure")
     ap.add_argument("--reason", help="obrigatório com --status pending")
     args = ap.parse_args(argv)
@@ -255,7 +256,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.status == "pending" and not args.reason:
         ap.error("--status pending exige --reason")
     if args.command == "convert":
-        return convert(datasets)
+        models = tuple(m for m in args.models.split(",") if m)
+        if not models or set(models) - set(MODELS):
+            ap.error("--models exige IDs da lista de modelos XRV conhecida")
+        return convert(datasets, models)
     return plan(datasets, args.status, args.reason)
 
 

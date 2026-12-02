@@ -16,7 +16,9 @@ from radiologyai.evidence.provenance import REPO_ROOT, sha256_file
 OPENI_HASHES = {
     "NLMCXR_png.tgz": "baf3abfe19ba5d58efe69002aed1e71aa2e6d5efb3238db9adcac210ad44bdf2",
     "NLMCXR_reports.tgz": "8fb6de7eec73d8c3665067ad4bb003ccd57f971ae316d2642e1627ac7268667a",
-    "nlmcxr_dicom_metadata.csv.gz": "996c7d7a23b6bef51b1308dfa9671fb59b00e67c8928f7ff45cc002ca16ebf3e",
+    "nlmcxr_dicom_metadata.csv.gz": (
+        "996c7d7a23b6bef51b1308dfa9671fb59b00e67c8928f7ff45cc002ca16ebf3e"
+    ),
     "nlmcxr_tsne_pa.csv.gz": "98d66188265a15f00038a5c894adeeaafcd78dbf82f687308f1443793805a253",
 }
 GOOGLE_HASH = "1d1b846e463753ed0219f67e21b10c8aef381897dbd64865c8191aa5794e8048"
@@ -88,6 +90,8 @@ def prepare_google(root: Path, xrv_data: Path) -> None:
         or labels["image_id"].duplicated().any()
     ):
         raise SystemExit("NIH adjudicado: junção diverge do split histórico")
+    # Na revisão usada dos Parquets os ids de imagem vêm sem a extensão PNG.
+    labels["image_id"] = labels["image_id"].str.removesuffix(".png")
     root.mkdir(parents=True, exist_ok=True)
     labels.to_csv(root / "google_labels_joined.csv", index=False, lineterminator="\n")
     print("NIH adjudicado: 1.962 imagens de 860 pacientes; fonte de rótulos verificada")
