@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import sys
 import time
 from collections.abc import Iterator
@@ -43,7 +44,7 @@ from predict_xr_common import (  # noqa: E402
     write_json,
 )
 
-DATASETS = Path("/root/medai-cache/datasets")
+DATASETS = Path(os.environ.get("MEDAI_CACHE", "/root/medai-cache")) / "datasets"
 NIH_DIR = DATASETS / "nih-cxr14"
 OPENI_DIR = DATASETS / "openi"
 DEFAULT_MODELS = (
