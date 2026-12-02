@@ -64,7 +64,7 @@ está no histórico git deste arquivo.
 | Catálogo de condições | esquema, regra de nível e protocolo pré-registrado commitados (`src/radiologyai/catalog/`); 63 condições em `conditions.yaml`; nenhuma em A ou B (KPI em §2.3); evidência publicada em `evidence/published/` |
 | Validação clínica | **nenhuma** |
 | Governança do repositório | `main` é o ramo padrão e está protegida; restam 6 ramos remotos (conferido pela API do GitHub em 2026-11-27); PRs obsoletos fechados e ramos mortos podados conforme registrado em `main` |
-| Pendência de governança | `medai_security.db` continua no **histórico** git (presente em `3f5ae26`, `c80c22e`, `0b89c95`); expurgo com `git filter-repo` pendente |
+| Pendência de governança | `medai_security.db` continua no **histórico** git (presente em `3f5ae26`, `c80c22e`, `0b89c95`); branches e tags já foram limpas. Na verificação de 2 de dezembro de 2026, 49 referências de PR ainda alcançavam o objeto. G0 aguarda o GitHub Support e a confirmação da rotação |
 
 ---
 
@@ -549,7 +549,7 @@ compromissos, e serão revistos a cada portão.
 
 | Marco | Dependência real | Estimativa |
 |---|---|---|
-| G0 completo (inclui expurgo do histórico) | uma operação de `git filter-repo` coordenada | semanas |
+| G0 completo (inclui expurgo do histórico) | remoção das referências residuais pelo GitHub, verificação em clone novo e confirmação da rotação | semanas |
 | G1 — KPI publicado para todas as modalidades do §5 | CPU e disco; credenciamento PhysioNet para os pares MIMIC/VinDr | 2–4 meses |
 | G2 — protocolo aprovado em CEP | parceiro institucional, pesquisador responsável vinculado | 6–12 meses a partir do contato |
 | G2 — relatório de validação externa brasileira | dados des-identificados de ≥ 2 centros | 12–18 meses |
