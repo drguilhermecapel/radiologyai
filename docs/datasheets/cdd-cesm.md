@@ -30,6 +30,11 @@ especificação de transferência do servidor não oferece gateway HTTP nem WebS
 auxiliar dos autores (github.com/omar-mohamed/CDD-CESM-Dataset) só aponta de volta para a TCIA.
 Espelhos de terceiros (Kaggle etc.) não são usados.
 
+Em 2 de dezembro de 2026, o arquivo de anotações foi recuperado pela página oficial
+arquivada da TCIA. O SHA-256 coincidiu com o registrado abaixo. A seleção pré-especificada
+reproduziu 401 mamas de 234 pacientes, com 125 referências benignas, 136 malignas e 140 normais.
+A seleção usa somente incidências de baixa energia. [Página de acesso da TCIA](https://wiki.cancerimagingarchive.net/pages/viewpage.action?pageId=109379611)
+
 ## Fonte e licença
 
 | Campo | Valor |

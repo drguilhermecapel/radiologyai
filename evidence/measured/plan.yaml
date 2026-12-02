@@ -16214,9 +16214,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#atelectasis
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: atelectasis
@@ -16254,9 +16252,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#cardiomegaly
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: cardiomegaly
@@ -16294,9 +16290,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#consolidation
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: consolidation
@@ -16334,9 +16328,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#emphysema
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: emphysema
@@ -16374,9 +16366,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#fibrosis
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: fibrosis
@@ -16414,9 +16404,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#mass
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: mass
@@ -16454,9 +16442,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#nodule
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: nodule
@@ -16494,9 +16480,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#pleural_effusion
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: pleural_effusion
@@ -16534,9 +16518,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#pleural_thickening
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: pleural_thickening
@@ -16574,9 +16556,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-nih@chestx-det#pneumothorax
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-nih
     dataset_id: chestx-det
     label: pneumothorax

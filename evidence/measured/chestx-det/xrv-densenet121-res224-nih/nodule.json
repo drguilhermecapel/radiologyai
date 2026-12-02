@@ -1,0 +1,284 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "nih-cxr14"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "n_missing_label_excluded": 137,
+    "plan_job": "xrv-densenet121-res224-nih@chestx-det#nodule",
+    "predictions_file": "xrv-densenet121-res224-nih/chestx-det/evidence.parquet",
+    "predictions_sha256": "34b55f6093c684359aacf38cc765ff200c922f377b3c901c6edb269a6c5e4029",
+    "score_column": "y_score__nodule"
+  },
+  "operating_points": [
+    {
+      "direction": "ge",
+      "evidence_ref": "chestx-det/measured/chestx-det/xrv-densenet121-res224-nih/nodule.json#report",
+      "name": "nodule:rule_out",
+      "on": "logit",
+      "role": "rule_out",
+      "source": "protocolo 2026-11-v1: sensibilidade alvo 0.9 ajustado na metade de calibração de chestx-det",
+      "threshold": -3.7063100337982178
+    },
+    {
+      "direction": "ge",
+      "evidence_ref": "chestx-det/measured/chestx-det/xrv-densenet121-res224-nih/nodule.json#report",
+      "name": "nodule:rule_in",
+      "on": "logit",
+      "role": "rule_in",
+      "source": "protocolo 2026-11-v1: especificidade alvo 0.9 ajustado na metade de calibração de chestx-det",
+      "threshold": -1.5206546783447266
+    }
+  ],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "Limiares e temperatura ajustados na metade de calibração (1720 pacientes) e métricas reportadas na metade de teste (1719 pacientes), split determinístico por paciente.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster), estratificado por presença de positivo; B=2000, seed=20261124.",
+      "Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste conjunto.",
+      "Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no ChestX-Det o procedimento não foi conferido.",
+      "Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em tudo); achados fora das 13 classes não são marcados. 'Diffuse Nodule' sem 'Nodule' fica ausente em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem par: não entra.",
+      "Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática; VPP/VPN não generalizam.",
+      "Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).",
+      "Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).",
+      "Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre modelos neste conjunto.",
+      "Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com o treino: nih-cxr14 (linhagem comum: nih-cxr14)"
+    ],
+    "condition_id": "cxr.lung_nodule",
+    "dataset": "chestx-det",
+    "endpoint": "discrimination",
+    "failure_reasons": [
+      "AUROC 0.5857 < auroc_min 0.8",
+      "limite inferior do IC da AUROC 0.5436 < auroc_ci_low_min 0.75"
+    ],
+    "id": "measured:chestx-det:xrv-densenet121-res224-nih:nodule:discrimination",
+    "kind": "measured_external",
+    "label": "nodule",
+    "leakage": "known",
+    "leakage_note": "dataset de avaliação compartilha linhagem com o treino: nih-cxr14 (linhagem comum: nih-cxr14)",
+    "metrics": {
+      "auprc": {
+        "ci_high": 0.1972684044120591,
+        "ci_low": 0.13342217414126908,
+        "value": 0.15785814726843997
+      },
+      "auroc": {
+        "ci_high": 0.6256480920654149,
+        "ci_low": 0.5436045494313211,
+        "value": 0.5856719833097785
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.05876195104801267,
+        "ci_low": 0.029074984240051956,
+        "value": 0.042753106479892604
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.05980295501980291,
+        "ci_low": 0.03951584003294971,
+        "value": 0.04696702992483247
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.20512820512820512,
+        "ci_low": 0.10256410256410256,
+        "value": 0.15384615384615385
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9087926509186351,
+        "ci_low": 0.8786089238845144,
+        "value": 0.8937007874015748
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9692307692307692,
+        "ci_low": 0.9025641025641026,
+        "value": 0.9384615384615385
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.14698162729658792,
+        "ci_low": 0.11286089238845144,
+        "value": 0.12992125984251968
+      }
+    },
+    "model_id": "xrv-densenet121-res224-nih",
+    "n_positive": 195,
+    "n_total": 1719,
+    "passes_protocol": false,
+    "population": "ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578 radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores 'para cobrir a faixa de aparências' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas exatas de pixel (selection.meta.json)",
+    "provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/medai-cache/aggregates/xrv-densenet121-res224-nih-chestx-plan.yaml --out /workspace/scratch/medai-cache/aggregates/chestx-det --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-nih@chestx-det#atelectasis' --job 'xrv-densenet121-res224-nih@chestx-det#cardiomegaly' --job 'xrv-densenet121-res224-nih@chestx-det#consolidation' --job 'xrv-densenet121-res224-nih@chestx-det#emphysema' --job 'xrv-densenet121-res224-nih@chestx-det#fibrosis' --job 'xrv-densenet121-res224-nih@chestx-det#mass' --job 'xrv-densenet121-res224-nih@chestx-det#nodule' --job 'xrv-densenet121-res224-nih@chestx-det#pleural_effusion' --job 'xrv-densenet121-res224-nih@chestx-det#pleural_thickening' --job 'xrv-densenet121-res224-nih@chestx-det#pneumothorax'",
+      "created_at": "2026-12-02T18:47:06.868927Z",
+      "dataset_id": "chestx-det",
+      "dataset_sha256": "ec6b121bbfd96102da2a518642689adafdf7e4372bb83e9f28b93b5038a70b54",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "31a5475c6b1383a7edbfcaf96af9ce302eb9969cfe28b6b8b5859afc6f274fdf"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "radiologist_adjudicated",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "known"
+  },
+  "report": {
+    "auprc": {
+      "ci_high": 0.1972684044120591,
+      "ci_low": 0.13342217414126908,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.15785814726843997
+    },
+    "auroc": {
+      "ci_high": 0.6256480920654149,
+      "ci_low": 0.5436045494313211,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.5856719833097785
+    },
+    "calibration": {
+      "n_fit_samples": 1720,
+      "nll_after": 0.3553442568381669,
+      "nll_before": 0.3672335096934578,
+      "temperature": 1.2740643124649884
+    },
+    "calibration_error": null,
+    "ci_level": 0.95,
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster), estratificado por presença de positivo; B=2000, seed=20261124",
+    "counts": {
+      "n_images": 1719,
+      "n_neg": 1524,
+      "n_neg_patients": 1524,
+      "n_patients": 1719,
+      "n_pos": 195,
+      "n_pos_patients": 195
+    },
+    "ece_after": {
+      "ci_high": 0.05876195104801267,
+      "ci_low": 0.029074984240051956,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.042753106479892604
+    },
+    "ece_before": {
+      "ci_high": 0.05980295501980291,
+      "ci_low": 0.03951584003294971,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.04696702992483247
+    },
+    "label": "nodule",
+    "operating_point_errors": [],
+    "prevalence": 0.11343804537521815,
+    "protocol_id": "2026-11-v1",
+    "rule_in": {
+      "calibration_sensitivity": 0.22448979591836735,
+      "calibration_specificity": 0.9002624671916011,
+      "npv": {
+        "ci_high": 0.8978800140745953,
+        "ci_low": 0.8859360543177288,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.8919449901768173
+      },
+      "ppv": {
+        "ci_high": 0.20430107526881722,
+        "ci_low": 0.10810810810810811,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.15625
+      },
+      "role": "rule_in",
+      "score_scale": "logit",
+      "sensitivity": {
+        "ci_high": 0.20512820512820512,
+        "ci_low": 0.10256410256410256,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.15384615384615385
+      },
+      "specificity": {
+        "ci_high": 0.9087926509186351,
+        "ci_low": 0.8786089238845144,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.8937007874015748
+      },
+      "target": 0.9,
+      "target_metric": "specificity",
+      "threshold": -1.5206546783447266
+    },
+    "rule_out": {
+      "calibration_sensitivity": 0.9030612244897959,
+      "calibration_specificity": 0.12926509186351706,
+      "npv": {
+        "ci_high": 0.9714319566689235,
+        "ci_low": 0.9107960261569417,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9428571428571428
+      },
+      "ppv": {
+        "ci_high": 0.12565815859836757,
+        "ci_low": 0.11678696671493444,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.12127236580516898
+      },
+      "role": "rule_out",
+      "score_scale": "logit",
+      "sensitivity": {
+        "ci_high": 0.9692307692307692,
+        "ci_low": 0.9025641025641026,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9384615384615385
+      },
+      "specificity": {
+        "ci_high": 0.14698162729658792,
+        "ci_low": 0.11286089238845144,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.12992125984251968
+      },
+      "target": 0.9,
+      "target_metric": "sensitivity",
+      "threshold": -3.7063100337982178
+    },
+    "score_scale": "logit",
+    "split": {
+      "calibration": {
+        "n_images": 1720,
+        "n_neg": 1524,
+        "n_neg_patients": 1524,
+        "n_patients": 1720,
+        "n_pos": 196,
+        "n_pos_patients": 196
+      },
+      "calibration_fraction": 0.5,
+      "method": "sha256(seed:patient_id), estratificado por paciente com positivo",
+      "seed": 20261124,
+      "test": {
+        "n_images": 1719,
+        "n_neg": 1524,
+        "n_neg_patients": 1524,
+        "n_patients": 1719,
+        "n_pos": 195,
+        "n_pos_patients": 195
+      }
+    },
+    "subgroups": [],
+    "subgroups_unavailable": [
+      "sex: subgrupo não avaliável: metadado ausente",
+      "age_band: subgrupo não avaliável: metadado ausente",
+      "view: subgrupo não avaliável: metadado ausente"
+    ]
+  }
+}

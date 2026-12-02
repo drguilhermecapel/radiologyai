@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **214 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **224 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -102,7 +102,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **535 itens no plano, 214 registros medidos, 5 exclusões e 316 pendências**.
+O ledger contabiliza **535 itens no plano, 224 registros medidos, 5 exclusões e 306 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -393,7 +393,7 @@ Como ler:
 
 ## Resultados ChestX-Det
 
-44 agregados para a coorte pré-especificada, com 8 aprovações, 36 reprovações e 0 avaliações inelegíveis pelo protocolo. Cada imagem é a unidade de agrupamento. A linhagem do NIH é considerada pelo protocolo.
+54 agregados para a coorte pré-especificada, com 10 aprovações, 44 reprovações e 0 avaliações inelegíveis pelo protocolo. Cada imagem é a unidade de agrupamento. A linhagem do NIH é considerada pelo protocolo.
 
 | Modelo | Rótulo | Desfecho | Registro |
 |---|---|---|---|
@@ -441,6 +441,16 @@ Como ler:
 | `xrv-densenet121-res224-all` | `pleural_effusion` | aprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-all/pleural_effusion.json` |
 | `xrv-densenet121-res224-all` | `pleural_thickening` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-all/pleural_thickening.json` |
 | `xrv-densenet121-res224-all` | `pneumothorax` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-all/pneumothorax.json` |
+| `xrv-densenet121-res224-nih` | `atelectasis` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/atelectasis.json` |
+| `xrv-densenet121-res224-nih` | `cardiomegaly` | aprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/cardiomegaly.json` |
+| `xrv-densenet121-res224-nih` | `consolidation` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/consolidation.json` |
+| `xrv-densenet121-res224-nih` | `emphysema` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/emphysema.json` |
+| `xrv-densenet121-res224-nih` | `fibrosis` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/fibrosis.json` |
+| `xrv-densenet121-res224-nih` | `mass` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/mass.json` |
+| `xrv-densenet121-res224-nih` | `nodule` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/nodule.json` |
+| `xrv-densenet121-res224-nih` | `pleural_effusion` | aprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pleural_effusion.json` |
+| `xrv-densenet121-res224-nih` | `pleural_thickening` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pleural_thickening.json` |
+| `xrv-densenet121-res224-nih` | `pneumothorax` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pneumothorax.json` |
 
 **Pendentes:** itens `pending` do plano não têm métrica nenhuma (nada é extrapolado de conjunto
 incompleto). Itens excluídos do plano (provas de caminho, calibração de portões, execuções de
@@ -471,21 +481,9 @@ cada um estão no ledger.
 
 </details>
 
-- **Aguardam medição de checkout limpo** (conjuntos públicos baixados em 2026-11-29):
-  10 itens `xrv-densenet121-res224-*@chestx-det#<rótulo>` (ChestX-Det, imagens do NIH com
-  referência de radiologistas adjudicada; `known` para `all` e `nih`) e `xr-probe-tb@tbx11k`
-  (TBX11K, TB x não TB com doentes sem TB entre os negativos), pré-especificados por
-  `scripts/predict_xr_chestxdet.py` e `scripts/predict_xr_tbx11k.py` antes de qualquer predição.
-  Ver [docs/datasheets/chestx-det.md](docs/datasheets/chestx-det.md) e
-  [docs/datasheets/tbx11k.md](docs/datasheets/tbx11k.md).
-
-<details>
-<summary>Ids pendentes de conjuntos públicos (11)</summary>
-
-- `chestx-det` (10): `xrv-densenet121-res224-nih@chestx-det#atelectasis`, `xrv-densenet121-res224-nih@chestx-det#cardiomegaly`, `xrv-densenet121-res224-nih@chestx-det#consolidation`, `xrv-densenet121-res224-nih@chestx-det#emphysema`, `xrv-densenet121-res224-nih@chestx-det#fibrosis`, `xrv-densenet121-res224-nih@chestx-det#mass`, `xrv-densenet121-res224-nih@chestx-det#nodule`, `xrv-densenet121-res224-nih@chestx-det#pleural_effusion`, `xrv-densenet121-res224-nih@chestx-det#pleural_thickening`, `xrv-densenet121-res224-nih@chestx-det#pneumothorax`
-- `tbx11k` (1): `xr-probe-tb@tbx11k`
-
-</details>
+- **Aguarda a sonda congelada** o item público `xr-probe-tb@tbx11k`. A seleção reproduzida
+  contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
+  declarados no manifesto. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

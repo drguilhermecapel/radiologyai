@@ -36,7 +36,6 @@ das predições, da referência e do protocolo.
 | `rsna-pneumonia` | 1 | 4 | 6 |
 | `tbx11k` | 1 | 1 | 1 |
 | `rsna-screening-mammo` | 1 | 1 | 1 |
-| `chestx-det` | 0 | 0 | 10 |
 
 ## Condições e saídas do modelo
 
