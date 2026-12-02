@@ -1,0 +1,30 @@
+name: Reprodução da sonda pública de tuberculose
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/public-tbx11k]
+    paths: ['.github/workflows/verify-public-tb-probe.yml', 'scripts/recover_public_tb_probe.py']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --python 3.11 --extra ml --extra cpu --extra eval --extra imaging --extra foundation
+      - name: Reconstruir e conferir com o manifesto congelado
+        env:
+          OMP_WAIT_POLICY: PASSIVE
+          OPENBLAS_NUM_THREADS: '1'
+          MEDAI_CACHE: ${{ runner.temp }}/tb-probe
+          MEDAI_WEIGHTS_DIR: ${{ runner.temp }}/tb-probe/weights/registry
+        run: uv run --no-sync python scripts/recover_public_tb_probe.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tb-probe-hashes
+          path: ${{ runner.temp }}/tb-probe/comparison.json
+          if-no-files-found: error
