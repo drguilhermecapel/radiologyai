@@ -1,0 +1,29 @@
+name: Avaliação pública CDD-CESM
+on:
+  push:
+    branches: [codex/public-cdd-eval]
+    paths: ['.github/workflows/public-cdd-eval.yml', 'scripts/run_public_cdd.py']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Receber somente as imagens de baixa energia e os checksums da TCIA
+        run: python scripts/run_public_cdd.py download
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --python 3.11 --extra ml --extra cpu --extra eval --extra imaging --extra mammography --extra foundation
+      - name: Conferir pesos e executar os quatro itens pré-especificados
+        run: uv run --no-sync python scripts/run_public_cdd.py measure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdd-cesm-agregados
+          path: ${{ runner.temp }}/cdd-cesm/aggregate/measured/cdd-cesm/*/*.json
+          if-no-files-found: error
