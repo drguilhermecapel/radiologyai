@@ -41,15 +41,15 @@ def build_ledger() -> Ledger:
     for path in sorted(PLAN_PATH.parent.rglob("*.json")):
         envelope = MeasuredEvidence.model_validate_json(path.read_text(encoding="utf-8"))
         record = envelope.record
-        check_against_plan(envelope, plan)
-        job_id: str = envelope.inputs["plan_job"]
-        if job_id in entries or record.id in evidence_ids:
-            raise EvidenceError(f"{path}: medição duplicada ({job_id})")
         if record.provenance is None or record.provenance.protocol_id != plan.protocol_id:
             raise EvidenceError(f"{path}: proveniência incompatível com o protocolo")
         mismatches = rejudge(envelope, protocol)
         if mismatches:
             raise EvidenceError(f"{path}: " + "; ".join(mismatches))
+        check_against_plan(envelope, plan)
+        job_id: str = envelope.inputs["plan_job"]
+        if job_id in entries or record.id in evidence_ids:
+            raise EvidenceError(f"{path}: medição duplicada ({job_id})")
         awaiting = record.condition_id not in conditions
         assert record.dataset is not None
         if path != measured_path(
@@ -117,7 +117,8 @@ def main() -> int:
         else:
             check_ledger(ledger)
             check_summaries(
-                summary(ledger), (REPO_ROOT / "ROADMAP.md", REPO_ROOT / "HONEST_STATUS.md")
+                summary(ledger),
+                tuple(REPO_ROOT / name for name in ("README.md", "ROADMAP.md", "HONEST_STATUS.md")),
             )
     except (EvidenceError, OSError, ValidationError, yaml.YAMLError) as exc:
         print(f"ERRO: {exc}", file=sys.stderr)

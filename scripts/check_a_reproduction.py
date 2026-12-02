@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Compara a repetição G1 com os registros A históricos, sem sobrescrevê-los."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from radiologyai.catalog.schema import LevelsFile
+from radiologyai.evidence.levels import LEVELS_PATH
+from radiologyai.evidence.measure import MeasuredEvidence
+from radiologyai.evidence.store import EVIDENCE_ROOT, load_evidence
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reproduced", type=Path, help="raiz da saída de evidence_run.py --out")
+    parser.add_argument("--dataset", action="append", help="chave de coorte (repetível)")
+    args = parser.parse_args()
+    levels = LevelsFile.model_validate_json(LEVELS_PATH.read_text(encoding="utf-8"))
+    basis = {rid for entry in levels.entries if entry.level.value == "A" for rid in entry.basis}
+    expected = [
+        item
+        for item in load_evidence(EVIDENCE_ROOT)
+        if item.record.id in basis and (not args.dataset or item.record.dataset in args.dataset)
+    ]
+    if not expected:
+        parser.error("nenhum registro A nas coortes solicitadas")
+
+    outcome = []
+    ok = True
+    for item in expected:
+        relative = item.path.relative_to(EVIDENCE_ROOT)
+        found = args.reproduced / relative
+        key = {"record": item.record.id, "path": relative.as_posix()}
+        if not found.is_file():
+            outcome.append({**key, "status": "pendente"})
+            ok = False
+            continue
+        prior = item.record
+        repeated = MeasuredEvidence.model_validate_json(found.read_text(encoding="utf-8"))
+        current = repeated.record
+        assert prior.provenance is not None
+        assert current.provenance is not None
+        flags = {
+            "record_id_match": current.id == prior.id,
+            "dataset_hash_match": current.provenance.dataset_sha256
+            == prior.provenance.dataset_sha256,
+            "weights_hash_match": current.provenance.weights_sha256
+            == prior.provenance.weights_sha256,
+            "predictions_hash_match": item.envelope is not None
+            and repeated.inputs.get("predictions_sha256")
+            == item.envelope.inputs.get("predictions_sha256"),
+            "metrics_and_intervals_match": current.metrics == prior.metrics,
+            "counts_match": (current.n_total, current.n_positive)
+            == (prior.n_total, prior.n_positive),
+            "verdict_match": current.passes_protocol == prior.passes_protocol,
+        }
+        status = "confere" if all(flags.values()) else "divergencia"
+        outcome.append(
+            {
+                **key,
+                "status": status,
+                **flags,
+                "historical_metrics": prior.model_dump(mode="json")["metrics"],
+                "reproduced_metrics": current.model_dump(mode="json")["metrics"],
+            }
+        )
+        ok = ok and status == "confere"
+    print(json.dumps(outcome, ensure_ascii=False, indent=2))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

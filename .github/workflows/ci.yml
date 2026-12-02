@@ -65,6 +65,7 @@ jobs:
         run: |
           uv run --no-sync python scripts/evidence_check_ledger.py
           uv run --no-sync python scripts/evidence_build_levels.py --check
+          uv run --no-sync python scripts/evidence_coverage.py --check
 
       - name: Lista SOUP atualizada (IEC 62304 §8.1.2)
         run: uv run python scripts/soup.py --check

@@ -42,8 +42,8 @@ License" e "We request not to share the datasets outside of your research group/
   imagem (`reference_standard: other` no plano).
 - **Modelos treinados nele:** `xrv-densenet121-res224-all` (`training_data` inclui `openi`):
   vazamento `known` para esse peso.
-- **Uso:** 70 itens `*@openi-frontal#<rótulo>` em `plan.yaml`, todos `status: pending`
-  ("inferência do Open-i em andamento"); 138 frontais entraram na calibração do portão OOD
+- **Uso:** 70 itens `*@openi-frontal#<rótulo>` em `plan.yaml`, todos `status: measure`
+  com registros no ledger. O rascunho anterior marcava a inferência em andamento. 138 frontais entraram na calibração do portão OOD
   (`predict_xr_gates.py`); laterais (LL/LATERAL) são a fonte "tórax lateral" dos portões.
 - **Não conferido:** idade e sexo (coluna `Patient's Sex` vazia em todas as linhas); equipamento.
 

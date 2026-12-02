@@ -1,0 +1,70 @@
+# Execução reproduzível G0 e G1
+
+## Workflow com o dataset montado
+
+O workflow manual **Avaliação Reproduzível** usa um executor autorizado com o rótulo
+`radiologyai-eval`. Informe `nih-cxr14` ou `chexpert-valid` e a raiz de dados no executor.
+Para conferir um manifest CSV existente, preencha o campo opcional `manifest`. O programa
+confere a composição com o split oficial, verifica a disponibilidade das imagens a usar e
+confronta os hashes individuais declarados antes de carregar o modelo. O executor pode
+montar os pesos e apontar `MEDAI_XRV_CACHE_DIR` para o cache TorchXRayVision.
+
+A execução usa Python 3.11 e o lockfile com os extras `eval`, `imaging`, `ml` e `cpu`.
+O artefato publicado contém somente `metrics.json` da execução bem-sucedida. O nome do artefato
+inclui a execução e a tentativa. O script remove o diretório temporário após falhas e o workflow
+o remove após a publicação.
+
+## Repetição dos registros A
+
+Em checkout limpo com os mesmos pesos do manifesto, monte um cache com `eval-preds`,
+`weights/xrv`, `weights/registry` e os datasets a seguir.
+
+- NIH, split oficial de teste da revisão
+  `c1bf579641b3256b4d49924436984b82bee5834d` do espelho registrado. Salve os dez Parquets
+  em `datasets/nih-cxr14/test/`, valide com os identificadores SHA-256 Git LFS da revisão
+  e grave `SHA256SUMS`. Os pixels da revisão são JPEG.
+  [Datasheet NIH adjudicado](../datasheets/nih-cxr14-google.md)
+- Open-i, arquivos oficiais `NLMCXR_png.tgz` e `NLMCXR_reports.tgz` em `datasets/openi/`
+  no cache. O índice é reconstruído com incidências PA/AP dos metadados DICOM e termos MeSH
+  automáticos. O agrupamento é por laudo. [Datasheet Open-i](../datasheets/openi.md)
+- ChestX-Det, metadados em `datasets/chestx-det/meta/` e imagens em
+  `datasets/chestx-det/images/{train,test}/`. Verifique os quatro hashes pré-especificados
+  antes da seleção. Preserve o agrupamento por imagem e a sobreposição com NIH, incluindo
+  o efeito no cálculo de nível. [Datasheet ChestX-Det](../datasheets/chestx-det.md)
+
+Use `scripts/prepare_public_xr_reproduction.py` para reconstruir o índice Open-i e a junção
+do NIH adjudicado a partir das fontes verificadas. A tabela de junção reconstruída usa os
+IDs sem sufixo dos Parquets. A comparação abaixo leva em conta o hash canônico do dataset
+por rótulo, que é o hash usado em cada resultado.
+
+```sh
+export MEDAI_CACHE=/caminho/do/cache
+export MEDAI_EVAL_PREDS="$MEDAI_CACHE/eval-preds"
+export MEDAI_WEIGHTS_DIR="$MEDAI_CACHE/weights/registry"
+uv sync --locked --python 3.11 --extra ml --extra cpu --extra eval --extra imaging
+
+uv run --no-sync python scripts/prepare_public_xr_reproduction.py nih-cxr14 --cache-root "$MEDAI_CACHE"
+uv run --no-sync python scripts/prepare_public_xr_reproduction.py openi --cache-root "$MEDAI_CACHE"
+```
+
+Para cada par abaixo, execute `scripts/predict_xr_xrv.py` com `--dataset`, `--models` e
+`--shard 0` a `--shard 9`, depois `--merge` com a mesma lista de modelos. Use
+`scripts/xrv_nih_evidence.py convert --datasets ... --models ...` para converter as predições.
+
+| Dataset | IDs a passar a `--models` |
+|---|---|
+| `nih-cxr14-test` | `xrv-densenet121-res224-pc` |
+| `openi-frontal` | `xrv-densenet121-res224-pc,xrv-densenet121-res224-nih` |
+| `nih-google-adjudicated` | `xrv-densenet121-res224-chex,xrv-densenet121-res224-mimic_ch,xrv-densenet121-res224-mimic_nb` |
+
+Repita somente os jobs A do plano, com `--job` por identificador, `--cache-root "$MEDAI_CACHE"`
+e `--out` apontando para uma pasta vazia fora do repositório. O comparador usa o
+`levels.json` para selecionar os registros A e confere identificador, hashes, métricas, IC,
+contagens e veredito.
+
+```sh
+uv run --no-sync python scripts/check_a_reproduction.py /caminho/dos/novos/agregados
+```
+
+Os registros históricos continuam no ledger. Qualquer diferença de procedência ou métrica
+fica no relato da repetição. A decisão de opacidade segue suspensa até a medição de desempate.

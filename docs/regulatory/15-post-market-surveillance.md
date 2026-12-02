@@ -83,6 +83,26 @@ Relatório periódico de vigilância (periodicidade a definir em G4) com indicad
 ações e mudanças de nível. Obrigações formais de relato ao regulador só se aplicam após
 regularização e serão incorporadas então.
 
+## 6. Registro operacional após autorização
+
+Cada centro designa o responsável pelo acompanhamento. O responsável central reúne agregados
+nos períodos definidos pelo plano aprovado e mantém ligação rastreável entre achado, versão,
+condição, centro e ação. Transferências entre centros seguem os acordos de governança e usam
+códigos e agregados permitidos.
+
+| Registro | Campos necessários | Evidência de operação |
+|---|---|---|
+| Retorno do médico | Código do achado, modelo e versão, condição, decisão estruturada, motivo e eventual correção no ambiente local | Cobertura de retorno por condição e centro, com denominador |
+| Monitoramento | Centro, condição, janela, referência aprovada, quantidade elegível, taxa de abstenção, distribuição de escore e subgrupos habilitados | Relatório periódico com método, valores, amostra, desvios e investigação dos alertas |
+| Registro de incidente | Código, data, condição, centro, versão, execução auditada, potencial de dano, responsável e estado | Linha do tempo com triagem, investigação e decisão de comunicação segundo a norma vigente |
+| Ação corretiva | Incidente vinculado, contenção, causa raiz, ação, proprietário, prazo, verificação de eficácia e aprovação de encerramento | Evidência de eficácia e ratificação do encerramento no relatório do período |
+
+Para cada condição e centro, o primeiro relatório deve identificar a janela de referência
+aprovada, os gatilhos pré-especificados e janelas com amostra insuficiente. Um desvio abre
+investigação com responsável e prazo. A periodicidade, os gatilhos e os prazos de tecnovigilância
+serão formalizados antes da operação com base no piloto, nas obrigações vigentes e na
+indicação autorizada.
+
 ---
 
 ## Histórico de revisões
