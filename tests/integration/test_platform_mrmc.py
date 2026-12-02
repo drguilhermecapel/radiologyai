@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from platform_support import HAS_PLATFORM, dicom_bytes
+from platform_support import HAS_PLATFORM, build_catalog, dicom_bytes
 
 pytestmark = [
     pytest.mark.skipif(not HAS_PLATFORM, reason="requer os extras [api,platform]"),
@@ -19,11 +19,13 @@ BASE = "/api/v1/mrmc"
 
 
 @pytest.fixture
-def enrollment(api, headers, platform, make_user, cr_dataset):
+def enrollment(api, headers, platform, make_user, cr_dataset, monkeypatch):
     from pydicom.uid import generate_uid
 
+    from radiologyai.catalog.schema import EvidenceLevel
     from radiologyai.worker.queue import run_one
 
+    monkeypatch.setattr(platform.engine, "catalog", build_catalog(EvidenceLevel.A))
     readers = [make_user("study_reader", username=f"reader-{i}") for i in range(2)]
     reader_ids = [api.get("/api/v1/auth/me", headers=r).json()["id"] for r in readers]
     cases = []
@@ -176,7 +178,7 @@ def test_reader_workflow(api, headers, enrollment, platform, monkeypatch):
 
 
 @pytest.mark.requirement("REQ-202")
-def test_study_setup_and_shadow_guards(api, headers, enrollment, platform):
+def test_study_setup_and_shadow_guards(api, headers, enrollment, platform, monkeypatch):
     from sqlalchemy import select
 
     from radiologyai.persistence.models import MrmcSession
@@ -187,6 +189,13 @@ def test_study_setup_and_shadow_guards(api, headers, enrollment, platform):
     assert api.post(f"{BASE}/studies", headers=reader, json=setup).status_code == 403
     altered = {**setup, "design": {**setup["design"], "manifest_sha256": "b" * 64}}
     assert api.post(f"{BASE}/studies", headers=admin, json=altered).status_code == 422
+    dark = {**setup, "design": {**setup["design"], "condition_id": "cxr.dark", "label": "dark"}}
+    assert "nível A" in api.post(f"{BASE}/studies", headers=admin, json=dark).json()["detail"]
+    with monkeypatch.context() as context:
+        context.setattr(platform.engine, "catalog", build_catalog())
+        response = api.post(f"{BASE}/studies", headers=admin, json=setup)
+        assert response.status_code == 422
+        assert "nível A" in response.json()["detail"]
     _create(api, admin, setup)
     assert api.post(f"{BASE}/studies", headers=admin, json=setup).status_code == 409
     repeated_id = str(uuid4())

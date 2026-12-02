@@ -166,8 +166,8 @@ def build_registry(tmp: Path) -> Registry:
     return Registry(manifest_dir=manifest_dir, weights_dir=weights_dir, settings=settings)
 
 
-def build_catalog() -> Catalog:
-    """``cxr.bright`` é nível B (visão principal); ``cxr.dark`` é nível D (modo pesquisa)."""
+def build_catalog(bright_level: EvidenceLevel = EvidenceLevel.B) -> Catalog:
+    """``cxr.bright`` usa nível B por padrão; ``cxr.dark`` é nível D (modo pesquisa)."""
 
     def cond(cid: str) -> Condition:
         return Condition(
@@ -181,7 +181,7 @@ def build_catalog() -> Catalog:
         )
 
     levels = {
-        ("cxr.bright", "fake-pixel-mean", "bright"): EvidenceLevel.B,
+        ("cxr.bright", "fake-pixel-mean", "bright"): bright_level,
         ("cxr.dark", "fake-pixel-mean", "dark"): EvidenceLevel.D,
     }
     entries = tuple(

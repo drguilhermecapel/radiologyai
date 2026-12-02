@@ -19,24 +19,26 @@ depends_on: [REG-01, REG-10, REG-11, REG-12]
 
 ## 0. Pré-condições para sair do papel
 
-| Pré-condição | Por quê | Estado em 2026-11-28 |
+| Pré-condição | Por quê | Estado da preparação |
 |---|---|---|
-| Condição em **nível A** em `src/radiologyai/catalog/levels.json` no momento do congelamento do protocolo | só se testa o efeito no leitor de uma saída que já passou em validação externa de algoritmo isolado | 2 condições (abaixo) |
-| Preferencialmente, evidência G2 (dado brasileiro, ≥ 2 centros) para a mesma condição e o mesmo modelo | o [`ROADMAP.md`](../../ROADMAP.md) §12.1 põe G3 **depois** de G2; os casos de G3 virão de parceiro brasileiro | G2 não iniciado |
-| Modo de leitura do software implementado e verificado (§12) | sem ele não há cegamento nem registro confiável | **não existe** |
+| Par condição–modelo em **nível A** no congelamento do protocolo | só se testa o efeito no leitor de uma saída que já passou em avaliação externa de algoritmo isolado | Evidência em atualização no [catálogo](../../src/radiologyai/catalog/levels.json) |
+| Evidência G2 (dado brasileiro, ≥ 2 centros) para a mesma condição e o mesmo modelo | o [`ROADMAP.md`](../../ROADMAP.md) §12.1 põe G3 **depois** de G2; os casos de G3 virão de parceiro brasileiro | G2 em preparação |
+| Modo de leitura do software implementado e verificado (§12) | permite cegamento e registro auditável | Implementado e testado com dados sintéticos, com homologação local pendente |
 | Parceiro institucional, CEP, leitores e financiamento | ROADMAP §12.1 | não iniciado |
 
-### 0.1 Condições elegíveis hoje (nível A)
+### 0.1 Evidência para a escolha do primeiro par
 
-Transcritas de `src/radiologyai/catalog/levels.json` (`protocol_id: 2026-11-v1`) e de
-[`HONEST_STATUS.md`](../../HONEST_STATUS.md). São medições **retrospectivas de algoritmo
-isolado em dados públicos**; não dizem nada sobre o efeito no leitor, que é justamente o que
-G3 mede.
+As medições **retrospectivas de algoritmo isolado em dados públicos** fundamentam a proposta
+de cardiomegalia para G2. O efeito no leitor será medido em G3. Para as ondas seguintes,
+consulte a [cobertura por modalidade](../evaluation/cobertura-g1.md) e a evidência brasileira
+para o par candidato.
 
 | Condição | Modelo(s) em A | Registro(s) que sustentam A | Ressalva que afeta o desenho de G3 |
 |---|---|---|---|
 | `cxr.cardiomegaly` | `xrv-densenet121-res224-pc`; `xrv-densenet121-res224-nih` | `evidence/measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json` (AUROC 0,813 [0,783; 0,839], rótulo NLP); `evidence/measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json` (0,874 [0,840; 0,905]); `evidence/measured/openi/xrv-densenet121-res224-nih/cardiomegaly.json` (0,825 [0,786; 0,862]) | no NIH é um A **limítrofe** (0,796 na amostra completa; só um terço das 40 sementes de divisão passaria — `HONEST_STATUS.md`); os modelos `chex` e `mimic_*` foram reprovados para esta condição |
-| `cxr.lung_opacity` | `xrv-densenet121-res224-chex`, `-mimic_ch`, `-mimic_nb` | `evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json` (0,872 [0,848; 0,894], subconjunto adjudicado e enriquecido, ~58% positivos) | os **mesmos** modelos foram **reprovados** no Open-i (0,601–0,639 — `evidence/measured/openi/xrv-densenet121-res224-*/lung_opacity.json`); o A se mantém pela regra pré-registrada, mas a transferência entre conjuntos é duvidosa e limiares não se transferem para a prevalência clínica |
+
+A escolha de opacidade pulmonar para um estudo de decisão aguarda a medição de desempate. Os
+três modelos A no NIH adjudicado foram reprovados no Open-i. [Suspensão vigente](../../evidence/decision_holds.yaml)
 
 Consequência de desenho: o protocolo final escolhe **um** par condição–modelo por estudo
 (`⟨condição⟩`, `⟨model_id⟩`, `⟨sha256 dos pesos⟩`), congelado antes do recrutamento, e o nível
@@ -260,7 +262,8 @@ instalação e o desenho aprovado antes do estudo com leitores.
 
 | Versão | Data | Alteração |
 |---|---|---|
-| v0.1 | 2026-11-28 | Criação do modelo; condições elegíveis transcritas de `levels.json`; nenhum parâmetro numérico de efeito ou N |
+| v0.2 | 2026-12-02 | Atualização da elegibilidade, da dependência de G2 e da implementação técnica |
+| v0.1 | 2026-11-28 | Criação do modelo de protocolo |
 
 ## Execução técnica de uma sessão
 
@@ -271,7 +274,7 @@ uma série frontal desidentificada e uma análise já concluída. O custodiante 
 que associa o UUID à referência e ao centro fora da interface de leitura.
 
 A criação confere a identidade da imagem analisada, os hashes do manifesto e dos pesos e o
-par de condição, modelo e rótulo. O Git SHA declarado pela coordenação é registrado na
+nível A do par registrado de condição, modelo e rótulo. O Git SHA declarado é registrado na
 auditoria. O servidor fixa a ordem com a semente, troca o braço do caso entre períodos e alterna
 a atribuição entre leitores. A segunda sessão abre depois da conclusão da primeira e do
 intervalo configurado. A interface de leitores fica em `#/mrmc`.

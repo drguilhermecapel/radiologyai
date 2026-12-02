@@ -20,6 +20,7 @@ from radiologyai.analysis.types import Finding
 from radiologyai.api.deps import Principal, get_platform, perm, require
 from radiologyai.api.routers.studies import decoded, frame_headers
 from radiologyai.api.shadow import shadow_on
+from radiologyai.catalog.schema import EvidenceLevel
 from radiologyai.interop.images import encode_frame
 from radiologyai.persistence.audit import append_event
 from radiologyai.persistence.models import (
@@ -32,7 +33,7 @@ from radiologyai.persistence.models import (
     utcnow,
 )
 from radiologyai.persistence.security import Permission, Role
-from radiologyai.reporting.service import held_fn, load_result
+from radiologyai.reporting.service import current_level_fn, held_fn, load_result
 from radiologyai.worker.runtime import Platform
 
 router = APIRouter(prefix="/mrmc", tags=["mrmc"])
@@ -132,6 +133,30 @@ def _enabled(platform: Platform) -> None:
         raise HTTPException(409, "Sessões MRMC indisponíveis durante o piloto silencioso.")
 
 
+def _check_design(design: Design, platform: Platform) -> None:
+    registry = platform.engine.registry
+    if not registry.has(design.model_id):
+        raise HTTPException(422, "O modelo do estudo deve constar no registro.")
+    manifest = registry.manifest(design.model_id)
+    if (
+        manifest.status != "available"
+        or not any(
+            label.condition_id == design.condition_id and label.key == design.label
+            for label in manifest.labels
+        )
+        or registry.manifest_sha256(design.model_id) != design.manifest_sha256
+        or {weight.key: weight.sha256 for weight in manifest.weights} != design.weights_sha256
+    ):
+        raise HTTPException(
+            422, "A proveniência do desenho deve coincidir com o modelo registrado."
+        )
+    level = current_level_fn(platform)(design.condition_id, design.model_id, design.label)
+    if level is not EvidenceLevel.A:
+        raise HTTPException(
+            422, "O par condição–modelo deve estar em nível A na criação do estudo."
+        )
+
+
 def _freeze(
     case: CaseInput, design: Design, db: Session, platform: Platform
 ) -> tuple[Reading, str]:
@@ -215,6 +240,7 @@ def create_study(body: StudySetup, manager: Manager, platform: Runtime) -> dict[
         for key in ("case_id", "series_id", "analysis_id")
     ):
         raise HTTPException(422, "Leitores e casos devem ser únicos.")
+    _check_design(body.design, platform)
     try:
         with platform.db.session() as db:
             db.add(MrmcStudy(id=str(body.study_id)))

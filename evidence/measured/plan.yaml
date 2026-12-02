@@ -14876,9 +14876,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (padchest)'
   - id: xrv-densenet121-res224-chex@chestx-det#atelectasis
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: atelectasis
@@ -14916,9 +14914,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
   - id: xrv-densenet121-res224-chex@chestx-det#cardiomegaly
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: cardiomegaly
@@ -14956,9 +14952,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
   - id: xrv-densenet121-res224-chex@chestx-det#consolidation
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: consolidation
@@ -14996,9 +14990,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
   - id: xrv-densenet121-res224-chex@chestx-det#fracture
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: fracture
@@ -15036,9 +15028,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
   - id: xrv-densenet121-res224-chex@chestx-det#lung_lesion
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: lung_lesion
@@ -15076,9 +15066,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
   - id: xrv-densenet121-res224-chex@chestx-det#pleural_effusion
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: pleural_effusion
@@ -15116,9 +15104,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
   - id: xrv-densenet121-res224-chex@chestx-det#pneumothorax
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-chex
     dataset_id: chestx-det
     label: pneumothorax

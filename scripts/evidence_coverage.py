@@ -165,8 +165,9 @@ def render() -> str:
             "",
             "O [inventário de licenças](../../MODEL_LICENSES.md) registra as restrições de uso.",
             "Cada nova coorte requer compatibilidade do endpoint e referência, revisão dos termos,",
-            "checagem de linhagem e pré-especificação no plano antes da inferência. A decisão de",
-            "opacidade pulmonar segue suspensa conforme a",
+            "checagem de linhagem e pré-especificação no plano antes da inferência.",
+            "As [coortes candidatas](lotes-externos-g1.md) detalham as pendências.",
+            "A decisão de opacidade pulmonar segue suspensa conforme a",
             "[política de evidência](../../evidence/decision_holds.yaml).",
             "",
         ]

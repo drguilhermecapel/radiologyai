@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **181 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **188 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -102,7 +102,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **535 itens no plano, 181 registros medidos, 5 exclusões e 349 pendências**.
+O ledger contabiliza **535 itens no plano, 188 registros medidos, 5 exclusões e 342 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -393,7 +393,7 @@ Como ler:
 
 ## Resultados ChestX-Det
 
-11 agregados para a coorte pré-especificada, com 3 aprovações, 8 reprovações e 0 avaliações inelegíveis pelo protocolo. Cada imagem é a unidade de agrupamento. A linhagem do NIH é considerada pelo protocolo.
+18 agregados para a coorte pré-especificada, com 4 aprovações, 14 reprovações e 0 avaliações inelegíveis pelo protocolo. Cada imagem é a unidade de agrupamento. A linhagem do NIH é considerada pelo protocolo.
 
 | Modelo | Rótulo | Desfecho | Registro |
 |---|---|---|---|
@@ -408,6 +408,13 @@ Como ler:
 | `xrv-densenet121-res224-pc` | `pleural_effusion` | aprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/pleural_effusion.json` |
 | `xrv-densenet121-res224-pc` | `pleural_thickening` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/pleural_thickening.json` |
 | `xrv-densenet121-res224-pc` | `pneumothorax` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/pneumothorax.json` |
+| `xrv-densenet121-res224-chex` | `atelectasis` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/atelectasis.json` |
+| `xrv-densenet121-res224-chex` | `cardiomegaly` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/cardiomegaly.json` |
+| `xrv-densenet121-res224-chex` | `consolidation` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/consolidation.json` |
+| `xrv-densenet121-res224-chex` | `fracture` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/fracture.json` |
+| `xrv-densenet121-res224-chex` | `lung_lesion` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/lung_lesion.json` |
+| `xrv-densenet121-res224-chex` | `pleural_effusion` | aprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/pleural_effusion.json` |
+| `xrv-densenet121-res224-chex` | `pneumothorax` | reprovado | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/pneumothorax.json` |
 
 **Pendentes:** itens `pending` do plano não têm métrica nenhuma (nada é extrapolado de conjunto
 incompleto). Itens excluídos do plano (provas de caminho, calibração de portões, execuções de
@@ -439,7 +446,7 @@ cada um estão no ledger.
 </details>
 
 - **Aguardam medição de checkout limpo** (conjuntos públicos baixados em 2026-11-29):
-  43 itens `xrv-densenet121-res224-*@chestx-det#<rótulo>` (ChestX-Det, imagens do NIH com
+  36 itens `xrv-densenet121-res224-*@chestx-det#<rótulo>` (ChestX-Det, imagens do NIH com
   referência de radiologistas adjudicada; `known` para `all` e `nih`) e `xr-probe-tb@tbx11k`
   (TBX11K, TB x não TB com doentes sem TB entre os negativos), pré-especificados por
   `scripts/predict_xr_chestxdet.py` e `scripts/predict_xr_tbx11k.py` antes de qualquer predição.
@@ -447,9 +454,9 @@ cada um estão no ledger.
   [docs/datasheets/tbx11k.md](docs/datasheets/tbx11k.md).
 
 <details>
-<summary>Ids pendentes de conjuntos públicos (44)</summary>
+<summary>Ids pendentes de conjuntos públicos (37)</summary>
 
-- `chestx-det` (43): `xrv-densenet121-res224-chex@chestx-det#atelectasis`, `xrv-densenet121-res224-chex@chestx-det#cardiomegaly`, `xrv-densenet121-res224-chex@chestx-det#consolidation`, `xrv-densenet121-res224-chex@chestx-det#fracture`, `xrv-densenet121-res224-chex@chestx-det#lung_lesion`, `xrv-densenet121-res224-chex@chestx-det#pleural_effusion`, `xrv-densenet121-res224-chex@chestx-det#pneumothorax`, `xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis`, `xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly`, `xrv-densenet121-res224-mimic_nb@chestx-det#consolidation`, `xrv-densenet121-res224-mimic_nb@chestx-det#fracture`, `xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion`, `xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion`, `xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax`, `xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis`, `xrv-densenet121-res224-mimic_ch@chestx-det#cardiomegaly`, `xrv-densenet121-res224-mimic_ch@chestx-det#consolidation`, `xrv-densenet121-res224-mimic_ch@chestx-det#fracture`, `xrv-densenet121-res224-mimic_ch@chestx-det#lung_lesion`, `xrv-densenet121-res224-mimic_ch@chestx-det#pleural_effusion`, `xrv-densenet121-res224-mimic_ch@chestx-det#pneumothorax`, `xrv-densenet121-res224-all@chestx-det#atelectasis`, `xrv-densenet121-res224-all@chestx-det#cardiomegaly`, `xrv-densenet121-res224-all@chestx-det#consolidation`, `xrv-densenet121-res224-all@chestx-det#emphysema`, `xrv-densenet121-res224-all@chestx-det#fibrosis`, `xrv-densenet121-res224-all@chestx-det#fracture`, `xrv-densenet121-res224-all@chestx-det#lung_lesion`, `xrv-densenet121-res224-all@chestx-det#mass`, `xrv-densenet121-res224-all@chestx-det#nodule`, `xrv-densenet121-res224-all@chestx-det#pleural_effusion`, `xrv-densenet121-res224-all@chestx-det#pleural_thickening`, `xrv-densenet121-res224-all@chestx-det#pneumothorax`, `xrv-densenet121-res224-nih@chestx-det#atelectasis`, `xrv-densenet121-res224-nih@chestx-det#cardiomegaly`, `xrv-densenet121-res224-nih@chestx-det#consolidation`, `xrv-densenet121-res224-nih@chestx-det#emphysema`, `xrv-densenet121-res224-nih@chestx-det#fibrosis`, `xrv-densenet121-res224-nih@chestx-det#mass`, `xrv-densenet121-res224-nih@chestx-det#nodule`, `xrv-densenet121-res224-nih@chestx-det#pleural_effusion`, `xrv-densenet121-res224-nih@chestx-det#pleural_thickening`, `xrv-densenet121-res224-nih@chestx-det#pneumothorax`
+- `chestx-det` (36): `xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis`, `xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly`, `xrv-densenet121-res224-mimic_nb@chestx-det#consolidation`, `xrv-densenet121-res224-mimic_nb@chestx-det#fracture`, `xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion`, `xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion`, `xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax`, `xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis`, `xrv-densenet121-res224-mimic_ch@chestx-det#cardiomegaly`, `xrv-densenet121-res224-mimic_ch@chestx-det#consolidation`, `xrv-densenet121-res224-mimic_ch@chestx-det#fracture`, `xrv-densenet121-res224-mimic_ch@chestx-det#lung_lesion`, `xrv-densenet121-res224-mimic_ch@chestx-det#pleural_effusion`, `xrv-densenet121-res224-mimic_ch@chestx-det#pneumothorax`, `xrv-densenet121-res224-all@chestx-det#atelectasis`, `xrv-densenet121-res224-all@chestx-det#cardiomegaly`, `xrv-densenet121-res224-all@chestx-det#consolidation`, `xrv-densenet121-res224-all@chestx-det#emphysema`, `xrv-densenet121-res224-all@chestx-det#fibrosis`, `xrv-densenet121-res224-all@chestx-det#fracture`, `xrv-densenet121-res224-all@chestx-det#lung_lesion`, `xrv-densenet121-res224-all@chestx-det#mass`, `xrv-densenet121-res224-all@chestx-det#nodule`, `xrv-densenet121-res224-all@chestx-det#pleural_effusion`, `xrv-densenet121-res224-all@chestx-det#pleural_thickening`, `xrv-densenet121-res224-all@chestx-det#pneumothorax`, `xrv-densenet121-res224-nih@chestx-det#atelectasis`, `xrv-densenet121-res224-nih@chestx-det#cardiomegaly`, `xrv-densenet121-res224-nih@chestx-det#consolidation`, `xrv-densenet121-res224-nih@chestx-det#emphysema`, `xrv-densenet121-res224-nih@chestx-det#fibrosis`, `xrv-densenet121-res224-nih@chestx-det#mass`, `xrv-densenet121-res224-nih@chestx-det#nodule`, `xrv-densenet121-res224-nih@chestx-det#pleural_effusion`, `xrv-densenet121-res224-nih@chestx-det#pleural_thickening`, `xrv-densenet121-res224-nih@chestx-det#pneumothorax`
 - `tbx11k` (1): `xr-probe-tb@tbx11k`
 
 </details>
