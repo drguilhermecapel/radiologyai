@@ -111,7 +111,7 @@ def _headline(level: EvidenceLevel, basis: list[EvidenceRecord], refuted: bool) 
 
 
 def _manifest_info(model_id: str, manifests_dir: Path) -> dict[str, Any] | None:
-    """``{"weights": {arquivo: sha256}, "visibility_default": ...}`` ou ``None``."""
+    """Pesos, estado no registro e visibilidade padrão do modelo."""
     import yaml
 
     path = manifests_dir / f"{model_id}.yaml"
@@ -128,7 +128,11 @@ def _manifest_info(model_id: str, manifests_dir: Path) -> dict[str, Any] | None:
         for w in raw.get("weights") or ()
         if isinstance(w, dict) and w.get("filename") and w.get("sha256")
     }
-    return {"weights": weights, "visibility_default": raw.get("visibility_default", "main")}
+    return {
+        "weights": weights,
+        "status": raw.get("status", "available"),
+        "visibility_default": raw.get("visibility_default", "main"),
+    }
 
 
 def _published_promotes(rec: EvidenceRecord, protocol: Protocol) -> list[str]:
@@ -300,6 +304,12 @@ def build_levels(
             limits.append(
                 f"modelo {model_id!r} sem manifesto no registro de modelos: não é artefato "
                 "distribuído; nível limitado a D e fora de qualquer contagem"
+            )
+        elif info["status"] != "available":
+            distributed = False
+            limits.append(
+                f"manifesto {model_id!r} declara status: {info['status']}; "
+                "nível limitado a D e fora da contagem de modelos distribuídos"
             )
         else:
             for r in sorted(recs, key=lambda r: r.id):

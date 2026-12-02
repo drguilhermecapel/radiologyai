@@ -315,8 +315,8 @@ class LevelEntry(_Strict):
     basis: tuple[str, ...]  # ids dos registros de evidência que justificam o nível
     refuted_by_measurement: bool = False
     headline: str | None = None  # resumo curto gerado a partir dos registros
-    # O modelo existe como artefato distribuído: manifesto do registro cujos pesos
-    # cobrem todo hash medido. Trio não distribuído fica fora de qualquer contagem.
+    # O manifesto registra um modelo disponível e cobre todo hash medido.
+    # Trio não distribuído fica fora de qualquer contagem de modelos distribuídos.
     distributed: bool = True
     # Por que o nível foi limitado (ou registros descartados do cálculo); vazio = nada.
     limited_by: tuple[str, ...] = ()
@@ -325,7 +325,7 @@ class LevelEntry(_Strict):
     def _coherent(self) -> Self:
         if not self.distributed and self.level is not EvidenceLevel.D:
             raise ValueError(
-                "modelo não distribuído (sem manifesto que cubra os pesos medidos) só pode "
+                "modelo não distribuído (manifesto indisponível ou pesos divergentes) só pode "
                 "ter nível D"
             )
         expected = visibility_for(self.level)

@@ -1359,11 +1359,13 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "ET",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1371,11 +1373,13 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "TC",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1383,11 +1387,13 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "WT",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1395,11 +1401,13 @@
     {
       "basis": [],
       "condition_id": "mr.white_matter_lesions",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "lesion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'lst-ai' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "lst-ai",
       "refuted_by_measurement": false,
       "visibility": "research"

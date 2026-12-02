@@ -144,10 +144,10 @@ Shenzhen e FracAtlas → GRAZPEDWRI-DX
 os quatro datasets são `selection_data` de todas as sondas RAD-DINO. A busca de sobreposição
 possível consulta a linhagem dos **dois** lados (treino e avaliação).
 
-**Modelo distribuído.** Entrada de `levels.json` cujo modelo não tem manifesto, ou cujo manifesto
-não cobre os pesos medidos, recebe `distributed: false`, fica em D e fora de qualquer contagem do
-KPI. Manifesto com `visibility_default: research` (termo de uso ou dados de treino restringem o
-modelo ao modo pesquisa) também limita a entrada a D. O motivo fica em `limited_by`.
+**Modelo distribuído.** O KPI exige um manifesto `available` que cubra todos os hashes dos pesos
+medidos. Modelos planejados, aposentados ou sem manifesto aplicável recebem `distributed: false` e
+nível D. Manifesto com `visibility_default: research` também limita a entrada a D por termos de uso
+ou por dados de treino. O motivo fica em `limited_by`.
 
 Fatos verificados que este protocolo aplica:
 

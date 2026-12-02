@@ -7,8 +7,8 @@ import argparse
 import sys
 from collections import Counter, defaultdict
 
-import yaml
-
+from radiologyai.analysis.manifest import load_manifest
+from radiologyai.catalog import Catalog
 from radiologyai.catalog.schema import LevelsFile
 from radiologyai.evidence.leakage import assess_leakage
 from radiologyai.evidence.levels import CATALOG_DIR, MANIFESTS_DIR, load_conditions
@@ -31,6 +31,7 @@ def render() -> str:
     conditions = load_conditions()
     plan = load_plan()
     levels = LevelsFile.model_validate_json((CATALOG_DIR / "levels.json").read_text())
+    catalog = Catalog(conditions, levels)
     condition_ids = {condition.id for condition in conditions}
     triples = {entry.condition_id for entry in levels.entries if entry.distributed}
     best = {
@@ -38,6 +39,21 @@ def render() -> str:
         for cid in triples
     }
     refuted = {entry.condition_id for entry in levels.entries if entry.refuted_by_measurement}
+    labels: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    model_links: dict[str, str] = {}
+    planned_models: set[str] = set()
+    for path in sorted(MANIFESTS_DIR.glob("*.yaml")):
+        manifest, _ = load_manifest(path)
+        license_label = manifest.license.weights.replace("|", r"\|")
+        path_link = path.relative_to(REPO_ROOT).as_posix()
+        model_links[manifest.id] = f"[`{manifest.id}`](../../{path_link}) · {license_label}"
+        if manifest.status == "planned":
+            planned_models.add(manifest.id)
+        if manifest.status != "available":
+            continue
+        for label in manifest.labels:
+            if label.condition_id is not None:
+                labels[label.condition_id].add((manifest.id, label.key))
     lines = [
         "# Cobertura de evidência por modalidade",
         "",
@@ -46,22 +62,25 @@ def render() -> str:
         "refutação é contada uma vez por condição, inclusive quando outro modelo é favorável.",
         "Saídas em D têm visibilidade de pesquisa.",
         "",
-        "| Modalidade | Catalogadas | Modelos distribuídos¹ | A | B | C | D | Refutadas |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Modalidade | Catalogadas | Saída registrada | Modelos distribuídos¹ | "
+        "A | B | C | D | Refutadas |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for modality in dict.fromkeys(MODALITIES.values()):
         ids = {c.id for c in conditions if MODALITIES[c.group] == modality}
         counts = Counter(best[cid] for cid in ids & triples)
         level_counts = " | ".join(str(counts[level]) for level in "ABCD")
         lines.append(
-            f"| {modality} | {len(ids)} | {len(ids & triples)} | {level_counts} "
+            f"| {modality} | {len(ids)} | {len(ids & labels.keys())} | {len(ids & triples)} "
+            f"| {level_counts} "
             f"| {len(ids & refuted)} |"
         )
     counts = Counter(best.values())
     level_counts = " | ".join(str(counts[level]) for level in "ABCD")
     lines.extend(
         [
-            f"| **Total** | **{len(conditions)}** | **{len(triples)}** | {level_counts} "
+            f"| **Total** | **{len(conditions)}** | **{len(condition_ids & labels.keys())}** "
+            f"| **{len(triples)}** | {level_counts} "
             f"| {len(refuted & condition_ids)} |",
             "",
             "¹ Número de condições com ao menos um modelo distribuído no catálogo.",
@@ -70,7 +89,8 @@ def render() -> str:
             "",
             "Prioridade pelo número de condições distintas abaixo de B que o lote pode medir com",
             "referência declarada, modelo distribuído e sem sobreposição de treino ou seleção",
-            "na tabela de linhagem. A coluna descreve alcance potencial. O resultado depende",
+            "na tabela de linhagem. Em empate, prioriza-se a modalidade com mais lacunas.",
+            "A coluna descreve alcance potencial. O resultado depende",
             "das predições, da referência e do protocolo.",
             "",
             "| Dataset | Condições distintas abaixo de B | Pares pendentes com essa cobertura "
@@ -100,7 +120,17 @@ def render() -> str:
         by_condition[cid].add(f"`{job.dataset_id}` · `{job.reference_standard}`{marker}")
         if job.status == "pending" and best.get(cid) not in {"A", "B"}:
             batches[job.dataset_id].append(cid)
-    for batch in sorted(pending, key=lambda key: (-len(set(batches[key])), key)):
+    group = {condition.id: MODALITIES[condition.group] for condition in conditions}
+    gaps = Counter(group[cid] for cid in condition_ids if best.get(cid) not in {"A", "B"})
+
+    def priority(key: str) -> tuple[int, int, str]:
+        return (
+            -len(set(batches[key])),
+            -max((gaps[group[cid]] for cid in batches[key]), default=0),
+            key,
+        )
+
+    for batch in sorted(pending, key=priority):
         lines.append(
             f"| `{batch}` | {len(set(batches[batch]))} | {len(batches[batch])} | {pending[batch]} |"
         )
@@ -110,27 +140,25 @@ def render() -> str:
             "",
             "## Condições e saídas do modelo",
             "",
+            "As saídas registradas no produto aparecem mesmo quando a evidência segue como",
+            "contexto. O catálogo serve esses achados em D até haver base para promoção.",
+            "Saídas planejadas aparecem como candidatas para a próxima onda.",
+            "",
             "| Condição | Modelo → saída (nível e licença declarada dos pesos) "
             "| Coorte e padrão de referência sem sobreposição declarada |",
             "|---|---|---|",
         ]
     )
-    model_links: dict[str, str] = {}
     for condition in conditions:
-        entries = [e for e in levels.entries if e.condition_id == condition.id and e.distributed]
         outputs = []
-        for entry in entries:
-            mid = entry.model_id
-            if mid not in model_links:
-                path = MANIFESTS_DIR / f"{mid}.yaml"
-                license_label = yaml.safe_load(path.read_text())["license"]["weights"].replace(
-                    "|", r"\|"
-                )
-                path_link = path.relative_to(REPO_ROOT).as_posix()
-                model_links[mid] = f"[`{mid}`](../../{path_link}) · {license_label}"
-            outputs.append(f"{model_links[mid]} → `{entry.label}` ({entry.level.value})")
+        for mid, label in sorted(labels[condition.id]):
+            level = catalog.level(condition.id, mid, label).value
+            outputs.append(f"{model_links[mid]} → `{label}` ({level})")
+        for entry in levels.entries:
+            if entry.condition_id == condition.id and entry.model_id in planned_models:
+                outputs.append(f"Planejado · {model_links[entry.model_id]} → `{entry.label}`")
         refs = "<br>".join(sorted(by_condition[condition.id])) or "A mapear"
-        outputs_cell = "<br>".join(outputs) or "Sem modelo distribuído"
+        outputs_cell = "<br>".join(outputs) or "Saída a mapear"
         lines.append(f"| `{condition.id}` | {outputs_cell} | {refs} |")
     lines.extend(
         [

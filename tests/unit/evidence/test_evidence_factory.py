@@ -301,6 +301,16 @@ def manifests(tmp_path: Path, models: dict[str, dict[str, str]], **extra: str) -
 
 class TestStoreAndLevels:
     @pytest.mark.requirement("REQ-116")
+    @pytest.mark.parametrize("status", ["planned", "retired"])
+    def test_only_available_models_count_as_distributed(self, tmp_path, protocol, status):
+        mdir = manifests(tmp_path, {"other": {}}, status=status)
+        conds = [condition(sources=[{"model_id": "other", "label": "E"}])]
+        (entry,) = build_levels([], conds, protocol, manifests_dir=mdir).entries
+        assert entry.distributed is False
+        assert entry.level.value == "D"
+        assert any(f"status: {status}" in reason for reason in entry.limited_by)
+
+    @pytest.mark.requirement("REQ-116")
     def test_write_load_build_deterministic(self, tmp_path, protocol):
         pids, y, s = synthetic(effect=3.0)
         ev = measure_binary(ctx(), protocol, patient_ids=pids, y_true=y, y_score=s, n_bootstrap=100)
