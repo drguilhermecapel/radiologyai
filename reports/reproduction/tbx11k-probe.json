@@ -1,0 +1,46 @@
+{
+  "model_id": "xr-probe-tb",
+  "attempts": [
+    {
+      "expected": {
+        "probe.safetensors": "a4f1bae2ee5d0cbed78746f0d0b69e8dd4f94b895c1b687a22b8c087b65b4dfa",
+        "probe.json": "8ee807adc4a642a55917a310a2d3d3d989eda128b2c31d58717cbec014a614f3"
+      },
+      "computed": {
+        "probe.safetensors": "53f15c7b5c0178f626c04a02f3bc360c12697a311bb7e189afe88c0f945c62db",
+        "probe.json": "55c8007110d0d9cda6e593212316f524b4af2233c4f316582891b48127712bb7"
+      },
+      "exact_match": false,
+      "n_training_images": 662,
+      "archive_sha256": "ddfbc0bccbc89917dcba0a7055c7976902029399db65752a1415e6548cd268c6",
+      "environment": "GitHub Actions ubuntu-latest",
+      "source_revision": "bfef574b1d2ecfd1be34a8e60472bbe086340ef5",
+      "execution": "https://github.com/drguilhermecapel/radiologyai/actions/runs/46945740343"
+    },
+    {
+      "expected": {
+        "probe.safetensors": "a4f1bae2ee5d0cbed78746f0d0b69e8dd4f94b895c1b687a22b8c087b65b4dfa",
+        "probe.json": "8ee807adc4a642a55917a310a2d3d3d989eda128b2c31d58717cbec014a614f3"
+      },
+      "computed": {
+        "probe.safetensors": "75543631ee0113b6f81d0d1e37336870c9eb01150c766e9cbe22dccbe59b6335",
+        "probe.json": "5c673e3078980a9f8ab22aaa024b3db6eb3556d8c86120acf5b3a2ab212d533c"
+      },
+      "n_training_images": 662,
+      "exact_match": false,
+      "environment": "Cloud CPU",
+      "source_revision": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "archive_sha256": "ddfbc0bccbc89917dcba0a7055c7976902029399db65752a1415e6548cd268c6"
+    }
+  ],
+  "encoder_files": [
+    {
+      "key": "encoder_config",
+      "sha256": "89daf9751d9576d586dedf9543c1083211611fa3a36908db7a799b3ce7c68ede"
+    },
+    {
+      "key": "encoder_weights",
+      "sha256": "dbfb9f54459c38773505de64a6ab7807bdcb392610fe1e697166342e43fb91ae"
+    }
+  ]
+}

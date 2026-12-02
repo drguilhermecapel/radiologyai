@@ -65,6 +65,16 @@ Seleção final: **8274 imagens** — TB 800 (ativa 630, latente 139, ativa+late
 
 Em 2 de dezembro de 2026, a seleção foi repetida com o arquivo oficial e as fontes NLM. Conferiram as 126 remoções, os 8.274 casos restantes e os 400 controles positivos. A comparação de sobreposição encontrou zero imagens do trainval no limiar de 0,99. As contagens descrevem a referência antes da inferência.
 
+## Recuperação da sonda congelada
+
+Em 2 de dezembro de 2026, a receita de ajuste foi executada em duas máquinas com as 662
+imagens oficiais de Shenzhen e o codificador RAD-DINO da revisão registrada. Os hashes do
+codificador e do arquivo de origem conferiram. Em ambas as tentativas, os tensores ajustados e
+o JSON de metadados divergiram dos dois hashes do manifesto. A sonda original tem origem local
+e o manifesto não oferece uma URL pública para esses dois arquivos. O item exige a recuperação
+dos bytes originais antes da inferência nas 8.274 imagens selecionadas.
+[Comparação de hashes](../../reports/reproduction/tbx11k-probe.json) · [Manifesto da sonda](../../src/radiologyai/analysis/manifests/xr-probe-tb.yaml)
+
 ## Portões de aplicabilidade
 
 O manifesto `xr-probe-tb` exige incidência PA/AP e adulto; o TBX11K não tem nenhum dos dois, e o
