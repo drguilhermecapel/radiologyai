@@ -78,11 +78,17 @@ def download():
             "receive",
         ]
         for entry in ("/CDD-CESM.sums", f"/CDD-CESM/{LOW_ENERGY}"):
-            result = subprocess.run(
-                [*cmd, entry, f"--to-folder={RAW}"],
-                capture_output=True,
-                timeout=150 if entry.endswith(".sums") else 1800,
-            )
+            try:
+                result = subprocess.run(
+                    [*cmd, entry, f"--to-folder={RAW}"],
+                    capture_output=True,
+                    timeout=360 if entry.endswith(".sums") else 1800,
+                )
+            except subprocess.TimeoutExpired as exc:
+                detail = (exc.stdout or b"") + (exc.stderr or b"")
+                if b"Failed to open TCP connection for SSH" in detail:
+                    raise RuntimeError("TCIA FASP: conexão de controle SSH indisponível") from None
+                raise RuntimeError("O recebimento do pacote oficial expirou") from None
             if result.returncode:
                 msg = result.stderr.decode(errors="replace") + result.stdout.decode(
                     errors="replace"
