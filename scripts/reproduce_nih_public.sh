@@ -21,9 +21,11 @@ for weight in r.manifest(model).weights:
     (Path(os.environ["MEDAI_CACHE"]) / "weights/xrv" / path.name).hardlink_to(path)
 PY
 base=https://huggingface.co/datasets/timm/nih-chest-xray-14/resolve/c1bf579641b3256b4d49924436984b82bee5834d/data
+: > "$root/SHA256SUMS"
 while read -r sha file; do
   curl -fsSL --retry 3 "$base/$file" -o "$root/$file"
   printf '%s  %s\n' "$sha" "$root/$file" | sha256sum --check
+  printf '%s  %s\n' "$sha" "$file" >> "$root/SHA256SUMS"
   shard="${file#test-}"
   shard="${shard%%-*}"
   uv run --no-sync python scripts/predict_xr_xrv.py --dataset "$dataset" --shard "$((10#$shard))" --models "$m"
@@ -52,5 +54,5 @@ from pathlib import Path
 rows = json.loads((Path(os.environ["MEDAI_CACHE"]) / "nih-cxr14.json").read_text())
 if len(rows) != 1 or rows[0].get("status") not in {"confere", "divergencia"}:
     raise SystemExit("Comparação incompleta")
-print("Comparação concluída:", rows[0]["status"])
+print(json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
 PY
