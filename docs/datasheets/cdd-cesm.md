@@ -33,7 +33,11 @@ Espelhos de terceiros (Kaggle etc.) não são usados.
 Em 2 de dezembro de 2026, o arquivo de anotações foi recuperado pela página oficial
 arquivada da TCIA. O SHA-256 coincidiu com o registrado abaixo. A seleção pré-especificada
 reproduziu 401 mamas de 234 pacientes, com 125 referências benignas, 136 malignas e 140 normais.
-A seleção usa somente incidências de baixa energia. [Página de acesso da TCIA](https://wiki.cancerimagingarchive.net/pages/viewpage.action?pageId=109379611)
+A seleção usa somente incidências de baixa energia. O cliente portátil oficial IBM Aspera 4.30.0
+listou a pasta de baixa energia e o arquivo de checksums da TCIA. Na máquina de trabalho,
+o `ascp` registrou falha de conexão TCP para SSH. Dois executores efêmeros do GitHub
+também expiraram ao tentar receber o arquivo de checksums. Nenhuma imagem foi processada.
+[Execução no GitHub Actions](https://github.com/drguilhermecapel/radiologyai/actions/runs/46945771211) · [Página de acesso da TCIA](https://wiki.cancerimagingarchive.net/pages/viewpage.action?pageId=109379611)
 
 ## Fonte e licença
 
