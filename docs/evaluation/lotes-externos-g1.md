@@ -32,3 +32,55 @@ segue pendente uma coorte de imagens lidas e adjudicadas por radiologistas com a
 mesma definição de opacidade e independente de cada treino. O rótulo do VinDr é
 mais estreito. O nível A retrospectivo e a suspensão da decisão permanecem
 registrados. [Plano](../../evidence/measured/plan.yaml) · [Suspensão](../../evidence/decision_holds.yaml)
+
+## Ecocardiografia com o PanEcho
+
+O titular publica o código sob AGPL-3.0 e os pesos v1.0 sob CC BY-NC-SA 4.0. O ativo
+`panecho.pt` baixado do release v1.0 tem 505.054.604 bytes e SHA-256
+`896a279d2e5d669dd762adb2077e948ec38087006d2b4001657b87a132e2da35`.
+A revisão das tarefas e da licença é `836c46ef6bc4eace50b7dc36704ecef2d33affde`.
+A tabela e os tensores do release contêm 40 chaves de saída. O artigo relata 39 tarefas.
+A avaliação proposta é de pesquisa não comercial, em executor separado do pacote.
+[Licenças](https://github.com/CarDS-Yale/PanEcho/blob/836c46ef6bc4eace50b7dc36704ecef2d33affde/LICENSES.md) · [Release](https://github.com/CarDS-Yale/PanEcho/releases/tag/v1.0) · [Tarefas](https://github.com/CarDS-Yale/PanEcho/blob/836c46ef6bc4eace50b7dc36704ecef2d33affde/content/tasks.md)
+
+O teste técnico offline carregou todos os tensores em modo estrito nas classes originais
+`FrameTransformer` e `MultiTaskModel`. Em um clipe sintético de 16 quadros de 224 × 224
+pixels, as 40 saídas foram finitas e corresponderam às chaves da tabela. Para repetir,
+inicializar a ConvNeXt Tiny sem pesos auxiliares, construir as tarefas a partir de
+`content/tasks.md`, carregar o checkpoint verificado com `weights_only=True` e executar
+em modo `eval`. A acurácia clínica ainda depende de imagens e referências da coorte.
+[Resultado técnico](../../reports/reproduction/panecho-smoke.json)
+
+O lote candidato é o subconjunto DICOM do MIMIC-IV-Echo 1.0.1 (7.228 exames de 4.572
+pacientes). O BIDMC é uma origem diferente do treino declarado no Yale New Haven Health
+System. Conferir as demais coortes dos autores e a sobreposição por paciente. A
+PhysioNet exige acesso credenciado. A vinculação entre DICOM e medida estruturada
+está publicada, com laudo quando disponível. A disponibilidade e o suporte das
+referências abaixo precisam ser conferidos antes de registrar cada par no plano.
+[Coorte e termos](https://physionet.org/content/mimic-iv-echo/1.0.1/) · [Artigo](https://pubmed.ncbi.nlm.nih.gov/40321248/)
+
+| Condição do catálogo | Saída publicada | Referência a confirmar |
+|---|---|---|
+| `echo.reduced_lvef` | `EF`, `LVSystolicFunction` | FE de Simpson e grau sistólico. Fixar qual é o desfecho primário. |
+| `echo.aortic_stenosis` | `AVStenosis`, `AVPkVel(m\|s)` | Grau integrado pelo cardiologista, com Doppler espectral. A primeira classe combina estenose leve e moderada. |
+| `echo.aortic_regurgitation` | `AVRegurg` | Grau por Doppler e leitura integrada. Preservar o agrupamento "ausente ou traço". |
+| `echo.mitral_regurgitation` | `MVRegurgitation` | Grau por Doppler e leitura integrada. |
+| `echo.tricuspid_regurgitation` | `TVRegurgitation` | Grau por Doppler e leitura integrada. |
+| `echo.mitral_stenosis` | `MVStenosis` | Leitura clínica com área valvar e gradiente médio. A saída agrupa os graus positivos. |
+| `echo.pericardial_effusion` | `pericardial-effusion` | Leitura do derrame por grau. Verificar a definição de traço antes de construir os negativos. |
+| `echo.rv_systolic_dysfunction` | `RVSystolicFunction`, `TAPSE`, `RVSVel` | Leitura integrada do VD. Comparar TAPSE e S’ com suas medidas próprias. |
+| `echo.rv_dilation` | `RVSize`, `RVIDd` | Grau e dimensão diastólica do VD na aquisição prevista. |
+| `echo.la_dilation` | `LASize`, `LAVol` | Volume indexado e grau do AE. Confirmar unidade e área de superfície corporal. |
+| `echo.ra_dilation` | `RASize`, `RADimensionM-L(cm)` | Grau do AD e dimensão no plano correspondente. |
+| `echo.bicuspid_aortic_valve` | `AVStructure` | Morfologia valvar confirmada, com resolução de discordâncias. |
+| `echo.aortic_root_dilation` | `AORoot` em cm | Medida por local anatômico e regra de dilatação apropriada à aquisição e à indexação. |
+| `echo.diastolic_dysfunction` | `LVDiastolicFunction`, `E\|EAvg` | Grau diastólico do laudo. A saída reúne grau leve e indeterminado. |
+| `echo.elevated_pa_pressure` | `RVSP` como medida candidata | Pressão estimada com Doppler. Conversão em desfecho depende da ausência de obstrução da via de saída do VD e de referência adequada. |
+| `echo.mitral_annular_calcification` | Saída direta a identificar | Leitura morfológica do anel mitral. |
+| `echo.dilated_ivc` | Saída direta a identificar | Diâmetro e aquisição respiratória da VCI. `RAP-8-or-higher` mede outra grandeza. |
+
+A pré-especificação deve fixar seleção de clipes, agrupamento por exame e paciente,
+atribuição de rótulos indeterminados, mínimos de suporte e análise por condição.
+Integrar os arquivos de pesos conferidos em ambiente offline e carregar somente tensores.
+O carregador demonstrativo do titular consulta uma tabela em pickle remoto. A tabela de
+tarefas em texto fornece o esquema local para conferir as saídas.

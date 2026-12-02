@@ -58,7 +58,7 @@ desta tabela.
 | Modelo | Manifesto | Código | Pesos | Uso comercial | Por que está planejado |
 |---|---|---|---|---|---|
 | EchoPrime | `echoprime` | Cedars-Sinai Academic Software License (só pesquisador acadêmico/sem fins lucrativos; transferência proibida) | idem | **não** | rodou no *spike* de eco, mas a licença impede distribuir e a inferência exige redistribuir um corpus de 1,23 milhão de laudos derivados de pacientes — **excluído** |
-| PanEcho | `panecho` | **nenhuma licença publicada** | nenhuma | incerto (sem licença; não usar) | sem licença vale o direito autoral padrão; não baixado nem executado — **excluído** até haver licença |
+| PanEcho | `panecho` | AGPL-3.0 | CC BY-NC-SA 4.0 no ativo `panecho.pt` v1.0 | **não** | candidato a avaliação de pesquisa em ambiente separado do pacote Apache-2.0. [Licenças do titular](https://github.com/CarDS-Yale/PanEcho/blob/836c46ef6bc4eace50b7dc36704ecef2d33affde/LICENSES.md) · [Mapeamento de saídas](docs/evaluation/lotes-externos-g1.md#ecocardiografia-com-o-panecho) |
 | LST-AI | `lst-ai` | MIT (greedy, HD-BET, FastSurfer Apache-2.0) | MIT (distribuídos com o pacote) | incerto | pacote fora do ambiente travado e nenhum par T1w + FLAIR aberto no cache para verificar execução real |
 | MONAI `brats_mri_segmentation` | `monai-brats` | Apache-2.0 | Apache-2.0 | incerto (termos BraTS 2018) | exige as 4 sequências co-registradas sem crânio a 1 mm (pré-processamento BraTS não implementado) e não há caso de teste no cache |
 | Mirai | `mirai` | MIT | MIT | incerto; README: não destinado a "any other clinical use" | *snapshots* em pickle legado do pacote `onconet`; nenhum dado disponível com seguimento para medir risco futuro |

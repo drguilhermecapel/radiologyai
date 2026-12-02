@@ -243,7 +243,7 @@ sem protocolo).
 |---|---|---|---|---|
 | Traçado assistido do VE + FE por Simpson biplanar | MedSAM2 `MedSAM2_US_Heart.pt` (código Apache-2.0; pesos com licença contraditória — metadado `cc-by-sa-4.0`, texto "research and education purposes" ⇒ tratado como **não comercial**) | contorno do VE em A2C/A4C, volumes e FE | **modo pesquisa**; o médico confirma ou corrige cada contorno; concordância com FE de referência julgada pela barra de ICC do protocolo; CAMUS (CC BY-NC-SA 4.0) como referência; caixas do usuário em ED e ES, sem propagação silenciosa (REQ-145, REQ-146) | adaptador disponível; com a caixa derivada da máscara de referência aprova a barra de ICC no CAMUS (`evidence/measured/camus/medsam2-echo-lv/lv_ef.json`), sem caixa reprova (`evidence/measured/camus/medsam2-echo-lv/lv_ef.prompt_free.json`); mantido em D (manifesto só de pesquisa; a caixa do teste não é a do usuário) |
 | EchoPrime | licença acadêmica Cedars-Sinai: só pesquisador acadêmico, **proibida** transferência, uso comercial exige licença | — | é recuperação (kNN sobre 1,23 milhão de laudos de pacientes), não regressão; rodá-lo exige redistribuir esse corpus; FE ruim na amostra CAMUS do *spike* | **excluído** |
-| PanEcho | nenhuma licença publicada nos caminhos verificados | — | sem licença vale o direito autoral padrão | **excluído** até publicarem licença |
+| PanEcho | código AGPL-3.0 e pesos CC BY-NC-SA 4.0 (v1.0) | saídas de classificação e medição em cine | candidato a avaliação não comercial por exame, com referência independente por desfecho | ambiente de pesquisa separado do produto. [Licença e saídas](docs/evaluation/lotes-externos-g1.md#ecocardiografia-com-o-panecho) |
 
 ### 5.7 Zero-shot — só modo pesquisa
 
@@ -260,7 +260,7 @@ de uso.
 - Pesos não comerciais ou só-pesquisa são **permitidos**, marcados `commercial_use: "no"`.
 - Código GPL/AGPL ligado ao pacote e espelhos de dataset que "lavam" licença (redistribuição sem
   o DUA original) são **excluídos**.
-- Sem licença publicada ⇒ não carrega, não avalia, não distribui (PanEcho).
+- Modelos sem licença publicada ficam fora da avaliação e da distribuição.
 - Inventário completo: [`MODEL_LICENSES.md`](MODEL_LICENSES.md).
 
 ---

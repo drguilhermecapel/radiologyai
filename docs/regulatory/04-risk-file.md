@@ -156,7 +156,8 @@ a origem do prompt (usuário vs. automático) é registrada.
 Pesos só acadêmicos ou não comerciais usados ou redistribuídos fora dos termos → retirada
 obrigatória do modelo no meio de um estudo, invalidando o estudo. Severidade baixa para o
 paciente, alta para o projeto. Controles: campo `commercial_use` por manifesto; EchoPrime não
-integrado (licença intransferível); PanEcho excluído (sem licença).
+integrado (licença intransferível); avaliação do PanEcho limitada a pesquisa não comercial em
+ambiente separado, dado o código AGPL-3.0 e os pesos CC BY-NC-SA 4.0.
 
 ### RISK-015 — Vazamento na evidência
 Avaliar pesos no dado em que foram treinados (ex.: TorchXRayVision `all`/`nih` no teste oficial
