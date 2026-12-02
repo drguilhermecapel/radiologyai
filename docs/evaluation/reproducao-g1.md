@@ -63,7 +63,8 @@ e `--out` apontando para uma pasta vazia fora do repositório. O comparador usa 
 contagens e veredito.
 
 ```sh
-uv run --no-sync python scripts/check_a_reproduction.py /caminho/dos/novos/agregados
+uv run --no-sync python scripts/check_a_reproduction.py /caminho/dos/novos/agregados \
+  --dataset nih-cxr14 --dataset nih-cxr14-google --dataset openi
 ```
 
 Os registros históricos continuam no ledger. Qualquer diferença de procedência ou métrica

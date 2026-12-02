@@ -122,6 +122,11 @@ class CaseView(StudyData):
     assistance: Assistance | None = None
 
 
+class ProgressConflict(HTTPException):
+    def __init__(self) -> None:
+        super().__init__(409, "O progresso mudou. Atualize a sessão.")
+
+
 def _enabled(platform: Platform) -> None:
     if shadow_on(platform):
         raise HTTPException(409, "Sessões MRMC indisponíveis durante o piloto silencioso.")
@@ -361,7 +366,7 @@ def _save(db: Session, row: MrmcSession, case: Reading, *, advance: bool = False
         .execution_options(synchronize_session=False)
     ).scalar_one_or_none()
     if changed is None:
-        raise HTTPException(409, "O progresso mudou. Atualize a sessão.")
+        raise ProgressConflict()
 
 
 @router.post("/sessions/{session_id}/current", openapi_extra=perm(Permission.MRMC_READ))
@@ -450,11 +455,9 @@ def respond(
             raise HTTPException(404, "Caso inexistente.")
         position, entry = match
         case = Reading.model_validate(entry)
-        old = case.pre if phase == "pre" else case.final
+        old = _saved_answer(case, phase, body)
         if old is not None:
-            if old.positive == body.positive and old.confidence == body.confidence:
-                return old
-            raise HTTPException(409, "Resposta já registrada.")
+            return old
         design = Design.model_validate(row.design)
         pre_required = case.assisted and design.assistance == "sequential"
         if position != row.position or case.frame_served_at is None:
@@ -473,7 +476,15 @@ def respond(
             submitted_at=now,
             elapsed_ms=max(0, int((now - start).total_seconds() * 1000)),
         )
-        _save(db, row, case.model_copy(update={phase: answer}), advance=phase == "final")
+        try:
+            _save(db, row, case.model_copy(update={phase: answer}), advance=phase == "final")
+        except ProgressConflict:
+            db.rollback()
+            updated = _own(db, reader, session_id)
+            saved = _saved_answer(Reading.model_validate(updated.cases[position]), phase, body)
+            if saved is None:
+                raise
+            return saved
         _audit(
             db,
             row,
@@ -484,6 +495,15 @@ def respond(
             **answer.model_dump(mode="json"),
         )
         return answer
+
+
+def _saved_answer(case: Reading, phase: Phase, body: Answer) -> SavedAnswer | None:
+    saved = case.pre if phase == "pre" else case.final
+    if saved is not None and (
+        saved.positive != body.positive or saved.confidence != body.confidence
+    ):
+        raise HTTPException(409, "Resposta já registrada.")
+    return saved
 
 
 @router.get(

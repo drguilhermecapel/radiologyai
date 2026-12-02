@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -143,9 +144,12 @@ def test_reader_workflow(api, headers, enrollment, platform, monkeypatch):
                 "score_kind",
                 "abstention_reason",
             }
-        response = api.put(final, headers=reader, json=answer)
-        assert response.status_code == 200, response.text
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            repeated = [pool.submit(api.put, final, headers=reader, json=answer) for _ in range(2)]
+            response, duplicate = [pending.result() for pending in repeated]
+        assert response.status_code == duplicate.status_code == 200
         assert response.json()["elapsed_ms"] >= 0
+        assert duplicate.json() == response.json()
         assert api.put(final, headers=reader, json=answer).json() == response.json()
         assert api.put(final, headers=reader, json={**answer, "positive": False}).status_code == 409
         assert api.get(f"{root}/frame", headers=reader).status_code == 404
