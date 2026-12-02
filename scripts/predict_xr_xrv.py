@@ -24,6 +24,7 @@ O subconjunto do Google (releitura adjudicada) é derivado no ``--merge`` de
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import sys
 import time
@@ -43,7 +44,7 @@ from predict_xr_common import (  # noqa: E402
     write_json,
 )
 
-DATASETS = Path("/root/medai-cache/datasets")
+DATASETS = Path(os.environ.get("MEDAI_CACHE", "/root/medai-cache")) / "datasets"
 NIH_DIR = DATASETS / "nih-cxr14"
 OPENI_DIR = DATASETS / "openi"
 DEFAULT_MODELS = (

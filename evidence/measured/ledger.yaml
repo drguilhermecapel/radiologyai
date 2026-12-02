@@ -7304,3 +7304,951 @@ entries:
   - 'mammoscreen foi treinado no RSNA Screening Mammography (manifesto: training_data cbis-ddsm, rsna-screening-mammo);
     medir nele seria vazamento ''known'' sem valor de validação externa, e o teste rotulado da competição
     não foi liberado'
+- job: mammoscreen@cdd-cesm#cancer
+  outcome: pendente
+  model_id: mammoscreen
+  dataset_id: cdd-cesm
+  label: malignancy
+  condition_id: mg.breast_cancer
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
+    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
+    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+- job: mammoscreen@cdd-cesm#malignant_vs_benign
+  outcome: pendente
+  model_id: mammoscreen
+  dataset_id: cdd-cesm
+  label: malignancy_vs_benign
+  condition_id: mg.breast_cancer
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
+    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
+    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+- job: mammoscreen@cdd-cesm#dense
+  outcome: pendente
+  model_id: mammoscreen
+  dataset_id: cdd-cesm
+  label: density
+  condition_id: mg.breast_density
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
+    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
+    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+- job: monai-breast-density@cdd-cesm#dense
+  outcome: pendente
+  model_id: monai-breast-density
+  dataset_id: cdd-cesm
+  label: density
+  condition_id: mg.breast_density
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
+    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
+    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+- job: xrv-densenet121-res224-pc@chestx-det#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#emphysema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#fibrosis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#mass
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: mass
+  condition_id: cxr.lung_mass
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#nodule
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: nodule
+  condition_id: cxr.lung_nodule
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#pleural_thickening
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-pc@chestx-det#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-pc
+  dataset_id: chestx-det
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-chex@chestx-det#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-chex
+  dataset_id: chestx-det
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_nb
+  dataset_id: chestx-det
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-mimic_ch@chestx-det#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-mimic_ch
+  dataset_id: chestx-det
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#emphysema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#fibrosis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#fracture
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#lung_lesion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: lung_lesion
+  condition_id: cxr.lung_lesion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#mass
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: mass
+  condition_id: cxr.lung_mass
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#nodule
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: nodule
+  condition_id: cxr.lung_nodule
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#pleural_thickening
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-all@chestx-det#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-all
+  dataset_id: chestx-det
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#atelectasis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#cardiomegaly
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#consolidation
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#emphysema
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#fibrosis
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#mass
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: mass
+  condition_id: cxr.lung_mass
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#nodule
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: nodule
+  condition_id: cxr.lung_nodule
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#pleural_effusion
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#pleural_thickening
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xrv-densenet121-res224-nih@chestx-det#pneumothorax
+  outcome: pendente
+  model_id: xrv-densenet121-res224-nih
+  dataset_id: chestx-det
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xr-probe-tb@tbx11k
+  outcome: pendente
+  model_id: xr-probe-tb
+  dataset_id: tbx11k
+  label: tuberculosis
+  condition_id: cxr.tuberculosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
+    com as predições completas (scripts/evidence_run.py), sem mudar o resto

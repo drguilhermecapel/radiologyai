@@ -164,7 +164,7 @@ def _published_promotes(rec: EvidenceRecord, protocol: Protocol) -> list[str]:
     return out
 
 
-def _check_against_plan(env: MeasuredEvidence, plan: Plan) -> None:
+def check_against_plan(env: MeasuredEvidence, plan: Plan) -> None:
     rec = env.record
     job_id = env.inputs.get("plan_job")
     job = next((j for j in plan.jobs if j.id == job_id), None)
@@ -180,6 +180,9 @@ def _check_against_plan(env: MeasuredEvidence, plan: Plan) -> None:
         ("dataset", rec.dataset, job.dataset_id),
         ("label", rec.label, job.label),
         ("condition_id", rec.condition_id, job.condition_id),
+        ("endpoint", rec.endpoint, job.endpoint),
+        ("reference_standard", rec.reference_standard, job.reference_standard),
+        ("population", rec.population, job.population),
         ("training_data", declared.training_data, tuple(job.training_data)),
         ("selection_data", declared.selection_data, tuple(job.selection_data)),
         ("internal_holdout", declared.internal_holdout, job.internal_holdout),
@@ -246,7 +249,7 @@ def build_levels(
                     f"{protocol.protocol_id}: " + "; ".join(mismatches)
                 )
             if plan is not None:
-                _check_against_plan(item, plan)
+                check_against_plan(item, plan)
             envelopes[rec.id] = item
         elif rec.passes_protocol is True:
             failing = _published_promotes(rec, protocol)

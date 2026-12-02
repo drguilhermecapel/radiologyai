@@ -43,6 +43,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 DEFAULT_PREDS_ROOT = Path("/root/medai-cache/eval-preds")
+DEFAULT_CACHE_ROOT = DEFAULT_PREDS_ROOT.parent
 
 
 def _pairs(items: list[str], what: str) -> dict[str, str]:
@@ -60,6 +61,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--plan", type=Path, help="executa os itens de um plano (ver acima)")
     p.add_argument("--job", action="append", default=[], help="só estes itens do plano")
     p.add_argument("--ledger", type=Path, help="razão do plano (padrão: <out>/measured/)")
+    p.add_argument("--cache-root", type=Path, help="montagem local equivalente a /root/medai-cache")
     p.add_argument("--model-id")
     p.add_argument("--dataset-id", help="chave em evidence.leakage.DATASETS")
     p.add_argument("--predictions", type=Path, help="parquet de predições (senão, --preds-root)")
@@ -134,6 +136,29 @@ def run_plan(args: argparse.Namespace, command: str) -> int:
 
     protocol = load_protocol()
     plan = load_plan(args.plan)
+    if args.cache_root is not None:
+        cache_root = args.cache_root.resolve()
+
+        def relocate(path: str) -> str:
+            p = Path(path)
+            if p.is_relative_to(DEFAULT_CACHE_ROOT):
+                return str(cache_root / p.relative_to(DEFAULT_CACHE_ROOT))
+            return path
+
+        plan = plan.model_copy(
+            update={
+                "preds_root": relocate(plan.preds_root),
+                "jobs": tuple(
+                    job.model_copy(
+                        update={
+                            "predictions": relocate(job.predictions) if job.predictions else None,
+                            "weights": {k: relocate(v) for k, v in job.weights.items()},
+                        }
+                    )
+                    for job in plan.jobs
+                ),
+            }
+        )
     if plan.protocol_id != protocol.protocol_id:
         raise EvidenceError(
             f"plano declarado para o protocolo {plan.protocol_id!r}; vigente: "

@@ -283,17 +283,8 @@ def execute_job(
     """
     from radiologyai.evidence.predictions import read_continuous, read_label
 
-    base: dict[str, Any] = {
-        "job": job.id,
-        "model_id": job.model_id,
-        "dataset_id": job.dataset_id,
-        "label": job.label,
-        "condition_id": job.condition_id,
-        "endpoint": job.endpoint,
-    }
     if job.status != "measure":
-        outcome: Outcome = "pendente" if job.status == "pending" else "excluido"
-        return LedgerEntry(**base, outcome=outcome, reasons=(job.reason or "",))
+        return ledger_entry(job)
     model_id, dataset_id, label, condition_id = _identity(job)
     awaiting = condition_id not in known_conditions
     target = measured_path(root, dataset_id, model_id, label, awaiting=awaiting)
@@ -407,9 +398,40 @@ def execute_job(
             )
     except RadiologyAIError as exc:
         return LedgerEntry(
-            **base, outcome="falha", awaiting_condition=awaiting, reasons=(str(exc),)
+            **_ledger_identity(job),
+            outcome="falha",
+            awaiting_condition=awaiting,
+            reasons=(str(exc),),
         )
     written = write_measured(evidence, root, awaiting=awaiting)
+    return ledger_entry(job, evidence, record_path=_relative(written, root), awaiting=awaiting)
+
+
+def _ledger_identity(job: PlanJob) -> dict[str, Any]:
+    return {
+        "job": job.id,
+        "model_id": job.model_id,
+        "dataset_id": job.dataset_id,
+        "label": job.label,
+        "condition_id": job.condition_id,
+        "endpoint": job.endpoint,
+    }
+
+
+def ledger_entry(
+    job: PlanJob,
+    evidence: MeasuredEvidence | None = None,
+    *,
+    record_path: str | None = None,
+    awaiting: bool = False,
+) -> LedgerEntry:
+    """Deriva o desfecho do plano ou do envelope de uma medição concluída."""
+    base = _ledger_identity(job)
+    if job.status != "measure":
+        outcome: Outcome = "pendente" if job.status == "pending" else "excluido"
+        return LedgerEntry(**base, outcome=outcome, reasons=(job.reason or "",))
+    if evidence is None or record_path is None:
+        raise EvidenceError(f"{job.id}: medição declarada sem registro")
     rec = evidence.record
     verdict: Outcome
     if rec.passes_protocol is None:
@@ -420,7 +442,7 @@ def execute_job(
         **base,
         outcome=verdict,
         awaiting_condition=awaiting,
-        record=_relative(written, root),
+        record=record_path,
         kind=rec.kind,
         leakage=rec.leakage,
         n_total=rec.n_total,
@@ -465,6 +487,7 @@ __all__ = [
     "PlanJob",
     "execute_job",
     "hash_weights",
+    "ledger_entry",
     "load_plan",
     "manifest_hashes",
     "render_ledger",
