@@ -57,7 +57,7 @@ System. Conferir as demais coortes dos autores e a sobreposição por paciente. 
 PhysioNet exige acesso credenciado. A vinculação entre DICOM e medida estruturada
 está publicada, com laudo quando disponível. A disponibilidade e o suporte das
 referências abaixo precisam ser conferidos antes de registrar cada par no plano.
-[Coorte e termos](https://physionet.org/content/mimic-iv-echo/1.0.1/) · [Artigo](https://pubmed.ncbi.nlm.nih.gov/40321248/)
+[Coorte e termos](https://physionet.org/content/mimic-iv-echo/1.0.1/) · [Artigo](https://doi.org/10.1001/jama.2025.8731)
 
 | Condição do catálogo | Saída publicada | Referência a confirmar |
 |---|---|---|

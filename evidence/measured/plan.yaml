@@ -15674,9 +15674,7 @@ jobs:
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (mimic-cxr)'
   - id: xrv-densenet121-res224-all@chestx-det#atelectasis
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: atelectasis
@@ -15721,9 +15719,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#cardiomegaly
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: cardiomegaly
@@ -15768,9 +15764,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#consolidation
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: consolidation
@@ -15815,9 +15809,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#emphysema
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: emphysema
@@ -15862,9 +15854,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#fibrosis
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: fibrosis
@@ -15909,9 +15899,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#fracture
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: fracture
@@ -15956,9 +15944,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#lung_lesion
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: lung_lesion
@@ -16003,9 +15989,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#mass
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: mass
@@ -16050,9 +16034,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#nodule
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: nodule
@@ -16097,9 +16079,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#pleural_effusion
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: pleural_effusion
@@ -16144,9 +16124,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#pleural_thickening
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: pleural_thickening
@@ -16191,9 +16169,7 @@ jobs:
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14)'
   - id: xrv-densenet121-res224-all@chestx-det#pneumothorax
-    status: pending
-    reason: pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout
-      limpo com as predições completas (scripts/evidence_run.py), sem mudar o resto
+    status: measure
     model_id: xrv-densenet121-res224-all
     dataset_id: chestx-det
     label: pneumothorax

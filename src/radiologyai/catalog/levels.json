@@ -118,12 +118,13 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-all:cardiomegaly:discrimination",
         "measured:nih-cxr14:xrv-densenet121-res224-all:cardiomegaly:discrimination",
         "measured:openi:xrv-densenet121-res224-all:cardiomegaly:discrimination"
       ],
       "condition_id": "cxr.cardiomegaly",
       "distributed": true,
-      "headline": "C: auroc 0.861 [0.835, 0.883] · nih-cxr14 · n=12176",
+      "headline": "C: auroc 0.916 [0.897, 0.936] · chestx-det · n=1788",
       "label": "cardiomegaly",
       "level": "C",
       "limited_by": [],
@@ -222,16 +223,18 @@
       "visibility": "research"
     },
     {
-      "basis": [],
+      "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-all:consolidation:discrimination"
+      ],
       "condition_id": "cxr.consolidation",
       "distributed": true,
-      "headline": null,
+      "headline": "C: auroc 0.818 [0.798, 0.838] · chestx-det · n=1788",
       "label": "consolidation",
-      "level": "D",
+      "level": "C",
       "limited_by": [],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
-      "visibility": "research"
+      "visibility": "main"
     },
     {
       "basis": [
@@ -624,16 +627,18 @@
       "visibility": "research"
     },
     {
-      "basis": [],
+      "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-all:mass:discrimination"
+      ],
       "condition_id": "cxr.lung_mass",
       "distributed": true,
-      "headline": null,
+      "headline": "C: auroc 0.811 [0.759, 0.857] · chestx-det · n=1788",
       "label": "mass",
-      "level": "D",
+      "level": "C",
       "limited_by": [],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
-      "visibility": "research"
+      "visibility": "main"
     },
     {
       "basis": [],
@@ -795,11 +800,12 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-all:pleural_effusion:discrimination",
         "measured:openi:xrv-densenet121-res224-all:pleural_effusion:discrimination"
       ],
       "condition_id": "cxr.pleural_effusion",
       "distributed": true,
-      "headline": "C: auroc 0.829 [0.782, 0.876] · openi · n=2027",
+      "headline": "C: auroc 0.882 [0.866, 0.897] · chestx-det · n=1788",
       "label": "pleural_effusion",
       "level": "C",
       "limited_by": [],
@@ -1536,6 +1542,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "004cdbd3b7437d92667d21ac6a64925cb5a6d65bb72a08b1d4de8fbb8f6db317",
+  "evidence_digest": "69d21efbb355e1ab115901283c2483462f49b06bd158fe90630079d4a5ff2a8c",
   "protocol_id": "2026-11-v1"
 }

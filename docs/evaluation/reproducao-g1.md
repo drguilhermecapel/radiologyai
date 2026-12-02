@@ -90,8 +90,8 @@ Os modelos `nih` e `pc` processaram as 4.014 imagens frontais selecionadas. No t
 reservado de 2.027 imagens, 138 tinham referência positiva. Para ambos os modelos
 coincidiram os hashes de pesos, coorte e predições, as contagens, os vereditos,
 AUROC, AUPRC, as medidas nos pontos de operação e seus intervalos. A maior diferença
-absoluta no ECE ou em seus limites foi de 5,21 × 10⁻¹⁸. O agrupamento por laudo e
-os registros originais foram preservados. [Comparação por modelo](../../reports/reproduction/openi.json)
+absoluta no ECE ou em seus limites foi de 5,21 × 10⁻¹⁸ para o modelo PC (`evidence/measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json`).
+O agrupamento por laudo e os registros originais foram preservados. [Comparação por modelo](../../reports/reproduction/openi.json)
 
 ## Teste do workflow com imagens NIH
 
