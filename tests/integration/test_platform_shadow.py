@@ -353,6 +353,18 @@ class TestCsvExport:
     def test_csv_export_is_research_only(self, api, team, pilot, role):
         assert api.get("/api/v1/shadow/export", headers=team[role]).status_code == 403
 
+    def test_corrupted_result_blocks_the_whole_csv(self, api, team, pilot, platform):
+        from radiologyai.persistence.models import Analysis
+
+        with platform.db.session() as db:
+            analysis = db.get(Analysis, pilot["analysis"]["id"])
+            analysis.result_json = "{}"
+        response = api.get("/api/v1/shadow/export", headers=team["researcher"])
+        assert response.status_code == 500
+        assert response.json()["error"] == "ResultIntegrityError"
+        assert "X-Content-SHA256" not in response.headers
+        assert not _events(api, team, "shadow.exported")
+
 
 @pytest.mark.requirement("REQ-195")
 class TestNormalModeUnchanged:

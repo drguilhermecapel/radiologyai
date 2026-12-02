@@ -26,7 +26,8 @@ export type Permission =
   | "dicomweb:import"
   | "dicomweb:export"
   | "legacy:analyze"
-  | "shadow:view";
+  | "shadow:view"
+  | "mrmc:read";
 
 interface SessionValue {
   user: UserOut | null;

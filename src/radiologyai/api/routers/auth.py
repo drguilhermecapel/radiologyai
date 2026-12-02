@@ -23,7 +23,7 @@ def user_out(user: object) -> UserOut:
         id=user.id,
         username=user.username,
         full_name=user.full_name,
-        role=role.value,
+        role=role,
         professional_id=user.professional_id,
         active=user.active,
         created_at=user.created_at,

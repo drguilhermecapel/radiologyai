@@ -370,6 +370,22 @@ components:
       - n_research_findings
       title: AnalysisSummary
       type: object
+    Answer:
+      additionalProperties: false
+      properties:
+        confidence:
+          maximum: 100.0
+          minimum: 0.0
+          title: Confidence
+          type: integer
+        positive:
+          title: Positive
+          type: boolean
+      required:
+      - positive
+      - confidence
+      title: Answer
+      type: object
     ArtifactRef:
       additionalProperties: false
       description: Ponteiro para um arquivo do repositório endereçado por conteúdo.
@@ -395,6 +411,34 @@ components:
       - media_type
       - relpath
       title: ArtifactRef
+      type: object
+    Assistance:
+      additionalProperties: false
+      properties:
+        abstention_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Abstention Reason
+        decision:
+          title: Decision
+          type: string
+        raw_score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Raw Score
+        score_kind:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Score Kind
+      required:
+      - decision
+      - raw_score
+      - score_kind
+      - abstention_reason
+      title: Assistance
       type: object
     AuditEventOut:
       additionalProperties: false
@@ -595,6 +639,57 @@ components:
       - files
       title: Body_upload_study_api_v1_studies_post
       type: object
+    CaseInput:
+      additionalProperties: false
+      properties:
+        analysis_id:
+          format: uuid
+          title: Analysis Id
+          type: string
+        case_id:
+          format: uuid
+          title: Case Id
+          type: string
+        series_id:
+          format: uuid
+          title: Series Id
+          type: string
+      required:
+      - case_id
+      - series_id
+      - analysis_id
+      title: CaseInput
+      type: object
+    CaseView:
+      additionalProperties: false
+      properties:
+        assistance:
+          anyOf:
+          - $ref: '#/components/schemas/Assistance'
+          - type: 'null'
+        case_id:
+          format: uuid
+          title: Case Id
+          type: string
+        condition_id:
+          title: Condition Id
+          type: string
+        phase:
+          enum:
+          - pre
+          - final
+          title: Phase
+          type: string
+        position:
+          title: Position
+          type: integer
+      required:
+      - case_id
+      - position
+      - condition_id
+      - phase
+      title: CaseView
+      type: object
     CatalogConditionOut:
       additionalProperties: false
       properties:
@@ -744,6 +839,65 @@ components:
       - value
       - meaning
       title: CodedConcept
+      type: object
+    Design:
+      additionalProperties: false
+      properties:
+        assistance:
+          enum:
+          - concurrent
+          - sequential
+          title: Assistance
+          type: string
+        condition_id:
+          maxLength: 128
+          minLength: 1
+          title: Condition Id
+          type: string
+        git_sha:
+          pattern: ^[a-f0-9]{40}$
+          title: Git Sha
+          type: string
+        label:
+          maxLength: 128
+          minLength: 1
+          title: Label
+          type: string
+        manifest_sha256:
+          pattern: ^[a-f0-9]{64}$
+          title: Manifest Sha256
+          type: string
+        model_id:
+          maxLength: 64
+          minLength: 1
+          title: Model Id
+          type: string
+        seed:
+          title: Seed
+          type: integer
+        washout_hours:
+          maximum: 8760.0
+          minimum: 1.0
+          title: Washout Hours
+          type: integer
+        weights_sha256:
+          additionalProperties:
+            pattern: ^[a-f0-9]{64}$
+            type: string
+          minProperties: 1
+          title: Weights Sha256
+          type: object
+      required:
+      - condition_id
+      - model_id
+      - label
+      - manifest_sha256
+      - weights_sha256
+      - git_sha
+      - seed
+      - washout_hours
+      - assistance
+      title: Design
       type: object
     DicomwebImportIn:
       additionalProperties: false
@@ -2411,6 +2565,41 @@ components:
       - created_at
       title: ReviewOut
       type: object
+    Role:
+      enum:
+      - admin
+      - physician
+      - technician
+      - viewer
+      - researcher
+      - study_reader
+      title: Role
+      type: string
+    SavedAnswer:
+      additionalProperties: false
+      properties:
+        confidence:
+          maximum: 100.0
+          minimum: 0.0
+          title: Confidence
+          type: integer
+        elapsed_ms:
+          title: Elapsed Ms
+          type: integer
+        positive:
+          title: Positive
+          type: boolean
+        submitted_at:
+          format: date-time
+          title: Submitted At
+          type: string
+      required:
+      - positive
+      - confidence
+      - elapsed_ms
+      - submitted_at
+      title: SavedAnswer
+      type: object
     Segmentation:
       additionalProperties: false
       description: Mapa de rótulos inteiro na geometria da imagem de origem.
@@ -2614,6 +2803,49 @@ components:
       - content_sha256
       - human_overrides
       title: SeriesOut
+      type: object
+    SessionInfo:
+      additionalProperties: false
+      properties:
+        available:
+          title: Available
+          type: boolean
+        available_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          title: Available At
+        completed_cases:
+          title: Completed Cases
+          type: integer
+        condition_id:
+          title: Condition Id
+          type: string
+        id:
+          format: uuid
+          title: Id
+          type: string
+        period:
+          title: Period
+          type: integer
+        study_id:
+          format: uuid
+          title: Study Id
+          type: string
+        total_cases:
+          title: Total Cases
+          type: integer
+      required:
+      - id
+      - study_id
+      - condition_id
+      - period
+      - completed_cases
+      - total_cases
+      - available_at
+      - available
+      title: SessionInfo
       type: object
     SignIn:
       additionalProperties: false
@@ -2837,6 +3069,35 @@ components:
       - analyses
       title: StudyOut
       type: object
+    StudySetup:
+      additionalProperties: false
+      properties:
+        cases:
+          items:
+            $ref: '#/components/schemas/CaseInput'
+          minItems: 2
+          title: Cases
+          type: array
+        design:
+          $ref: '#/components/schemas/Design'
+        reader_ids:
+          items:
+            format: uuid
+            type: string
+          minItems: 1
+          title: Reader Ids
+          type: array
+        study_id:
+          format: uuid
+          title: Study Id
+          type: string
+      required:
+      - study_id
+      - design
+      - reader_ids
+      - cases
+      title: StudySetup
+      type: object
     UncataloguedLabelOut:
       additionalProperties: false
       properties:
@@ -2885,14 +3146,7 @@ components:
           - type: 'null'
           title: Professional Id
         role:
-          enum:
-          - admin
-          - physician
-          - technician
-          - viewer
-          - researcher
-          title: Role
-          type: string
+          $ref: '#/components/schemas/Role'
         username:
           maxLength: 64
           minLength: 3
@@ -2945,14 +3199,7 @@ components:
           - type: 'null'
           title: Professional Id
         role:
-          enum:
-          - admin
-          - physician
-          - technician
-          - viewer
-          - researcher
-          title: Role
-          type: string
+          $ref: '#/components/schemas/Role'
         username:
           title: Username
           type: string
@@ -2998,15 +3245,8 @@ components:
           title: Professional Id
         role:
           anyOf:
-          - enum:
-            - admin
-            - physician
-            - technician
-            - viewer
-            - researcher
-            type: string
+          - $ref: '#/components/schemas/Role'
           - type: 'null'
-          title: Role
       title: UserUpdateIn
       type: object
     ValidationError:
@@ -4367,6 +4607,194 @@ paths:
       tags:
       - models
       x-permission: models:read
+  /api/v1/mrmc/sessions:
+    get:
+      operationId: list_sessions_api_v1_mrmc_sessions_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SessionInfo'
+                title: Response List Sessions Api V1 Mrmc Sessions Get
+                type: array
+          description: Successful Response
+      summary: List Sessions
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/sessions/{session_id}/cases/{case_id}/frame:
+    get:
+      operationId: read_frame_api_v1_mrmc_sessions__session_id__cases__case_id__frame_get
+      parameters:
+      - in: path
+        name: session_id
+        required: true
+        schema:
+          format: uuid
+          title: Session Id
+          type: string
+      - in: path
+        name: case_id
+        required: true
+        schema:
+          format: uuid
+          title: Case Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/octet-stream: {}
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Unprocessable Content
+      summary: Read Frame
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/sessions/{session_id}/cases/{case_id}/responses/{phase}:
+    put:
+      operationId: respond_api_v1_mrmc_sessions__session_id__cases__case_id__responses__phase__put
+      parameters:
+      - in: path
+        name: session_id
+        required: true
+        schema:
+          format: uuid
+          title: Session Id
+          type: string
+      - in: path
+        name: case_id
+        required: true
+        schema:
+          format: uuid
+          title: Case Id
+          type: string
+      - in: path
+        name: phase
+        required: true
+        schema:
+          enum:
+          - pre
+          - final
+          title: Phase
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Answer'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedAnswer'
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Unprocessable Content
+      summary: Respond
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/sessions/{session_id}/current:
+    post:
+      operationId: current_api_v1_mrmc_sessions__session_id__current_post
+      parameters:
+      - in: path
+        name: session_id
+        required: true
+        schema:
+          format: uuid
+          title: Session Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/CaseView'
+                - type: 'null'
+                title: Response Current Api V1 Mrmc Sessions  Session Id  Current Post
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Unprocessable Content
+      summary: Current
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/studies:
+    post:
+      description: Congela casos, modelo, desenho e ordem dos dois períodos antes da primeira leitura.
+      operationId: create_study_api_v1_mrmc_studies_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudySetup'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  format: uuid
+                  type: string
+                title: Response Create Study Api V1 Mrmc Studies Post
+                type: object
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Unprocessable Content
+      summary: Create Study
+      tags:
+      - mrmc
+      x-permission: mrmc:manage
+  /api/v1/mrmc/studies/{study_id}/export:
+    get:
+      operationId: export_csv_api_v1_mrmc_studies__study_id__export_get
+      parameters:
+      - in: path
+        name: study_id
+        required: true
+        schema:
+          format: uuid
+          title: Study Id
+          type: string
+      responses:
+        '200':
+          content:
+            text/csv: {}
+          description: Successful Response
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+          description: Unprocessable Content
+      summary: Export Csv
+      tags:
+      - mrmc
+      x-permission: mrmc:manage
   /api/v1/readyz:
     get:
       description: 'Pronto para servir: banco na revisão esperada, repositório gravável, worker vivo.'

@@ -238,6 +238,7 @@ def create_app(
         health,
         metrics,
         models,
+        mrmc,
         reports,
         shadow,
         studies,
@@ -355,6 +356,7 @@ def create_app(
         audit.router,
         dicomweb.router,
         shadow.router,
+        mrmc.router,
         analyze.router,
     ):
         app.include_router(router, prefix=API_PREFIX)

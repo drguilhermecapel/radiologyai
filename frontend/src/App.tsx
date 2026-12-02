@@ -16,6 +16,7 @@ import { CatalogPage } from "./pages/CatalogPage";
 import { mustChangePassword } from "./lib/password";
 import { ChangePasswordPage } from "./pages/ChangePasswordPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MrmcPage } from "./pages/MrmcPage";
 import { StudyPage } from "./pages/StudyPage";
 import { WorklistPage } from "./pages/WorklistPage";
 import { useSession } from "./session";
@@ -33,7 +34,8 @@ function Header({ route }: { route: Route }): ReactNode {
       <div className="brand">{t("app.name")}</div>
       {user ? (
         <nav aria-label={t("nav.main")} className="main-nav">
-          {link({ name: "worklist" }, "nav.worklist", route.name === "worklist" || route.name === "study")}
+          {can("studies:read") ? link({ name: "worklist" }, "nav.worklist", route.name === "worklist" || route.name === "study") : null}
+          {can("mrmc:read") ? link({ name: "mrmc" }, "nav.mrmc", route.name === "mrmc") : null}
           {can("catalog:read") ? link({ name: "catalog", tab: "conditions" }, "nav.catalog", route.name === "catalog") : null}
           {can("audit:read") ? link({ name: "audit" }, "nav.audit", route.name === "audit") : null}
         </nav>
@@ -86,6 +88,8 @@ function Page({ route }: { route: Route }): ReactNode {
       return <CatalogPage tab={route.tab} />;
     case "audit":
       return <AuditPage />;
+    case "mrmc":
+      return <MrmcPage />;
     case "notFound":
       return <p>{t("app.notFound")}</p>;
   }
@@ -99,7 +103,11 @@ export function App(): ReactNode {
   useEffect(() => {
     if (loading) return;
     if (!user && route.name !== "login") navigate({ name: "login" }, true);
-    if (user && route.name === "login") navigate({ name: "worklist" }, true);
+    if (user?.role === "study_reader" && route.name !== "mrmc") {
+      navigate({ name: "mrmc" }, true);
+    } else if (user && route.name === "login") {
+      navigate({ name: "worklist" }, true);
+    }
   }, [user, loading, route.name]);
 
   return (
@@ -117,6 +125,8 @@ export function App(): ReactNode {
           <Loading />
         ) : mustChangePassword(user) ? (
           <ChangePasswordPage />
+        ) : user?.role === "study_reader" && route.name !== "mrmc" ? (
+          <Loading />
         ) : user || route.name === "login" ? (
           <Page route={route} />
         ) : null}

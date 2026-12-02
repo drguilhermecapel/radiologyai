@@ -41,6 +41,7 @@ class Role(StrEnum):
     #: Equipe do piloto silencioso (G4): lê a saída de IA para comparação posterior,
     #: sem ato médico (não revisa, não cria nem assina laudo). REQ-195.
     RESEARCHER = "researcher"
+    STUDY_READER = "study_reader"
 
 
 class Permission(StrEnum):
@@ -64,6 +65,8 @@ class Permission(StrEnum):
     #: Vê a saída de IA quando o modo silencioso está ligado (REQ-195). ``research:view``
     #: não serve de portão: o médico assistente o tem.
     SHADOW_VIEW = "shadow:view"
+    MRMC_READ = "mrmc:read"
+    MRMC_MANAGE = "mrmc:manage"
 
 
 _A, _P, _T, _V = Role.ADMIN, Role.PHYSICIAN, Role.TECHNICIAN, Role.VIEWER
@@ -89,6 +92,8 @@ PERMISSIONS: dict[Permission, frozenset[Role]] = {
     Permission.DICOMWEB_EXPORT: frozenset({_P}),
     Permission.LEGACY_ANALYZE: frozenset({_P, _T}),
     Permission.SHADOW_VIEW: frozenset({_R}),
+    Permission.MRMC_READ: frozenset({Role.STUDY_READER}),
+    Permission.MRMC_MANAGE: frozenset({_A}),
 }
 
 

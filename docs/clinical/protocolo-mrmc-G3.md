@@ -219,8 +219,8 @@ O piloto não entra na análise confirmatória.
 
 ## 12. O que o software precisa fornecer (requisitos a especificar)
 
-Nada disto existe hoje como "modo de leitura de estudo". Cada item vira um `REQ-NNN` com teste
-verificador antes do piloto MRMC.
+A implementação de pesquisa está vinculada ao REQ-202. A coordenação deve homologar a
+instalação e o desenho aprovado antes do estudo com leitores.
 
 | Necessidade | Descrição | Base existente |
 |---|---|---|
@@ -261,3 +261,32 @@ verificador antes do piloto MRMC.
 | Versão | Data | Alteração |
 |---|---|---|
 | v0.1 | 2026-11-28 | Criação do modelo; condições elegíveis transcritas de `levels.json`; nenhum parâmetro numérico de efeito ou N |
+
+## Execução técnica de uma sessão
+
+A coordenação local cria contas `study_reader` e registra o estudo em
+`POST /api/v1/mrmc/studies`. O contrato OpenAPI especifica a chave UUID do estudo, os leitores,
+os casos e o desenho congelado. Cada caso tem um UUID de pesquisa atribuído pelo custodiante,
+uma série frontal desidentificada e uma análise já concluída. O custodiante guarda a tabela
+que associa o UUID à referência e ao centro fora da interface de leitura.
+
+A criação confere a identidade da imagem analisada, os hashes do manifesto e dos pesos e o
+par de condição, modelo e rótulo. O Git SHA declarado pela coordenação é registrado na
+auditoria. O servidor fixa a ordem com a semente, troca o braço do caso entre períodos e alterna
+a atribuição entre leitores. A segunda sessão abre depois da conclusão da primeira e do
+intervalo configurado. A interface de leitores fica em `#/mrmc`.
+
+Na etapa sem assistência o leitor vê a radiografia, a condição em estudo e o formulário de
+decisão. Na abordagem sequencial, o primeiro envio grava decisão e confiança antes de liberar
+a assistência. Cada resposta recebe duração calculada pelo relógio do servidor desde a
+entrega da imagem, ou desde a exibição da IA para a resposta final sequencial. O escore de
+confiança corresponde à confiança na presença da condição, na escala de 0 a 100. Uma repetição
+idêntica recebe o resultado gravado. Encerrado o caso, só a coordenação acessa as respostas por
+exportação. Eventos de apresentação, entrega de imagem e resposta integram a cadeia de auditoria.
+
+A coordenação exporta as respostas em `GET /api/v1/mrmc/studies/{study_id}/export`.
+Para a análise, conferirá o cabeçalho `X-Content-SHA256` contra os bytes do CSV e contra o
+evento `mrmc.exported`. As colunas contêm códigos de leitor e caso, período, ordem, braço,
+etapa, decisão, confiança e duração. O cruzamento com a referência ocorre no ambiente do
+custodiante. Sessões de leitores ficam indisponíveis com `MEDAI_SHADOW_MODE=true`.
+[REQ-202](../regulatory/06-requirements/REQ-202.md)

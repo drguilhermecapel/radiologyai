@@ -141,8 +141,9 @@ requisito inexistente.
 | **REQ-199** Limite de bytes decodificados conferido pelo cabeçalho antes de ler pixels | security | RISK-020, RISK-003 | implemented | `TestDecodedSizeCap` |
 | **REQ-200** Senha definida por administrador é de uso único (troca obrigatória antes de qualquer ação) | security | RISK-020, RISK-018 | implemented | `TestOneTimeAdminPassword` |
 | **REQ-201** /artifacts por lista de permissão: exame, e saída de IA só com nível e modo silencioso | safety | RISK-012, RISK-020, RISK-001 | implemented | `TestArtifactAllowlist` |
+| **REQ-202** Sessões do estudo de leitores MRMC | safety | RISK-001, RISK-007 | implemented | `test_reader_workflow`<br>`test_study_setup_and_shadow_guards` |
 
-**125 requisitos · 558 verificações.**
+**126 requisitos · 560 verificações.**
 
 > Os controles de risco (RISK-xxx) serão detalhados em
 > `04-risk-file.md`. As sementes H-01…H-10 estão em `ROADMAP.md` §6.3.

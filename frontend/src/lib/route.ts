@@ -10,6 +10,7 @@ export type Route =
   | { name: "study"; studyId: string; analysisId: string | null }
   | { name: "catalog"; tab: "conditions" | "models" }
   | { name: "audit" }
+  | { name: "mrmc" }
   | { name: "notFound" };
 
 /** Interpreta ``#/...`` (sem o ``#``) numa rota tipada. */
@@ -34,6 +35,8 @@ export function parseRoute(hash: string): Route {
       return { name: "catalog", tab: id === "models" ? "models" : "conditions" };
     case "audit":
       return { name: "audit" };
+    case "mrmc":
+      return { name: "mrmc" };
     default:
       return { name: "notFound" };
   }
@@ -53,6 +56,8 @@ export function routeHref(route: Route): string {
       return route.tab === "models" ? "#/catalog/models" : "#/catalog";
     case "audit":
       return "#/audit";
+    case "mrmc":
+      return "#/mrmc";
     case "notFound":
       return "#/";
   }
