@@ -134,7 +134,7 @@ class MetricsOut(_Out):
 # --------------------------------------------------------------------------- #
 # Autenticação e usuários
 # --------------------------------------------------------------------------- #
-Role = Literal["admin", "physician", "technician", "viewer", "researcher"]
+Role = Literal["admin", "physician", "technician", "viewer", "researcher", "mrmc_reader"]
 
 
 class LoginIn(_In):

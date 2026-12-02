@@ -370,6 +370,29 @@ components:
       - n_research_findings
       title: AnalysisSummary
       type: object
+    AnswerIn:
+      additionalProperties: false
+      properties:
+        confidence:
+          maximum: 100.0
+          minimum: 0.0
+          title: Confidence
+          type: integer
+        phase:
+          enum:
+          - unaided
+          - aided
+          title: Phase
+          type: string
+        positive:
+          title: Positive
+          type: boolean
+      required:
+      - phase
+      - positive
+      - confidence
+      title: AnswerIn
+      type: object
     ArtifactRef:
       additionalProperties: false
       description: Ponteiro para um arquivo do repositório endereçado por conteúdo.
@@ -395,6 +418,81 @@ components:
       - media_type
       - relpath
       title: ArtifactRef
+      type: object
+    AssignmentIn:
+      additionalProperties: false
+      properties:
+        arm:
+          enum:
+          - unaided
+          - aided
+          - sequential
+          title: Arm
+          type: string
+        cases:
+          items:
+            $ref: '#/components/schemas/CaseIn'
+          maxItems: 2000
+          minItems: 1
+          title: Cases
+          type: array
+        condition_id:
+          maxLength: 120
+          minLength: 1
+          title: Condition Id
+          type: string
+        confidence_max:
+          maximum: 100.0
+          minimum: 2.0
+          title: Confidence Max
+          type: integer
+        label:
+          maxLength: 120
+          minLength: 1
+          title: Label
+          type: string
+        model_id:
+          maxLength: 120
+          minLength: 1
+          title: Model Id
+          type: string
+        reader_id:
+          maxLength: 36
+          minLength: 1
+          title: Reader Id
+          type: string
+        seed:
+          maximum: 2147483647.0
+          minimum: 0.0
+          title: Seed
+          type: integer
+      required:
+      - reader_id
+      - condition_id
+      - model_id
+      - label
+      - arm
+      - seed
+      - confidence_max
+      - cases
+      title: AssignmentIn
+      type: object
+    AssignmentOut:
+      properties:
+        condition_id:
+          title: Condition Id
+          type: string
+        confidence_max:
+          title: Confidence Max
+          type: integer
+        id:
+          title: Id
+          type: string
+      required:
+      - id
+      - condition_id
+      - confidence_max
+      title: AssignmentOut
       type: object
     AuditEventOut:
       additionalProperties: false
@@ -594,6 +692,60 @@ components:
       required:
       - files
       title: Body_upload_study_api_v1_studies_post
+      type: object
+    CaseIn:
+      additionalProperties: false
+      properties:
+        analysis_id:
+          maxLength: 36
+          minLength: 1
+          title: Analysis Id
+          type: string
+        series_id:
+          maxLength: 36
+          minLength: 1
+          title: Series Id
+          type: string
+      required:
+      - series_id
+      - analysis_id
+      title: CaseIn
+      type: object
+    CaseOut:
+      properties:
+        assist:
+          anyOf:
+          - $ref: '#/components/schemas/StudyAssist'
+          - type: 'null'
+        case_number:
+          title: Case Number
+          type: integer
+        condition_id:
+          title: Condition Id
+          type: string
+        confidence_max:
+          title: Confidence Max
+          type: integer
+        frames:
+          title: Frames
+          type: integer
+        id:
+          title: Id
+          type: string
+        phase:
+          enum:
+          - unaided
+          - aided
+          title: Phase
+          type: string
+      required:
+      - id
+      - case_number
+      - condition_id
+      - phase
+      - confidence_max
+      - frames
+      title: CaseOut
       type: object
     CatalogConditionOut:
       additionalProperties: false
@@ -2673,6 +2825,35 @@ components:
       - disclaimer
       title: StatusOut
       type: object
+    StudyAssist:
+      properties:
+        abstention_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Abstention Reason
+        decision:
+          title: Decision
+          type: string
+        evidence_level:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Evidence Level
+        raw_score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Raw Score
+        score_kind:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Score Kind
+      required:
+      - decision
+      title: StudyAssist
+      type: object
     StudyListItem:
       additionalProperties: false
       properties:
@@ -2891,6 +3072,7 @@ components:
           - technician
           - viewer
           - researcher
+          - mrmc_reader
           title: Role
           type: string
         username:
@@ -2951,6 +3133,7 @@ components:
           - technician
           - viewer
           - researcher
+          - mrmc_reader
           title: Role
           type: string
         username:
@@ -3004,6 +3187,7 @@ components:
             - technician
             - viewer
             - researcher
+            - mrmc_reader
             type: string
           - type: 'null'
           title: Role
@@ -4367,6 +4551,394 @@ paths:
       tags:
       - models
       x-permission: models:read
+  /api/v1/mrmc/assignments:
+    get:
+      operationId: assignments_api_v1_mrmc_assignments_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/AssignmentOut'
+                title: Response Assignments Api V1 Mrmc Assignments Get
+                type: array
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Service Unavailable
+      summary: Assignments
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+    post:
+      description: Congela o lote e associa um braço do protocolo a um leitor.
+      operationId: create_assignment_api_v1_mrmc_assignments_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentIn'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentOut'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Service Unavailable
+      summary: Create Assignment
+      tags:
+      - mrmc
+      x-permission: mrmc:manage
+  /api/v1/mrmc/assignments/{assignment_id}/cases/{case_id}/answer:
+    post:
+      operationId: answer_api_v1_mrmc_assignments__assignment_id__cases__case_id__answer_post
+      parameters:
+      - in: path
+        name: assignment_id
+        required: true
+        schema:
+          title: Assignment Id
+          type: string
+      - in: path
+        name: case_id
+        required: true
+        schema:
+          title: Case Id
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerIn'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Service Unavailable
+      summary: Answer
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/assignments/{assignment_id}/cases/{case_id}/frames/{index}:
+    get:
+      operationId: case_frame_api_v1_mrmc_assignments__assignment_id__cases__case_id__frames__index__get
+      parameters:
+      - in: path
+        name: assignment_id
+        required: true
+        schema:
+          title: Assignment Id
+          type: string
+      - in: path
+        name: case_id
+        required: true
+        schema:
+          title: Case Id
+          type: string
+      - in: path
+        name: index
+        required: true
+        schema:
+          title: Index
+          type: integer
+      responses:
+        '200':
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Service Unavailable
+      summary: Case Frame
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/assignments/{assignment_id}/current:
+    get:
+      operationId: current_api_v1_mrmc_assignments__assignment_id__current_get
+      parameters:
+      - in: path
+        name: assignment_id
+        required: true
+        schema:
+          title: Assignment Id
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/CaseOut'
+                - type: 'null'
+                title: Response Current Api V1 Mrmc Assignments  Assignment Id  Current Get
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Service Unavailable
+      summary: Current
+      tags:
+      - mrmc
+      x-permission: mrmc:read
+  /api/v1/mrmc/assignments/{assignment_id}/export:
+    get:
+      operationId: export_api_v1_mrmc_assignments__assignment_id__export_get
+      parameters:
+      - in: path
+        name: assignment_id
+        required: true
+        schema:
+          title: Assignment Id
+          type: string
+      responses:
+        '200':
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Service Unavailable
+      summary: Export
+      tags:
+      - mrmc
+      x-permission: mrmc:manage
   /api/v1/readyz:
     get:
       description: 'Pronto para servir: banco na revisão esperada, repositório gravável, worker vivo.'

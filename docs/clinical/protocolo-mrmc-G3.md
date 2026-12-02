@@ -219,8 +219,11 @@ O piloto não entra na análise confirmatória.
 
 ## 12. O que o software precisa fornecer (requisitos a especificar)
 
-Nada disto existe hoje como "modo de leitura de estudo". Cada item vira um `REQ-NNN` com teste
-verificador antes do piloto MRMC.
+O modo de leitura de pesquisa da plataforma implementa REQ-202. O servidor admite os
+braços sem assistência, com assistência e sequencial. O coordenador fixa o desenho entre
+leitores, o período de *washout* e a escala no protocolo aprovado. A implementação atual
+mostra uma série por caso, um resultado binário do par estudado e a abstenção quando aplicável.
+A programação do *washout* e a adjudicação ficam sob responsabilidade da coordenação do estudo.
 
 | Necessidade | Descrição | Base existente |
 |---|---|---|

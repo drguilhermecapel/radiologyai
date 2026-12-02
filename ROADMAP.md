@@ -5,6 +5,7 @@
 Documento de planejamento. Versão 2.0 — novembro/2026 (estado conferido contra a árvore em 2026-11-27; marcas de conclusão da v1.0 registradas em `main` incorporadas ao §1). Substitui a versão 1.0 (setembro/2026),
 que continua no histórico git.
 Autor do projeto: Dr. Guilherme Capel Pasqua (CRM-SP 175873).
+A execução por portão está no [registro técnico](docs/clinical/execucao-roadmap.md).
 
 > **Software de pesquisa. Não é dispositivo médico.** Não é regularizado na ANVISA, não tem
 > clearance FDA nem marcação CE. Toda saída é um **achado sugerido para confirmação médica**,
@@ -57,14 +58,14 @@ está no histórico git deste arquivo.
 | Entregas da Fase 1–2 da v1.0 (marcadas como concluídas em `main`, conferidas na árvore) | `calibration/temperature.py`, `calibration/platt.py` e `calibration/reliability.py` (ECE e diagrama de confiabilidade) — calibração sobre dado real ainda não commitada como artefato; `calibration/abstention.py` (três bandas); `explain/gradcam.py` com teste de gradiente nulo; `api/` FastAPI; `persistence/audit.py`; SRS, `scripts/trace.py` e portão no CI; backend ONNX (`models/backends/onnx.py`, sha256 verificado, em `build_backend`) e trava de regressão (`evaluation/regression.py`, `tests/evaluation/test_baseline_regression.py`, CLI `radiologyai check-regression`) — **ambos sem execução sobre dado real do CheXpert/NIH**; `Dockerfile` (`python:3.11-slim`, `--workers 1`, não-root, *healthcheck*) e `.dockerignore`; workflow manual de avaliação reprodutível `.github/workflows/eval.yml` |
 | Lateralidade | REQ-043 (RISK-006): `Laterality`/`ImageLaterality` propagadas em `StudyMetadata`, conflito ou código inválido rejeitado no RX, pré-processamento sem inversão esquerda-direita |
 | Requisitos rastreados | `REQ-NNN.md` em [`docs/regulatory/06-requirements/`](docs/regulatory/06-requirements/), cada um com teste verificador; contagem na [matriz gerada](docs/regulatory/13-traceability.md); portão `scripts/trace.py --check` no CI |
-| Medições de desempenho | linha de base de terceiros no NIH ChestX-ray14, AUROC macro 0,664 — `artifacts/eval/xrv-densenet121-pc__20260912T215742Z/metrics.json` (fora do cálculo de nível); 98 registros sob o protocolo em `evidence/measured/` (ledger em `evidence/measured/ledger.yaml`): cardiomegalia e opacidade pulmonar aprovadas externamente no NIH (nível A), fratura reprovada no GRAZPEDWRI-DX, câncer de mama reprovado no CMMD, lista completa em [`HONEST_STATUS.md`](HONEST_STATUS.md). Os relatos de Colab de 2026-11-25 em [`docs/evaluation/`](docs/evaluation/phase1-nih1000-baseline.md) **não têm artefato commitado** e não contam como medição (ver [`HONEST_STATUS.md`](HONEST_STATUS.md)) |
+| Medições de desempenho | linha de base de terceiros no NIH ChestX-ray14, AUROC macro 0,664 — `artifacts/eval/xrv-densenet121-pc__20260912T215742Z/metrics.json` (fora do cálculo de nível); registros sob o protocolo em `evidence/measured/` (ledger em `evidence/measured/ledger.yaml`): cardiomegalia e opacidade pulmonar aprovadas externamente no NIH (nível A), fratura reprovada no GRAZPEDWRI-DX, câncer de mama reprovado no CMMD, lista completa em [`HONEST_STATUS.md`](HONEST_STATUS.md). Os relatos de Colab de 2026-11-25 em [`docs/evaluation/`](docs/evaluation/phase1-nih1000-baseline.md) **não têm artefato commitado** e não contam como medição (ver [`HONEST_STATUS.md`](HONEST_STATUS.md)) |
 | Camada de análise `src/radiologyai/analysis/` | manifestos por modelo (`available` com pesos sha256, ou `planned` com motivo), adaptadores para RX, TC, RM, mamografia, US e eco, biomarcadores de TC com pré-condições, sondas lineares; verificação em andamento |
 | Fábrica de evidência `src/radiologyai/evidence/` | predições → medição sob o protocolo → registro com proveniência → `levels.json`; níveis re-julgados no build contra `protocol.yaml` e o plano; registros medidos a partir de commit, sem código sujo |
 | Plataforma | API, persistência, fila, laudo preliminar (PDF, DICOM SR, FHIR), DICOMweb e frontend no código; verificação em andamento |
 | Catálogo de condições | esquema, regra de nível e protocolo pré-registrado commitados (`src/radiologyai/catalog/`); 63 condições em `conditions.yaml`; nenhuma em A ou B (KPI em §2.3); evidência publicada em `evidence/published/` |
 | Validação clínica | **nenhuma** |
 | Governança do repositório | `main` é o ramo padrão e está protegida; restam 6 ramos remotos (conferido pela API do GitHub em 2026-11-27); PRs obsoletos fechados e ramos mortos podados conforme registrado em `main` |
-| Pendência de governança | `medai_security.db` continua no **histórico** git (presente em `3f5ae26`, `c80c22e`, `0b89c95`); expurgo com `git filter-repo` pendente |
+| Pendência de governança | Expurgo confirmado em branches e tags e proteção da `main` restaurada em 2026-12-01; referências de PR ainda alcançam o objeto histórico |
 
 ---
 
@@ -136,6 +137,10 @@ não distribuída) — ver [`HONEST_STATUS.md`](HONEST_STATUS.md).
 
 ---
 
+<!-- ledger-summary:inicio -->
+O plano sob o protocolo vigente tem **535 itens**, com **170 registros medidos**, **360 pendências** e **5 exclusões**, conforme `evidence/measured/ledger.yaml`.
+<!-- ledger-summary:fim -->
+
 ## 3. O protocolo pré-registrado
 
 `src/radiologyai/catalog/protocol.yaml` (`protocol_id: "2026-11-v1"`, congelado em
@@ -157,10 +162,10 @@ Engenharia acontece em paralelo, em todos eles.
 
 | Portão | Pergunta que responde | Critério de saída (verificável) | Estado |
 |---|---|---|---|
-| **G0 — Integridade de engenharia** | O software pode mentir? | CI verde com ruff, mypy `--strict`, pytest, `scripts/check_honesty.py`, `scripts/trace.py --check`, `scripts/soup.py --check`; regra de ouro imposta; histórico sem segredos; `main` protegida | **parcial** — portões automatizados ativos; `main` protegida; expurgo de `medai_security.db` do histórico pendente |
-| **G1 — Catálogo de evidência pública** | Quantas condições têm evidência, e de que força, usando só dados e literatura públicos? | Todo modelo que roda de verdade tem entradas no catálogo; `levels.json` gerado; KPI por modalidade publicado; todo registro A reproduzível de checkout limpo; todo registro B com citação conferida | **em andamento** — 98 registros medidos de checkout limpo; 2 condições em A (NIH), A de TB retratado; câncer de mama refutado no CMMD; 13 condições de tórax refutadas em todos os modelos no NIH; hemorragia intracraniana refutada no CQ500 (sensibilidade 0,700 [0,550; 0,825]); densidade mamária medida no CBIS-DDSM (AUROC 0,929 [0,887; 0,964], `evidence/measured/cbis-ddsm/monai-breast-density/density.json`; fica em D por ser modelo só de pesquisa); medições pendentes: os itens que aguardam credenciamento (VinDr-CXR, MIMIC-CXR, CheXpert, RSNA; ver [docs/access/README.md](docs/access/README.md)) |
+| **G0 — Integridade de engenharia** | O software pode mentir? | CI verde com ruff, mypy `--strict`, pytest, `scripts/check_honesty.py`, `scripts/trace.py --check`, `scripts/soup.py --check`; regra de ouro imposta; histórico sem segredos; `main` protegida | **parcial** — portões automatizados ativos; `main` protegida; branches e tags limpas; remoção de referências de PR depende do GitHub Support |
+| **G1 — Catálogo de evidência pública** | Quantas condições têm evidência, e de que força, usando só dados e literatura públicos? | Todo modelo que roda de verdade tem entradas no catálogo; `levels.json` gerado; KPI por modalidade publicado; todo registro A reproduzível de checkout limpo; todo registro B com citação conferida | **em andamento** — registros medidos de checkout limpo; 2 condições em A (NIH), A de TB retratado; câncer de mama refutado no CMMD; 13 condições de tórax refutadas em todos os modelos no NIH; hemorragia intracraniana refutada no CQ500 (sensibilidade 0,700 [0,550; 0,825]); densidade mamária medida no CBIS-DDSM (AUROC 0,929 [0,887; 0,964], `evidence/measured/cbis-ddsm/monai-breast-density/density.json`; fica em D por ser modelo só de pesquisa); medições pendentes: lotes públicos no ledger e os itens que aguardam credenciamento (VinDr-CXR, MIMIC-CXR, CheXpert, RSNA; ver [docs/access/README.md](docs/access/README.md)) |
 | **G2 — Modelo próprio + validação externa retrospectiva brasileira** | Funciona em dado brasileiro de vários centros, que nunca vimos? | Protocolo por condição aprovado em CEP (Lei 14.874/2024; dispensa de TCLE pela Res. CNS 466/2012 item IV.8 quando justificável); dados de ≥ 2 centros brasileiros des-identificados pelo controlador; relatório STARD-AI/CLAIM; conjunto de teste sequestrado | não iniciado — depende de parceria institucional |
-| **G3 — Estudo de leitores MRMC** | O médico assistido erra menos? | Estudo multi-leitor multi-caso com padrão de referência e desenho pré-especificado (Obuchowski & Bullen 2022, DOI 10.1148/radiol.211593) | não iniciado — modelo de protocolo em [docs/clinical/protocolo-mrmc-G3.md](docs/clinical/protocolo-mrmc-G3.md) (não submetido a CEP); sem modo de leitura no software; depois de G2 |
+| **G3 — Estudo de leitores MRMC** | O médico assistido erra menos? | Estudo multi-leitor multi-caso com padrão de referência e desenho pré-especificado (Obuchowski & Bullen 2022, DOI 10.1148/radiol.211593) | não iniciado — modelo de protocolo em [docs/clinical/protocolo-mrmc-G3.md](docs/clinical/protocolo-mrmc-G3.md) (não submetido a CEP); modo de leitura MRMC disponível (REQ-202); estudo depois de G2 |
 | **G4 — Piloto prospectivo silencioso** | Funciona no fluxo real, sem influenciar o cuidado? | Execução em paralelo ao fluxo, saídas **ocultas** do médico assistente, comparação posterior; relato DECIDE-AI (DOI 10.1038/s41591-022-01772-9); protocolo CEP | não iniciado — modelo de protocolo em [docs/clinical/protocolo-piloto-silencioso-G4.md](docs/clinical/protocolo-piloto-silencioso-G4.md) (não submetido a CEP); **habilitador no software implementado (REQ-195)**: `MEDAI_SHADOW_MODE` — análises rodam, são gravadas e auditadas; saída de IA oculta de todo papel sem `shadow:view` (papel `researcher`); nenhum envio ao PACS; exportação CSV pseudonimizada (dado pessoal pela LGPD; sem identificador direto, texto livre ou pixel), com escopo por período e auditada (`GET /api/v1/shadow/export`); pendentes protocolo no CEP, integração no hospital e relato DECIDE-AI; depois de G3 |
 | **G5 — Submissão regulatória** | Pode virar produto? | Empresa com AFE e Responsável Técnico; BPF (RDC 665/2022); dossiê conforme RDC 657/2022 Art. 12 e RDC 751/2022; requisitos essenciais RDC 848/2024 | travado por dinheiro (§8.6) |
 | **G6 — Pós-mercado** | Continua funcionando? | Plano de vigilância pós-mercado em operação, monitoramento de deriva, retorno do médico estruturado (perfil IHE AIRA) | não iniciado |
@@ -550,7 +555,7 @@ compromissos, e serão revistos a cada portão.
 
 | Marco | Dependência real | Estimativa |
 |---|---|---|
-| G0 completo (inclui expurgo do histórico) | uma operação de `git filter-repo` coordenada | semanas |
+| G0 completo (inclui expurgo do histórico) | verificação da remoção de referências de PR e rotação dos segredos legados | depende do GitHub Support e do mantenedor |
 | G1 — KPI publicado para todas as modalidades do §5 | CPU e disco; credenciamento PhysioNet para os pares MIMIC/VinDr | 2–4 meses |
 | G2 — protocolo aprovado em CEP | parceiro institucional, pesquisador responsável vinculado | 6–12 meses a partir do contato |
 | G2 — relatório de validação externa brasileira | dados des-identificados de ≥ 2 centros | 12–18 meses |

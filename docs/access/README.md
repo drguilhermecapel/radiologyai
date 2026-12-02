@@ -331,10 +331,9 @@ git add evidence/ src/radiologyai/catalog/levels.json HONEST_STATUS.md
 git commit -m "evidence: medição VinDr-CXR (consenso de 5 radiologistas)"
 ```
 
-Antes do passo 4 para **CheXpert teste** e **MIMIC laudos anotados**: as chaves
-`chexpert-test` e `mimic-cxr-test-radiologist` ainda não existem na tabela de linhagem
-(`src/radiologyai/evidence/leakage.py`). Registre-as (derivadas de `chexpert` e `mimic-cxr`,
-respectivamente) num commit próprio; o `flip` recusa enquanto faltarem.
+O `flip` confere as chaves de linhagem de **CheXpert teste** e **MIMIC laudos anotados**.
+`chexpert-test` deriva de `chexpert` e `mimic-cxr-test-radiologist` deriva de `mimic-cxr`.
+Em um cache instalado fora do diretório padrão, passe `--cache-root "$MEDAI_CACHE"` à medição.
 
 Nunca commite `predictions.parquet`, `evidence.parquet`, `selection*.csv`, `groundtruth.csv`
 nem nada de `$MEDAI_CACHE/datasets/`. Se publicar, cite cada dataset como pedem as páginas

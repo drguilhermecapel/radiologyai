@@ -121,9 +121,7 @@ SPECS: dict[str, dict[str, Any]] = {
             "vazio -> negativo.",
             "Unidade = estudo; escore = máximo dos logits das imagens frontais do estudo "
             "(regra pré-especificada).",
-            "Chave de dataset 'mimic-cxr-test-radiologist' ainda não está na tabela de "
-            "linhagem (radiologyai.evidence.leakage): registrar com derived_from mimic-cxr "
-            "antes de passar a 'measure'.",
+            "A linhagem de mimic-cxr-test-radiologist deriva de mimic-cxr.",
         ],
     },
     "chexpert-valid": {
@@ -159,9 +157,7 @@ SPECS: dict[str, dict[str, Any]] = {
             "(regra pré-especificada).",
             "Mesma instituição do treino do CheXpert (pacientes disjuntos): para chex e all a "
             "linhagem dá vazamento 'known'.",
-            "Chave de dataset 'chexpert-test' ainda não está na tabela de linhagem "
-            "(radiologyai.evidence.leakage): registrar com derived_from chexpert antes de "
-            "passar a 'measure'.",
+            "A linhagem de chexpert-test deriva de chexpert.",
         ],
     },
     "rsna-pneumonia-train": {

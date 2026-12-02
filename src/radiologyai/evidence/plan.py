@@ -77,6 +77,7 @@ class PlanJob(_Frozen):
     # Entrada do modelo derivada do padrão de referência (ex.: caixa = caixa da máscara
     # de referência + margem); descreve como. O registro não sustenta nível A.
     reference_derived_input: str | None = None
+    patient_proxy_reason: str | None = None
     reference_standard: ReferenceStandard | None = None
     population: str | None = None
     weights: dict[str, str] = {}  # nome -> caminho do arquivo (hash lido)
@@ -158,6 +159,51 @@ class Ledger(_Frozen):
     protocol_id: str
     plan: str
     entries: tuple[LedgerEntry, ...]
+
+
+def _entry_fields(job: PlanJob) -> dict[str, Any]:
+    return {
+        "job": job.id,
+        "model_id": job.model_id,
+        "dataset_id": job.dataset_id,
+        "label": job.label,
+        "condition_id": job.condition_id,
+        "endpoint": job.endpoint,
+    }
+
+
+def _unmeasured_entry(job: PlanJob) -> LedgerEntry:
+    outcome: Outcome = "pendente" if job.status == "pending" else "excluido"
+    return LedgerEntry(**_entry_fields(job), outcome=outcome, reasons=(job.reason or "",))
+
+
+def reconcile_ledger(plan: Plan, ledger: Ledger) -> Ledger:
+    """Atualiza pendências e exclusões sem reexecutar ou alterar medições históricas."""
+    if plan.protocol_id != ledger.protocol_id:
+        raise EvidenceError("plano e razão usam protocolos diferentes")
+    previous = {entry.job: entry for entry in ledger.entries}
+    if len(previous) != len(ledger.entries):
+        raise EvidenceError("razão contém ids repetidos")
+    removed = previous.keys() - {job.id for job in plan.jobs}
+    if removed:
+        raise EvidenceError(f"itens do razão ausentes do plano: {sorted(removed)}")
+
+    entries = []
+    for job in plan.jobs:
+        entry = previous.get(job.id)
+        if job.status != "measure":
+            if entry and entry.record:
+                raise EvidenceError(f"{job.id}: mudança de estado descartaria uma medição")
+            entries.append(_unmeasured_entry(job))
+        elif (
+            entry is None
+            or entry.outcome in {"pendente", "excluido"}
+            or any(getattr(entry, key) != value for key, value in _entry_fields(job).items())
+        ):
+            raise EvidenceError(f"{job.id}: falta executar a medição declarada no plano")
+        else:
+            entries.append(entry)
+    return ledger.model_copy(update={"entries": tuple(entries)})
 
 
 # --------------------------------------------------------------------------- #
@@ -283,17 +329,9 @@ def execute_job(
     """
     from radiologyai.evidence.predictions import read_continuous, read_label
 
-    base: dict[str, Any] = {
-        "job": job.id,
-        "model_id": job.model_id,
-        "dataset_id": job.dataset_id,
-        "label": job.label,
-        "condition_id": job.condition_id,
-        "endpoint": job.endpoint,
-    }
     if job.status != "measure":
-        outcome: Outcome = "pendente" if job.status == "pending" else "excluido"
-        return LedgerEntry(**base, outcome=outcome, reasons=(job.reason or "",))
+        return _unmeasured_entry(job)
+    base = _entry_fields(job)
     model_id, dataset_id, label, condition_id = _identity(job)
     awaiting = condition_id not in known_conditions
     target = measured_path(root, dataset_id, model_id, label, awaiting=awaiting)
@@ -408,6 +446,28 @@ def execute_job(
     except RadiologyAIError as exc:
         return LedgerEntry(
             **base, outcome="falha", awaiting_condition=awaiting, reasons=(str(exc),)
+        )
+    if job.patient_proxy_reason:
+        # O protocolo exige agrupamento por paciente. Preserva métricas descritivas
+        # da execução, sem promover nível nem distribuir pontos de operação.
+        reason = f"não elegível: {job.patient_proxy_reason}"
+        report = {
+            **evidence.report,
+            "exploratory": reason,
+            "rule_in": None,
+            "rule_out": None,
+        }
+        evidence = evidence.model_copy(
+            update={
+                "record": evidence.record.model_copy(
+                    update={
+                        "passes_protocol": None,
+                        "failure_reasons": (*evidence.record.failure_reasons, reason),
+                    }
+                ),
+                "report": report,
+                "operating_points": (),
+            }
         )
     written = write_measured(evidence, root, awaiting=awaiting)
     rec = evidence.record

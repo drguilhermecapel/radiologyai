@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **98 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -40,6 +40,10 @@
   CE/MDR).
 - **Não deve ser usado para tomar, informar ou influenciar qualquer decisão diagnóstica ou
   terapêutica sobre um paciente real.** Toda saída é um *achado sugerido para confirmação médica*.
+
+<!-- ledger-summary:inicio -->
+O plano sob o protocolo vigente tem **535 itens**, com **170 registros medidos**, **360 pendências** e **5 exclusões**, conforme `evidence/measured/ledger.yaml`.
+<!-- ledger-summary:fim -->
 
 ## O que foi retratado
 
@@ -515,13 +519,7 @@ corretamente). Para que esses resultados contem, a execução precisa ser refeit
 
 ## Pendências que ainda não foram resolvidas
 
-- **`medai_security.db` continua no histórico git.** O arquivo SQLite do legado saiu da árvore,
-  mas está nos commits `3f5ae26`, `c80c22e` e `0b89c95`. O expurgo com `git filter-repo` (e a
-  rotação do que ele possa ter tocado) está pendente; até lá, trate seu conteúdo como exposto.
-  O mesmo vale para segredos do legado em `medai_config.json` e `docker-compose.yml` no histórico.
-- **Nenhum registro externo limpo aprovado.** Toda aprovação própria é interna, tem vazamento
-  possível/conhecido ou usou entrada derivada da referência. *(Desatualizado: ver "Níveis
-  vigentes" — há duas condições em A, medidas no NIH, e uma em B, por publicação.)*
+- **Resíduos em referências de PR.** Em 2026-12-01, um clone novo confirmou branches e tags limpas, com a proteção da `main` restaurada. Ainda restavam 48 referências de PR que alcançavam o objeto histórico. O pedido ao GitHub Support estava em rascunho; a confirmação da rotação dos segredos legados está pendente.
 - **Licença de um dos dados de treino não conferida.** A sonda de lesão mamária em US foi ajustada
   numa cópia não oficial do BUSI cuja licença foi inferida do artigo; até conferir na fonte (ou
   reajustar em BUS-BRA/BrEaST), ela não sustenta evidência; o manifesto é só de pesquisa e o

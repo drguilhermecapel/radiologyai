@@ -4,7 +4,7 @@
 Subcomandos
 -----------
 ``download``
-    Baixa ``{train,test}_data.zip`` (http://resource.deepwise.com/ChestX-Det/), extrai só
+    Baixa ``{train,test}_data.zip`` (https://resource.deepwise.com/ChestX-Det/), extrai só
     PNGs cujo nome está nos JSON de anotação para ``<dest>/images/`` e apaga o zip.
     Retomável (curl ``-C -``; split já extraído é pulado).
 ``select``
@@ -68,7 +68,7 @@ WEIGHTS_XRV = CACHE / "weights" / "xrv"
 MANIFESTS = HERE.parent / "src" / "radiologyai" / "analysis" / "manifests"
 DATASET = "chestx-det"
 DATASET_ID = "chestx-det"
-BASE_URL = "http://resource.deepwise.com/ChestX-Det"
+BASE_URL = "https://resource.deepwise.com/ChestX-Det"
 SPLITS = ("train", "test")
 CHUNK = 400
 BATCH = 32
@@ -491,6 +491,9 @@ def all_jobs(status: str, reason: str | None) -> list[dict[str, Any]]:
                     **head,
                     "model_id": mid,
                     "dataset_id": DATASET_ID,
+                    "patient_proxy_reason": (
+                        "Identificadores de paciente indisponíveis, com imagem usada como proxy."
+                    ),
                     "label": key,
                     "condition_id": cond,
                     "predictions": f"{mid}/{DATASET}/evidence.parquet",

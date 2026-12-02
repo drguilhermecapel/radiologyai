@@ -42,7 +42,7 @@ zero-shot, da medida assistida, dos pesos não comerciais e da plataforma web.
 | RISK-017 | Roteamento errado de exame (região, sequência ou janela ecocardiográfica) | S3 | P3 | roteamento por metadado DICOM validado; desconhecido ⇒ abstenção | REQ-104, REQ-122, REQ-141, REQ-149, REQ-161 | em implementação |
 | RISK-018 | Assinatura do médico desvinculada do conteúdo analisado | S4 | P2 | assinatura vinculada ao hash do conteúdo; mudança após assinatura invalida a assinatura; auditoria encadeada | REQ-151, REQ-156, REQ-159, REQ-172, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-200 | requisitos escritos para a plataforma; estado da verificação na [matriz](13-traceability.md) |
 | RISK-019 | Evidência publicada transcrita errado ou não aplicável ao modelo | S4 | P3 | citação literal conferida na fonte (`verified_at_source`); mesmo modelo e versão; revisão por pares ou diretriz | REQ-134 | implementado no esquema |
-| RISK-020 | Acesso não autorizado ou adulteração | S4 | P3 | controle de acesso por papel; auditoria encadeada; segredos só por ambiente; expurgo de `medai_security.db` do histórico | REQ-107, REQ-127, REQ-130, REQ-150, REQ-151, REQ-152, REQ-155, REQ-170, REQ-174, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-199, REQ-200, REQ-201 | parcial — ver [REG-11](11-cybersecurity-lgpd.md) |
+| RISK-020 | Acesso não autorizado ou adulteração | S4 | P3 | controle de acesso por papel; auditoria encadeada; segredos só por ambiente; expurgo de `medai_security.db` do histórico | REQ-107, REQ-127, REQ-130, REQ-150, REQ-151, REQ-152, REQ-155, REQ-170, REQ-174, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-199, REQ-200, REQ-201, REQ-202 | parcial — ver [REG-11](11-cybersecurity-lgpd.md) |
 
 ## 1a. Matriz FMEA da v0.1 de `main` — testes verificadores nomeados e estimativas propostas
 
@@ -212,7 +212,7 @@ ISO 13485 (G5).
    que cubra também o avaliador de evidência publicada.
 3. RISK-009: limpeza de texto gravado no pixel para US/eco (opção *Clean Pixel Data* do PS3.15)
    ainda não implementada; REQ-149 só **relata** a presença de anotações gravadas.
-4. RISK-020: expurgo de `medai_security.db` do histórico git pendente.
+4. RISK-020: branches e tags foram limpas. A remoção de referências de PR e a confirmação da rotação dos segredos legados estão pendentes.
 5. Nenhum risco residual avaliado — depende de frequências de G2/G4.
 
 A coluna de requisitos do §1 é a lista dos `REQ-NNN.md` cujo `risk_controls` cita o risco; se

@@ -94,13 +94,17 @@ O código legado (v1) foi removido da árvore e continua recuperável no histór
 | API FastAPI — gate de escopo por HTTP, sem métrica fabricada | funcional, testada |
 | Catálogo de condições: esquema, regra de nível, protocolo pré-registrado | funcional, testado; 63 condições em `conditions.yaml`, níveis em `levels.json` (KPI acima) |
 | Camada de análise multimodal (`src/radiologyai/analysis/`) — manifestos por modelo, adaptadores RX/TC/RM/MG/US/eco, biomarcadores de TC com pré-condições, sondas lineares | código presente, verificação em andamento; inventário de modelos em [`MODEL_LICENSES.md`](MODEL_LICENSES.md) |
-| Fábrica de evidência (`src/radiologyai/evidence/`) — predições → medição → registro com proveniência → `levels.json` | 98 registros em `evidence/measured/` (aprovados, reprovados e não elegíveis; desfecho de cada item em `evidence/measured/ledger.yaml`), medidos a partir de commit limpo |
+| Fábrica de evidência (`src/radiologyai/evidence/`) — predições → medição → registro com proveniência → `levels.json` | registros em `evidence/measured/` (aprovados, reprovados e não elegíveis; desfecho de cada item em `evidence/measured/ledger.yaml`), medidos a partir de commit limpo |
 | Plataforma web (API, banco, fila, laudo preliminar PDF/DICOM SR/FHIR, assinatura vinculada ao hash, RBAC, DICOMweb, frontend) | código presente, verificação em andamento |
 | **Modelo próprio treinado** | **nenhum de ponta a ponta**; sondas lineares sobre RAD-DINO e BiomedCLIP congelados (TB, fratura, achados de punho, lesão mamária e hepática em US, esteatose), medidas sob o protocolo — nenhuma em medição externa limpa aprovada; fratura reprovada no GRAZPEDWRI-DX (ver HONEST_STATUS.md) |
 | **Validação clínica** | **nenhuma** |
 
 Requisitos rastreados até risco e teste: [`docs/regulatory/13-traceability.md`](docs/regulatory/13-traceability.md)
 (gerada e verificada no CI).
+
+<!-- ledger-summary:inicio -->
+O plano sob o protocolo vigente tem **535 itens**, com **170 registros medidos**, **360 pendências** e **5 exclusões**, conforme `evidence/measured/ledger.yaml`.
+<!-- ledger-summary:fim -->
 
 ## Linha de base de terceiros (NIH ChestX-ray14)
 

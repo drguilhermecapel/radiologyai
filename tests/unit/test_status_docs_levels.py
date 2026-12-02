@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -116,6 +117,38 @@ def test_honest_status_lists_every_ledger_outcome(ledger):
         elif e["outcome"] == "pendente" and e["job"] not in text:
             missing.append(e["job"])
     assert not missing, f"HONEST_STATUS.md omite: {missing}"
+
+
+@pytest.mark.requirement("REQ-190")
+def test_ledger_matches_plan_and_records(ledger):
+    from radiologyai.evidence.measure import MeasuredEvidence
+    from radiologyai.evidence.plan import Ledger, load_plan, reconcile_ledger
+
+    typed = Ledger.model_validate(ledger)
+    assert reconcile_ledger(load_plan(REPO / typed.plan), typed) == typed
+    for entry in typed.entries:
+        if entry.outcome in {"aprovado", "reprovado", "nao_elegivel"}:
+            assert entry.record, entry.job
+            path = REPO / "evidence" / entry.record
+            envelope = MeasuredEvidence.model_validate_json(path.read_text(encoding="utf-8"))
+            assert envelope.inputs["plan_job"] == entry.job
+            assert envelope.record.provenance is not None
+            assert envelope.record.provenance.protocol_id == typed.protocol_id
+        else:
+            assert entry.record is None
+
+
+@pytest.mark.requirement("REQ-190")
+@pytest.mark.parametrize("doc", KPI_DOCS)
+def test_ledger_summary_matches_published_counts(doc, ledger):
+    counts = Counter(entry["outcome"] for entry in ledger["entries"])
+    measured = sum(counts[outcome] for outcome in ("aprovado", "reprovado", "nao_elegivel"))
+    expected = (
+        f"O plano sob o protocolo vigente tem **{counts.total()} itens**, com "
+        f"**{measured} registros medidos**, **{counts['pendente']} pendências** e "
+        f"**{counts['excluido']} exclusões**, conforme `evidence/measured/ledger.yaml`."
+    )
+    assert expected in (REPO / doc).read_text(encoding="utf-8")
 
 
 @pytest.mark.requirement("REQ-190")

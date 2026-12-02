@@ -313,3 +313,39 @@ class AuditEvent(Base):
     hash_scheme: Mapped[str] = mapped_column(
         String(16), default="sha256-v1", server_default="sha256-v1"
     )
+
+
+class MRMCAssignment(Base):
+    """Cohort, reader, arm and model settings fixed at assignment."""
+
+    __tablename__ = "mrmc_assignments"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    reader_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    condition_id: Mapped[str] = mapped_column(String(120))
+    model_id: Mapped[str] = mapped_column(String(120))
+    arm: Mapped[str] = mapped_column(String(16))
+    seed: Mapped[int] = mapped_column(Integer)
+    confidence_max: Mapped[int] = mapped_column(Integer)
+    frozen: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class MRMCCase(Base):
+    """Ordered case and committed responses for one reader."""
+
+    __tablename__ = "mrmc_cases"
+    __table_args__ = (
+        UniqueConstraint("assignment_id", "position"),
+        UniqueConstraint("assignment_id", "series_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    assignment_id: Mapped[str] = mapped_column(ForeignKey("mrmc_assignments.id"))
+    series_id: Mapped[str] = mapped_column(ForeignKey("series.id"))
+    position: Mapped[int] = mapped_column(Integer)
+    frozen_finding: Mapped[dict[str, Any]] = mapped_column(JSON)
+    first_view_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    aided_view_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    unaided: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    aided: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    finished: Mapped[bool] = mapped_column(Boolean, default=False)

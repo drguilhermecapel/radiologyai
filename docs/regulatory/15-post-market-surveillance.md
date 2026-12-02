@@ -75,9 +75,12 @@ máxima.
 
 ## 5. Relatórios
 
-No estágio atual (pesquisa, sem implantação), a vigilância se limita à verificação automatizada
-no CI (`check_honesty.py`, `trace.py --check`, `soup.py --check`, trava de regressão) e à
-varredura semanal de SOUP.
+Na pesquisa, a equipe pode comparar duas janelas disjuntas da exportação G4 no ambiente
+do controlador com `scripts/shadow_monitor.py`. O comando recebe o mínimo de observações e
+os limites pré-especificados para variação da taxa de abstenção e distância de
+Kolmogorov–Smirnov. A saída contém contagens, motivos de abstenção, identificadores do modelo
+e hashes dos CSVs. Os sinais são descritivos e desencadeiam revisão do estudo. A referência
+clínica, o perfil AIRA e os relatórios formais dependem da integração e da implantação.
 
 Relatório periódico de vigilância (periodicidade a definir em G4) com indicadores, incidentes,
 ações e mudanças de nível. Obrigações formais de relato ao regulador só se aplicam após

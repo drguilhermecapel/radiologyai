@@ -10,8 +10,10 @@ expostas nativamente, com os nomes do próprio modelo.
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlparse
 
 from radiologyai.errors import BackendUnavailableError, ModelNotFoundError
 
@@ -94,7 +96,12 @@ class TorchXRayVisionBackend(InferenceBackend):
         self._weights_name = weights_name
         self._weights_path = Path(weights_path) if weights_path else None
 
-        self._model = xrv.models.DenseNet(weights=weights_name)
+        cache = self._weights_path.parent if self._weights_path else _cache_dir()
+        if self._weights_path is not None:
+            expected = Path(urlparse(xrv.models.model_urls[weights_name]["weights_url"]).path).name
+            if self._weights_path.name != expected or not self._weights_path.is_file():
+                raise ModelNotFoundError(f"arquivo esperado para {weights_name!r}: {expected}")
+        self._model = xrv.models.DenseNet(weights=weights_name, cache_dir=str(cache))
         self._model.eval()
 
         # model.pathologies traz "" onde a cabeça não foi treinada.
@@ -220,13 +227,18 @@ class TorchXRayVisionBackend(InferenceBackend):
         }
 
 
+def _cache_dir() -> Path:
+    configured = os.environ.get("MEDAI_XRV_CACHE_DIR")
+    return Path(configured) if configured else Path.home() / ".torchxrayvision" / "models_data"
+
+
 def weights_cache_path(weights_name: str) -> Path:
     """Caminho do arquivo de pesos no cache do torchxrayvision.
 
     Raises:
         ModelNotFoundError: pesos não presentes no cache.
     """
-    cache = Path.home() / ".torchxrayvision" / "models_data"
+    cache = _cache_dir()
     prefix = weights_name.replace("densenet121-res224-", "")
     if cache.is_dir():
         for candidate in sorted(cache.glob("*.pt")):
@@ -247,7 +259,16 @@ def build_backend(card: ModelCard) -> TorchXRayVisionBackend:
         )
     weights_name = XRV_WEIGHTS[card.card_id]
 
-    # Garante o download antes de verificar o hash.
-    backend = TorchXRayVisionBackend(weights_name)
-    card.verify_weights(weights_cache_path(weights_name))
-    return backend
+    missing = [
+        name for name in ("torch", "torchxrayvision") if importlib.util.find_spec(name) is None
+    ]
+    if missing:
+        raise BackendUnavailableError(f"backend torchxrayvision indisponível: faltam {missing}")
+    import torchxrayvision as xrv
+
+    try:
+        path = Path(xrv.models.get_weights(weights_name, str(_cache_dir())))
+    except OSError as exc:
+        raise ModelNotFoundError(f"pesos de {weights_name!r} indisponíveis no cache") from exc
+    card.verify_weights(path)
+    return TorchXRayVisionBackend(weights_name, weights_path=path)

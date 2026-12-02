@@ -60,6 +60,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--plan", type=Path, help="executa os itens de um plano (ver acima)")
     p.add_argument("--job", action="append", default=[], help="só estes itens do plano")
     p.add_argument("--ledger", type=Path, help="razão do plano (padrão: <out>/measured/)")
+    p.add_argument("--sync-ledger", action="store_true", help="reconcilia pendências sem inferir")
+    p.add_argument("--cache-root", type=Path, help="realoca o cache /root/medai-cache do plano")
+    p.add_argument(
+        "--update-ledger", action="store_true", help="incorpora ao razão só os itens --job"
+    )
     p.add_argument("--model-id")
     p.add_argument("--dataset-id", help="chave em evidence.leakage.DATASETS")
     p.add_argument("--predictions", type=Path, help="parquet de predições (senão, --preds-root)")
@@ -126,9 +131,18 @@ def _known_conditions() -> set[str]:
 
 def run_plan(args: argparse.Namespace, command: str) -> int:
     """Executa o plano; 0 = todos os itens 'measure' gravados, 3 = alguma falha."""
+    import yaml
+
     from radiologyai.catalog import load_protocol
     from radiologyai.errors import EvidenceError
-    from radiologyai.evidence.plan import Ledger, execute_job, load_plan, write_ledger
+    from radiologyai.evidence.plan import (
+        LEDGER_PATH,
+        Ledger,
+        execute_job,
+        load_plan,
+        reconcile_ledger,
+        write_ledger,
+    )
     from radiologyai.evidence.provenance import dirty_paths, git_state
     from radiologyai.evidence.store import EVIDENCE_ROOT
 
@@ -145,6 +159,42 @@ def run_plan(args: argparse.Namespace, command: str) -> int:
             "fora de evidence/ do repositório"
         )
     root = args.out or EVIDENCE_ROOT
+    ledger_path = args.ledger or root / "measured" / "ledger.yaml"
+    previous = None
+    if args.sync_ledger or args.update_ledger:
+        if args.sync_ledger and (args.job or args.update_ledger):
+            raise EvidenceError("--sync-ledger é uma operação separada de --job")
+        if args.update_ledger and not args.job:
+            raise EvidenceError("--update-ledger exige --job")
+        source = ledger_path if ledger_path.exists() or args.sync_ledger else LEDGER_PATH
+        previous = Ledger.model_validate(yaml.safe_load(source.read_text(encoding="utf-8")))
+    if args.sync_ledger:
+        assert previous is not None
+        print(f"Razão: {write_ledger(reconcile_ledger(plan, previous), ledger_path)}")
+        return 0
+    if args.cache_root:
+        legacy_cache = Path("/root/medai-cache")
+
+        def relocate(path: str) -> str:
+            candidate = Path(path)
+            if candidate.is_relative_to(legacy_cache):
+                return str(args.cache_root / candidate.relative_to(legacy_cache))
+            return path
+
+        plan = plan.model_copy(
+            update={
+                "preds_root": relocate(plan.preds_root),
+                "jobs": tuple(
+                    job.model_copy(
+                        update={
+                            "weights": {k: relocate(v) for k, v in job.weights.items()},
+                            "predictions": relocate(job.predictions) if job.predictions else None,
+                        }
+                    )
+                    for job in plan.jobs
+                ),
+            }
+        )
     sha, dirty = git_state()
     if dirty and not args.allow_dirty:
         raise SystemExit(
@@ -177,15 +227,25 @@ def run_plan(args: argparse.Namespace, command: str) -> int:
         print(f"[{job.id}] {entry.outcome.upper()}{tag}{where}")
         for reason in entry.reasons:
             print(f"    - {reason}")
-    if not args.job:
+    failure = any(e.outcome == "falha" for e in entries)
+    if args.update_ledger and not failure:
+        assert previous is not None
+        updates = {entry.job: entry for entry in entries}
+        combined = (
+            *(updates.pop(entry.job, entry) for entry in previous.entries),
+            *updates.values(),
+        )
+        ledger = reconcile_ledger(plan, previous.model_copy(update={"entries": combined}))
+        print(f"Razão: {write_ledger(ledger, ledger_path)}")
+    elif not args.job:
         try:
             plan_rel = args.plan.resolve().relative_to(root.resolve().parent).as_posix()
         except ValueError:
             plan_rel = args.plan.as_posix()
         ledger = Ledger(protocol_id=protocol.protocol_id, plan=plan_rel, entries=tuple(entries))
-        written = write_ledger(ledger, args.ledger or root / "measured" / "ledger.yaml")
+        written = write_ledger(ledger, ledger_path)
         print(f"Razão: {written}")
-    return 3 if any(e.outcome == "falha" for e in entries) else 0
+    return 3 if failure else 0
 
 
 def main(argv: list[str] | None = None) -> int:
