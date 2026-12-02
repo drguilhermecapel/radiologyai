@@ -24,8 +24,8 @@ O subconjunto do Google (releitura adjudicada) é derivado no ``--merge`` de
 from __future__ import annotations
 
 import argparse
-import os
 import hashlib
+import os
 import sys
 import time
 from collections.abc import Iterator
@@ -130,6 +130,25 @@ def openi_index() -> Any:
     return d.reset_index(drop=True)
 
 
+def nih_google_rows(shard: int) -> Iterator[dict[str, Any]]:
+    import pandas as pd
+
+    labels = pd.read_csv(NIH_DIR / "google_labels_joined.csv")
+    labels = labels[labels["in_nih_test"]].set_index("image_id")
+    for row in nih_rows(shard):
+        image_id = row["image_id"]
+        if image_id not in labels.index:
+            continue
+        source = labels.loc[image_id]
+        yield {
+            **{k: v for k, v in row.items() if not k.startswith("y_")},
+            **{
+                f"y_{slug}": {"YES": 1, "NO": 0}.get(source[key])
+                for key, slug in GOOGLE_TO_SLUG.items()
+            },
+        }
+
+
 def openi_rows(shard: int) -> Iterator[dict[str, Any]]:
     d = openi_index()
     part = d.iloc[shard::N_SHARDS]
@@ -150,7 +169,11 @@ def openi_rows(shard: int) -> Iterator[dict[str, Any]]:
         }
 
 
-SOURCES = {"nih-cxr14-test": nih_rows, "openi-frontal": openi_rows}
+SOURCES = {
+    "nih-cxr14-test": nih_rows,
+    "nih-google-adjudicated": nih_google_rows,
+    "openi-frontal": openi_rows,
+}
 
 
 # --------------------------------------------------------------------------- #
@@ -270,7 +293,7 @@ def merge(dataset: str, model_ids: list[str]) -> None:
             },
         )
         print(f"{mid}/{dataset}: {len(frame)} imagens -> {out}")
-        if dataset == "nih-cxr14-test":
+        if dataset == "nih-cxr14-test" and (NIH_DIR / "google_labels_joined.csv").is_file():
             merge_google(mid, frame)
 
 
@@ -305,9 +328,13 @@ def merge_google(mid: str, frame: Any) -> None:
 
 
 def dataset_files(dataset: str) -> dict[str, str]:
-    if dataset == "nih-cxr14-test":
+    if dataset in {"nih-cxr14-test", "nih-google-adjudicated"}:
         sums = (NIH_DIR / "test" / "SHA256SUMS").read_text().split("\n")
-        return {line.split()[1]: line.split()[0] for line in sums if line.strip()}
+        hashes = {line.split()[1]: line.split()[0] for line in sums if line.strip()}
+        if dataset == "nih-google-adjudicated":
+            labels = NIH_DIR / "google_labels_joined.csv"
+            hashes[labels.name] = hashlib.sha256(labels.read_bytes()).hexdigest()
+        return hashes
     index = OPENI_DIR / "openi_index.csv"
     return {
         "openi_index.csv": hashlib.sha256(index.read_bytes()).hexdigest(),
