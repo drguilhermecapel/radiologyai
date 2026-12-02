@@ -44,12 +44,13 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:atelectasis:discrimination",
         "measured:nih-cxr14:xrv-densenet121-res224-mimic_ch:atelectasis:discrimination",
         "measured:openi:xrv-densenet121-res224-mimic_ch:atelectasis:discrimination"
       ],
       "condition_id": "cxr.atelectasis",
       "distributed": true,
-      "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6044 < auroc_min 0.8; limite inferior do IC da AUROC 0.5823 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.5825 < auroc_min 0.8; limite inferior do IC da AUROC 0.5386 < auroc_ci_low_min 0.75",
       "label": "atelectasis",
       "level": "D",
       "limited_by": [],
@@ -148,12 +149,13 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:cardiomegaly:discrimination",
         "measured:nih-cxr14:xrv-densenet121-res224-mimic_ch:cardiomegaly:discrimination",
         "measured:openi:xrv-densenet121-res224-mimic_ch:cardiomegaly:discrimination"
       ],
       "condition_id": "cxr.cardiomegaly",
       "distributed": true,
-      "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6363 < auroc_min 0.8; limite inferior do IC da AUROC 0.5934 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.6902 < auroc_min 0.8; limite inferior do IC da AUROC 0.6512 < auroc_ci_low_min 0.75",
       "label": "cardiomegaly",
       "level": "D",
       "limited_by": [],
@@ -248,11 +250,12 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:consolidation:discrimination",
         "measured:nih-cxr14:xrv-densenet121-res224-mimic_ch:consolidation:discrimination"
       ],
       "condition_id": "cxr.consolidation",
       "distributed": true,
-      "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6318 < auroc_min 0.8; limite inferior do IC da AUROC 0.6079 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.7048 < auroc_min 0.8; limite inferior do IC da AUROC 0.6804 < auroc_ci_low_min 0.75",
       "label": "consolidation",
       "level": "D",
       "limited_by": [],
@@ -407,11 +410,12 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:fracture:discrimination",
         "measured:openi:xrv-densenet121-res224-mimic_ch:fracture:discrimination"
       ],
       "condition_id": "cxr.fracture",
       "distributed": true,
-      "headline": "refutado por medição própria em openi: AUROC 0.5028 < auroc_min 0.8; limite inferior do IC da AUROC 0.4209 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.5679 < auroc_min 0.8; limite inferior do IC da AUROC 0.5228 < auroc_ci_low_min 0.75",
       "label": "fracture",
       "level": "D",
       "limited_by": [],
@@ -591,11 +595,12 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:lung_lesion:discrimination",
         "measured:nih-cxr14-google:xrv-densenet121-res224-mimic_ch:lung_lesion:discrimination"
       ],
       "condition_id": "cxr.lung_lesion",
       "distributed": true,
-      "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.5594 < auroc_min 0.8; limite inferior do IC da AUROC 0.5047 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.5592 < auroc_min 0.8; limite inferior do IC da AUROC 0.5206 < auroc_ci_low_min 0.75",
       "label": "lung_lesion",
       "level": "D",
       "limited_by": [],
@@ -818,12 +823,13 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:pleural_effusion:discrimination",
         "measured:nih-cxr14:xrv-densenet121-res224-mimic_ch:pleural_effusion:discrimination",
         "measured:openi:xrv-densenet121-res224-mimic_ch:pleural_effusion:discrimination"
       ],
       "condition_id": "cxr.pleural_effusion",
       "distributed": true,
-      "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6960 < auroc_min 0.8; limite inferior do IC da AUROC 0.6752 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.7917 < auroc_min 0.8",
       "label": "pleural_effusion",
       "level": "D",
       "limited_by": [],
@@ -1060,12 +1066,13 @@
     },
     {
       "basis": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:pneumothorax:discrimination",
         "measured:nih-cxr14-google:xrv-densenet121-res224-mimic_ch:pneumothorax:discrimination",
         "measured:nih-cxr14:xrv-densenet121-res224-mimic_ch:pneumothorax:discrimination"
       ],
       "condition_id": "cxr.pneumothorax",
       "distributed": true,
-      "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.6643 < auroc_min 0.8; limite inferior do IC da AUROC 0.6004 < auroc_ci_low_min 0.75",
+      "headline": "refutado por medição própria em chestx-det: AUROC 0.6004 < auroc_min 0.8; limite inferior do IC da AUROC 0.5459 < auroc_ci_low_min 0.75",
       "label": "pneumothorax",
       "level": "D",
       "limited_by": [],
@@ -1529,6 +1536,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "73c52cd9fe397f74dd46f2c5b999b8b7e86759cb2f9cdd4bbac639f322ca27ad",
+  "evidence_digest": "004cdbd3b7437d92667d21ac6a64925cb5a6d65bb72a08b1d4de8fbb8f6db317",
   "protocol_id": "2026-11-v1"
 }
