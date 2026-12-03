@@ -487,6 +487,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mrmc/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sessions */
+        get: operations["list_sessions_api_v1_mrmc_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mrmc/sessions/{session_id}/cases/{case_id}/frame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Frame */
+        get: operations["read_frame_api_v1_mrmc_sessions__session_id__cases__case_id__frame_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mrmc/sessions/{session_id}/cases/{case_id}/responses/{phase}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Respond */
+        put: operations["respond_api_v1_mrmc_sessions__session_id__cases__case_id__responses__phase__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mrmc/sessions/{session_id}/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Current */
+        post: operations["current_api_v1_mrmc_sessions__session_id__current_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mrmc/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Study
+         * @description Congela casos, modelo, desenho e ordem dos dois períodos antes da primeira leitura.
+         */
+        post: operations["create_study_api_v1_mrmc_studies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mrmc/studies/{study_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Csv */
+        get: operations["export_csv_api_v1_mrmc_studies__study_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/readyz": {
         parameters: {
             query?: never;
@@ -1141,6 +1246,13 @@ export interface components {
              */
             state: "queued" | "running" | "completed" | "failed";
         };
+        /** Answer */
+        Answer: {
+            /** Confidence */
+            confidence: number;
+            /** Positive */
+            positive: boolean;
+        };
         /**
          * ArtifactRef
          * @description Ponteiro para um arquivo do repositório endereçado por conteúdo.
@@ -1154,6 +1266,17 @@ export interface components {
             sha256: string;
             /** Shape */
             shape?: number[] | null;
+        };
+        /** Assistance */
+        Assistance: {
+            /** Abstention Reason */
+            abstention_reason: string | null;
+            /** Decision */
+            decision: string;
+            /** Raw Score */
+            raw_score: number | null;
+            /** Score Kind */
+            score_kind: string | null;
         };
         /** AuditEventOut */
         AuditEventOut: {
@@ -1245,6 +1368,42 @@ export interface components {
             /** View Position */
             view_position?: string | null;
         };
+        /** CaseInput */
+        CaseInput: {
+            /**
+             * Analysis Id
+             * Format: uuid
+             */
+            analysis_id: string;
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /**
+             * Series Id
+             * Format: uuid
+             */
+            series_id: string;
+        };
+        /** CaseView */
+        CaseView: {
+            assistance?: components["schemas"]["Assistance"] | null;
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /** Condition Id */
+            condition_id: string;
+            /**
+             * Phase
+             * @enum {string}
+             */
+            phase: "pre" | "final";
+            /** Position */
+            position: number;
+        };
         /** CatalogConditionOut */
         CatalogConditionOut: {
             /**
@@ -1321,6 +1480,32 @@ export interface components {
             scheme: string;
             /** Value */
             value: string;
+        };
+        /** Design */
+        Design: {
+            /**
+             * Assistance
+             * @enum {string}
+             */
+            assistance: "concurrent" | "sequential";
+            /** Condition Id */
+            condition_id: string;
+            /** Git Sha */
+            git_sha: string;
+            /** Label */
+            label: string;
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Model Id */
+            model_id: string;
+            /** Seed */
+            seed: number;
+            /** Washout Hours */
+            washout_hours: number;
+            /** Weights Sha256 */
+            weights_sha256: {
+                [key: string]: string;
+            };
         };
         /** DicomwebImportIn */
         DicomwebImportIn: {
@@ -2226,6 +2411,25 @@ export interface components {
             reviewer_username: string;
         };
         /**
+         * Role
+         * @enum {string}
+         */
+        Role: "admin" | "physician" | "technician" | "viewer" | "researcher" | "study_reader";
+        /** SavedAnswer */
+        SavedAnswer: {
+            /** Confidence */
+            confidence: number;
+            /** Elapsed Ms */
+            elapsed_ms: number;
+            /** Positive */
+            positive: boolean;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+        };
+        /**
          * Segmentation
          * @description Mapa de rótulos inteiro na geometria da imagem de origem.
          */
@@ -2330,6 +2534,31 @@ export interface components {
             source_format: string;
             /** View Position */
             view_position: string | null;
+        };
+        /** SessionInfo */
+        SessionInfo: {
+            /** Available */
+            available: boolean;
+            /** Available At */
+            available_at: string | null;
+            /** Completed Cases */
+            completed_cases: number;
+            /** Condition Id */
+            condition_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Period */
+            period: number;
+            /**
+             * Study Id
+             * Format: uuid
+             */
+            study_id: string;
+            /** Total Cases */
+            total_cases: number;
         };
         /** SignIn */
         SignIn: {
@@ -2443,6 +2672,19 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** StudySetup */
+        StudySetup: {
+            /** Cases */
+            cases: components["schemas"]["CaseInput"][];
+            design: components["schemas"]["Design"];
+            /** Reader Ids */
+            reader_ids: string[];
+            /**
+             * Study Id
+             * Format: uuid
+             */
+            study_id: string;
+        };
         /** UncataloguedLabelOut */
         UncataloguedLabelOut: {
             /** Condition Id */
@@ -2472,11 +2714,7 @@ export interface components {
             password: string;
             /** Professional Id */
             professional_id?: string | null;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "admin" | "physician" | "technician" | "viewer" | "researcher";
+            role: components["schemas"]["Role"];
             /** Username */
             username: string;
         };
@@ -2505,11 +2743,7 @@ export interface components {
             permissions: string[];
             /** Professional Id */
             professional_id: string | null;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "admin" | "physician" | "technician" | "viewer" | "researcher";
+            role: components["schemas"]["Role"];
             /** Username */
             username: string;
         };
@@ -2523,8 +2757,7 @@ export interface components {
             password?: string | null;
             /** Professional Id */
             professional_id?: string | null;
-            /** Role */
-            role?: ("admin" | "physician" | "technician" | "viewer" | "researcher") | null;
+            role?: components["schemas"]["Role"] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -4041,6 +4274,192 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_sessions_api_v1_mrmc_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionInfo"][];
+                };
+            };
+        };
+    };
+    read_frame_api_v1_mrmc_sessions__session_id__cases__case_id__frame_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    respond_api_v1_mrmc_sessions__session_id__cases__case_id__responses__phase__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                case_id: string;
+                phase: "pre" | "final";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Answer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedAnswer"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_api_v1_mrmc_sessions__session_id__current_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseView"] | null;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_study_api_v1_mrmc_studies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudySetup"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_csv_api_v1_mrmc_studies__study_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                study_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

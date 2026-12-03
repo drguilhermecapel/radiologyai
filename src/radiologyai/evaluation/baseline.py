@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +29,7 @@ from radiologyai.data.nih_cxr14 import build_manifest
 from radiologyai.errors import EvaluationError
 from radiologyai.evaluation.predict_dataset import predict_manifest
 from radiologyai.evaluation.runner import EvaluationConfig, check_leakage, run_evaluation
+from radiologyai.evidence.provenance import sha256_file
 from radiologyai.models import get_card
 from radiologyai.models.backends import build_backend
 
@@ -110,6 +111,35 @@ def prepare_manifest(
     return manifest
 
 
+def _verify_input_manifest(path: Path, expected: Manifest) -> None:
+    try:
+        supplied = Manifest.from_csv(path, name=expected.name, split=expected.split)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise EvaluationError(f"manifest inválido: {path}") from exc
+
+    # O CSV legado representa rótulos ausentes como zero. A referência do
+    # dataset continua sendo a fonte dos rótulos desconhecidos na inferência.
+    expected_rows = {
+        row.image_id: replace(
+            row,
+            labels={k: row.labels.get(k, 0) for k in expected.label_names},
+            patient_age_years=(
+                None if row.patient_age_years is None else float(f"{row.patient_age_years:.1f}")
+            ),
+        )
+        for row in expected
+    }
+    if len(supplied) != len(expected_rows) or supplied.label_names != expected.label_names:
+        raise EvaluationError("manifest não corresponde ao split e aos rótulos do dataset")
+    checksums: dict[str, str | None] = {}
+    for row in supplied:
+        canonical = expected_rows.get(row.image_id)
+        if canonical != replace(row, sha256=None) or row.image_id in checksums:
+            raise EvaluationError("manifest diverge da referência oficial do dataset")
+        checksums[row.image_id] = row.sha256
+    expected.rows = [replace(row, sha256=checksums[row.image_id]) for row in expected]
+
+
 def run_baseline(
     data_root: str | Path,
     artifacts_dir: str | Path,
@@ -117,6 +147,7 @@ def run_baseline(
     dataset: str = "nih-cxr14",
     card_id: str = DEFAULT_CARD,
     manifest_path: str | Path | None = None,
+    input_manifest: str | Path | None = None,
     device: str = "cpu",
     seed: int = DEFAULT_SEED,
     n_bootstrap: int = 2000,
@@ -146,13 +177,32 @@ def run_baseline(
 
     if dataset not in DATASETS:
         raise EvaluationError(f"dataset {dataset!r} desconhecido; disponíveis: {sorted(DATASETS)}")
+    if not data_root.is_dir():
+        raise EvaluationError(f"diretório do dataset não encontrado: {data_root}")
+    if limit < 0 or n_bootstrap < 1 or batch_size < 1:
+        raise EvaluationError("limit deve ser ≥ 0 e bootstrap e batch_size devem ser positivos")
 
     log(f"dataset: {dataset} em {data_root}")
     construir, resolver, limitacoes = DATASETS[dataset](data_root)
 
     manifest = construir()
+    if input_manifest is not None:
+        source = Path(input_manifest)
+        if source.resolve() == manifest_path.resolve():
+            raise EvaluationError("o manifest de entrada deve ser diferente do arquivo de saída")
+        _verify_input_manifest(source, manifest)
     if limit:
         manifest.rows = manifest.rows[:limit]
+    if not manifest.rows:
+        raise EvaluationError("manifest sem imagens")
+
+    for row in manifest:
+        image = resolver(row.image_id)
+        if not image.resolve().is_relative_to(data_root.resolve()):
+            raise EvaluationError("manifest referencia uma imagem fora da raiz do dataset")
+        if row.sha256 is not None and sha256_file(image) != row.sha256:
+            raise EvaluationError(f"sha256 da imagem diverge do manifest: {row.image_id}")
+
     manifest.to_csv(manifest_path)
     log(
         f"manifest: {len(manifest)} imagens · {len(manifest.patient_ids)} pacientes "
@@ -160,10 +210,6 @@ def run_baseline(
     )
     if limit:
         log(f"AVISO: limitado a {limit} imagens — resultado NÃO é a medição completa.")
-
-    # Verifica que a primeira imagem do manifest existe ANTES de carregar o
-    # modelo — é o erro mais comum e o mais barato de detectar cedo.
-    resolver(manifest.rows[0].image_id)
 
     card = get_card(card_id)
     leakage = check_leakage(card, manifest, evaluated_key=dataset)

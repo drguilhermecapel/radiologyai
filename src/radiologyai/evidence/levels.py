@@ -47,6 +47,7 @@ from radiologyai.catalog.schema import (
     visibility_for,
 )
 from radiologyai.errors import EvidenceError
+from radiologyai.evidence.leakage import catalog_limit
 from radiologyai.evidence.measure import MeasuredEvidence, rejudge
 from radiologyai.evidence.store import dump_json
 
@@ -111,7 +112,7 @@ def _headline(level: EvidenceLevel, basis: list[EvidenceRecord], refuted: bool) 
 
 
 def _manifest_info(model_id: str, manifests_dir: Path) -> dict[str, Any] | None:
-    """``{"weights": {arquivo: sha256}, "visibility_default": ...}`` ou ``None``."""
+    """Pesos, estado no registro e visibilidade padrão do modelo."""
     import yaml
 
     path = manifests_dir / f"{model_id}.yaml"
@@ -128,7 +129,11 @@ def _manifest_info(model_id: str, manifests_dir: Path) -> dict[str, Any] | None:
         for w in raw.get("weights") or ()
         if isinstance(w, dict) and w.get("filename") and w.get("sha256")
     }
-    return {"weights": weights, "visibility_default": raw.get("visibility_default", "main")}
+    return {
+        "weights": weights,
+        "status": raw.get("status", "available"),
+        "visibility_default": raw.get("visibility_default", "main"),
+    }
 
 
 def _published_promotes(rec: EvidenceRecord, protocol: Protocol) -> list[str]:
@@ -164,7 +169,7 @@ def _published_promotes(rec: EvidenceRecord, protocol: Protocol) -> list[str]:
     return out
 
 
-def _check_against_plan(env: MeasuredEvidence, plan: Plan) -> None:
+def check_against_plan(env: MeasuredEvidence, plan: Plan) -> None:
     rec = env.record
     job_id = env.inputs.get("plan_job")
     job = next((j for j in plan.jobs if j.id == job_id), None)
@@ -180,6 +185,9 @@ def _check_against_plan(env: MeasuredEvidence, plan: Plan) -> None:
         ("dataset", rec.dataset, job.dataset_id),
         ("label", rec.label, job.label),
         ("condition_id", rec.condition_id, job.condition_id),
+        ("endpoint", rec.endpoint, job.endpoint),
+        ("reference_standard", rec.reference_standard, job.reference_standard),
+        ("population", rec.population, job.population),
         ("training_data", declared.training_data, tuple(job.training_data)),
         ("selection_data", declared.selection_data, tuple(job.selection_data)),
         ("internal_holdout", declared.internal_holdout, job.internal_holdout),
@@ -246,7 +254,7 @@ def build_levels(
                     f"{protocol.protocol_id}: " + "; ".join(mismatches)
                 )
             if plan is not None:
-                _check_against_plan(item, plan)
+                check_against_plan(item, plan)
             envelopes[rec.id] = item
         elif rec.passes_protocol is True:
             failing = _published_promotes(rec, protocol)
@@ -284,8 +292,13 @@ def build_levels(
                 f"{r.id}: medido com código não commitado (git_dirty); fora do cálculo até "
                 "ser re-medido a partir de um commit"
             )
-        dirty_ids = {r.id for r in dirty}
-        accepted = [r for r in recs if r.id not in dirty_ids]
+        excluded_ids = {r.id for r in dirty}
+        for r in sorted(recs, key=lambda r: r.id):
+            limit = catalog_limit(r.dataset) if r.id in envelopes else None
+            if limit is not None:
+                limits.append(f"{r.id}: medição exploratória ({limit}); fora do cálculo")
+                excluded_ids.add(r.id)
+        accepted = [r for r in recs if r.id not in excluded_ids]
         level, basis_ids, refuted = (
             compute_level(accepted) if accepted else (EvidenceLevel.D, [], False)
         )
@@ -297,6 +310,12 @@ def build_levels(
             limits.append(
                 f"modelo {model_id!r} sem manifesto no registro de modelos: não é artefato "
                 "distribuído; nível limitado a D e fora de qualquer contagem"
+            )
+        elif info["status"] != "available":
+            distributed = False
+            limits.append(
+                f"manifesto {model_id!r} declara status: {info['status']}; "
+                "nível limitado a D e fora da contagem de modelos distribuídos"
             )
         else:
             for r in sorted(recs, key=lambda r: r.id):

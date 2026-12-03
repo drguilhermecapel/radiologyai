@@ -1,0 +1,124 @@
+[
+  {
+    "counts_match": true,
+    "dataset_hash_match": true,
+    "historical_metrics": {
+      "auprc": {
+        "ci_high": 0.2768811569548064,
+        "ci_low": 0.15526333033126613,
+        "value": 0.21654585541042456
+      },
+      "auroc": {
+        "ci_high": 0.839175742997273,
+        "ci_low": 0.783134521655346,
+        "value": 0.8133630367526711
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.044495545426417246,
+        "ci_low": 0.0291471095973751,
+        "value": 0.03618875992607308
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.07024522906352244,
+        "ci_low": 0.04946657925867632,
+        "value": 0.05955914745893383
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.5015919674437024,
+        "ci_low": 0.3549003795066414,
+        "value": 0.43023255813953487
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9190449692707151,
+        "ci_low": 0.8848364490175215,
+        "value": 0.9031449801278728
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9723323034790664,
+        "ci_low": 0.931998969072165,
+        "value": 0.9551495016611296
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.4593194962958486,
+        "ci_low": 0.3937670261789946,
+        "value": 0.42690513219284604
+      }
+    },
+    "historical_predictions_sha256": "071568595f8d6a59b0463d0a5bf1ef37fa93c064dbb64faf46dd92639d7f45c7",
+    "historical_provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-pc@nih-cxr14-test#cardiomegaly",
+      "created_at": "2026-11-28T19:08:41.317081Z",
+      "dataset_id": "nih-cxr14",
+      "dataset_sha256": "815131ae155720ef8b1f229b4607f9604c56432e19d706d57c7ccbe3f559c06a",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521"
+      }
+    },
+    "metrics_and_intervals_match": false,
+    "path": "measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json",
+    "predictions_hash_match": true,
+    "record": "measured:nih-cxr14:xrv-densenet121-res224-pc:cardiomegaly:discrimination",
+    "record_id_match": true,
+    "reproduced_metrics": {
+      "auprc": {
+        "ci_high": 0.2768811569548064,
+        "ci_low": 0.15526333033126613,
+        "value": 0.21654585541042456
+      },
+      "auroc": {
+        "ci_high": 0.839175742997273,
+        "ci_low": 0.783134521655346,
+        "value": 0.8133630367526711
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.044495545426417246,
+        "ci_low": 0.0291471095973751,
+        "value": 0.03618875992607308
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.07024522906352244,
+        "ci_low": 0.04946657925867631,
+        "value": 0.05955914745893383
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.5015919674437024,
+        "ci_low": 0.3549003795066414,
+        "value": 0.43023255813953487
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9190449692707151,
+        "ci_low": 0.8848364490175215,
+        "value": 0.9031449801278728
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9723323034790664,
+        "ci_low": 0.931998969072165,
+        "value": 0.9551495016611296
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.4593194962958486,
+        "ci_low": 0.3937670261789946,
+        "value": 0.42690513219284604
+      }
+    },
+    "reproduced_predictions_sha256": "071568595f8d6a59b0463d0a5bf1ef37fa93c064dbb64faf46dd92639d7f45c7",
+    "reproduced_provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/radiologyai-verify/evidence/measured/plan.yaml --out /workspace/scratch/medai-cache/aggregates/historical --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-pc@nih-cxr14-test#cardiomegaly'",
+      "created_at": "2026-12-02T20:18:39.999062Z",
+      "dataset_id": "nih-cxr14",
+      "dataset_sha256": "815131ae155720ef8b1f229b4607f9604c56432e19d706d57c7ccbe3f559c06a",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521"
+      }
+    },
+    "status": "divergencia",
+    "verdict_match": true,
+    "weights_hash_match": true
+  }
+]

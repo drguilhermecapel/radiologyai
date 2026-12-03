@@ -4,8 +4,8 @@
 Subcomandos
 -----------
 ``download``
-    Baixa ``{train,test}_data.zip`` (http://resource.deepwise.com/ChestX-Det/), extrai só
-    PNGs cujo nome está nos JSON de anotação para ``<dest>/images/`` e apaga o zip.
+    Baixa ``{train,test}_data.zip`` por HTTPS; confere os hashes dos ZIPs e das anotações.
+    Extrai só PNGs anotados para ``<dest>/images/`` e apaga o zip.
     Retomável (curl ``-C -``; split já extraído é pulado).
 ``select``
     Lê ``ChestX_Det_{train,test}.json`` e as imagens; aplica as regras abaixo e grava
@@ -61,6 +61,8 @@ sys.path.insert(0, str(HERE))
 
 from evidence_plan_append import PLAN, append_jobs, ids_markdown, render_jobs  # noqa: E402
 
+from radiologyai.evidence.provenance import sha256_file  # noqa: E402
+
 CACHE = Path(os.environ.get("MEDAI_CACHE", "/root/medai-cache"))
 DEST = CACHE / "datasets" / "chestx-det"
 PREDS_ROOT = CACHE / "eval-preds"
@@ -68,8 +70,15 @@ WEIGHTS_XRV = CACHE / "weights" / "xrv"
 MANIFESTS = HERE.parent / "src" / "radiologyai" / "analysis" / "manifests"
 DATASET = "chestx-det"
 DATASET_ID = "chestx-det"
-BASE_URL = "http://resource.deepwise.com/ChestX-Det"
+BASE_URL = "https://resource.deepwise.com/ChestX-Det"
 SPLITS = ("train", "test")
+SOURCE_SHA256 = {
+    "ChestX_Det_train.json": "1de7dc214e1436e37868b0f035c1c000da3510ea86dac6621fe412d542eabd3c",
+    "ChestX_Det_test.json": "c511a004504a137ba9e31968d5226f7f436ac08a2b6940d5f1b77f78855ba532",
+    "train_data.zip": "413f74a03383280e2d63f6215c8eb581aa386cfec323fb4148f0916d2f5f2900",
+    "test_data.zip": "c52677d1e4043bf425bc997d62db2a780f6260ea1d67ad37c65fe3b2ffdef14f",
+}
+ZIP_SIZE = {"train_data.zip": 1219964333, "test_data.zip": 222502111}
 CHUNK = 400
 BATCH = 32
 MODELS = (
@@ -198,8 +207,10 @@ def read_selection(path: Path) -> list[dict[str, Any]]:
 
 
 def cmd_select(args: argparse.Namespace) -> int:
-    kept, removed = build_selection(read_annotations(args.dest / "meta"), args.dest / "images")
     out: Path = args.dest
+    meta_dir = out / "meta"
+    source_hashes = {s: source_sha256(meta_dir / f"ChestX_Det_{s}.json") for s in SPLITS}
+    kept, removed = build_selection(read_annotations(meta_dir), out / "images")
     with (out / "selection.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=SELECTION_FIELDS)
         w.writeheader()
@@ -209,10 +220,7 @@ def cmd_select(args: argparse.Namespace) -> int:
         "n_annotated": len(kept) + len(removed),
         "n_selected": len(kept),
         "removed": removed,
-        "json_sha256": {
-            s: hashlib.sha256((out / "meta" / f"ChestX_Det_{s}.json").read_bytes()).hexdigest()
-            for s in SPLITS
-        },
+        "json_sha256": source_hashes,
     }
     (out / "selection.meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"{len(kept)} imagens selecionadas, {len(removed)} removidas (duplicatas)")
@@ -241,27 +249,52 @@ def safe_extract(zip_path: Path, wanted: set[str], target: Path) -> int:
     return n
 
 
+def source_sha256(path: Path) -> str:
+    digest = sha256_file(path)
+    if digest != SOURCE_SHA256[path.name]:
+        raise SystemExit(f"{path.name}: SHA-256 difere da fonte pré-especificada")
+    return digest
+
+
 def cmd_download(args: argparse.Namespace) -> int:
-    annotations = read_annotations(args.dest / "meta")
+    meta = args.dest / "meta"
+    for split in SPLITS:
+        source_sha256(meta / f"ChestX_Det_{split}.json")
+    annotations = read_annotations(meta)
     zips = args.dest / "zips"
     zips.mkdir(parents=True, exist_ok=True)
     for split in SPLITS:
         wanted = {a["file_name"] for a in annotations if a["split"] == split}
         target = args.dest / "images" / split
-        if target.is_dir() and len(list(target.glob("*.png"))) == len(wanted):
+        if {path.name for path in target.glob("*.png")} == wanted:
             print(f"{split}: já extraído ({len(wanted)} PNG)")
             continue
         zpath = zips / f"{split}_data.zip"
         for attempt in range(20):
-            rc = subprocess.call(
-                ["curl", "-sSfL", "-C", "-", "-o", str(zpath), f"{BASE_URL}/{split}_data.zip"]
+            if zpath.is_file() and zpath.stat().st_size >= ZIP_SIZE[zpath.name]:
+                break
+            subprocess.call(
+                [
+                    "curl",
+                    "-sSfL",
+                    "-C",
+                    "-",
+                    "--connect-timeout",
+                    "15",
+                    "--max-time",
+                    "180",
+                    "-o",
+                    str(zpath),
+                    f"{BASE_URL}/{zpath.name}",
+                ]
             )
-            if rc == 0:
+            if zpath.is_file() and zpath.stat().st_size >= ZIP_SIZE[zpath.name]:
                 break
             time.sleep(15 * (attempt + 1))
         else:
             print(f"{split}: download falhou", file=sys.stderr)
             return 1
+        digest = source_sha256(zpath)
         n = safe_extract(zpath, wanted, target)
         if n != len(wanted):
             print(f"{split}: {n} PNG extraídos, esperados {len(wanted)}", file=sys.stderr)
@@ -271,9 +304,7 @@ def cmd_download(args: argparse.Namespace) -> int:
             for p in sorted(target.glob("*.png"))
         )
         (args.dest / f"SHA256SUMS.{split}").write_text(sums, encoding="utf-8")
-        (args.dest / f"{split}_data.zip.sha256").write_text(
-            hashlib.sha256(zpath.read_bytes()).hexdigest() + "\n", encoding="utf-8"
-        )
+        (args.dest / f"{split}_data.zip.sha256").write_text(digest + "\n", encoding="utf-8")
         zpath.unlink()
         print(f"{split}: {n} PNG -> {target}; zip apagado")
     return 0

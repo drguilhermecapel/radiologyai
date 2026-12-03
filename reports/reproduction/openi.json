@@ -1,0 +1,246 @@
+[
+  {
+    "counts_match": true,
+    "dataset_hash_match": true,
+    "historical_metrics": {
+      "auprc": {
+        "ci_high": 0.35500317364862677,
+        "ci_low": 0.2280484845793394,
+        "value": 0.2763231731784509
+      },
+      "auroc": {
+        "ci_high": 0.8620983935064085,
+        "ci_low": 0.7862103901700681,
+        "value": 0.8254616736099922
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.016668790537227415,
+        "ci_low": 0.004471638119334829,
+        "value": 0.005401839461222818
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.05837920882916555,
+        "ci_low": 0.047009515402830965,
+        "value": 0.051864536680736956
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.5673758865248227,
+        "ci_low": 0.3925854700854701,
+        "value": 0.4782608695652174
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.920773094465319,
+        "ci_low": 0.8948765302111411,
+        "value": 0.9084171519322393
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9481481481481482,
+        "ci_low": 0.8410558398555087,
+        "value": 0.8985507246376812
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.5975612972110733,
+        "ci_low": 0.550281845494779,
+        "value": 0.5733192165166755
+      }
+    },
+    "historical_predictions_sha256": "ae5c06cfaf3cdf1857e1d9f4c8ab2b800b8aba0976e4b7f808e4843f747abe15",
+    "historical_provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-nih@openi-frontal#cardiomegaly",
+      "created_at": "2026-11-28T19:19:56.915135Z",
+      "dataset_id": "openi",
+      "dataset_sha256": "42ba21e80c2d7a216d88085a32385989330a3bc0af71a1939787f42f79245cab",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "31a5475c6b1383a7edbfcaf96af9ce302eb9969cfe28b6b8b5859afc6f274fdf"
+      }
+    },
+    "metrics_and_intervals_match": false,
+    "path": "measured/openi/xrv-densenet121-res224-nih/cardiomegaly.json",
+    "predictions_hash_match": true,
+    "record": "measured:openi:xrv-densenet121-res224-nih:cardiomegaly:discrimination",
+    "record_id_match": true,
+    "reproduced_metrics": {
+      "auprc": {
+        "ci_high": 0.35500317364862677,
+        "ci_low": 0.2280484845793394,
+        "value": 0.2763231731784509
+      },
+      "auroc": {
+        "ci_high": 0.8620983935064085,
+        "ci_low": 0.7862103901700681,
+        "value": 0.8254616736099922
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.016668790537227418,
+        "ci_low": 0.004471638119334829,
+        "value": 0.005401839461222818
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.05837920882916555,
+        "ci_low": 0.047009515402830965,
+        "value": 0.051864536680736956
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.5673758865248227,
+        "ci_low": 0.3925854700854701,
+        "value": 0.4782608695652174
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.920773094465319,
+        "ci_low": 0.8948765302111411,
+        "value": 0.9084171519322393
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9481481481481482,
+        "ci_low": 0.8410558398555087,
+        "value": 0.8985507246376812
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.5975612972110733,
+        "ci_low": 0.550281845494779,
+        "value": 0.5733192165166755
+      }
+    },
+    "reproduced_predictions_sha256": "ae5c06cfaf3cdf1857e1d9f4c8ab2b800b8aba0976e4b7f808e4843f747abe15",
+    "reproduced_provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/radiologyai-verify/evidence/measured/plan.yaml --out /workspace/scratch/medai-cache/aggregates/historical --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-nih@openi-frontal#cardiomegaly' --job 'xrv-densenet121-res224-pc@openi-frontal#cardiomegaly'",
+      "created_at": "2026-12-02T18:26:15.361710Z",
+      "dataset_id": "openi",
+      "dataset_sha256": "42ba21e80c2d7a216d88085a32385989330a3bc0af71a1939787f42f79245cab",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "31a5475c6b1383a7edbfcaf96af9ce302eb9969cfe28b6b8b5859afc6f274fdf"
+      }
+    },
+    "status": "divergencia",
+    "verdict_match": true,
+    "weights_hash_match": true
+  },
+  {
+    "counts_match": true,
+    "dataset_hash_match": true,
+    "historical_metrics": {
+      "auprc": {
+        "ci_high": 0.48487508959445613,
+        "ci_low": 0.33231836983154517,
+        "value": 0.4002785189764788
+      },
+      "auroc": {
+        "ci_high": 0.9045524904934406,
+        "ci_low": 0.8404816607558863,
+        "value": 0.8737542292908601
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.021326946335748182,
+        "ci_low": 0.006840882048157266,
+        "value": 0.007562925181050399
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.01974903702178876,
+        "ci_low": 0.006562911854422479,
+        "value": 0.006013450383464833
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.6766917293233082,
+        "ci_low": 0.49659746657283604,
+        "value": 0.5869565217391305
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9209574768468581,
+        "ci_low": 0.8923072861668427,
+        "value": 0.9068290100582319
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9465648854961832,
+        "ci_low": 0.8137840967575913,
+        "value": 0.8840579710144928
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6783869517938842,
+        "ci_low": 0.6319726810134992,
+        "value": 0.6548438327157226
+      }
+    },
+    "historical_predictions_sha256": "c2e430b1180a59cc80189a45d097c3aa4a9c6aad315baa5775bf42c2cbb968a1",
+    "historical_provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-pc@openi-frontal#cardiomegaly",
+      "created_at": "2026-11-28T19:18:07.609448Z",
+      "dataset_id": "openi",
+      "dataset_sha256": "42ba21e80c2d7a216d88085a32385989330a3bc0af71a1939787f42f79245cab",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521"
+      }
+    },
+    "metrics_and_intervals_match": false,
+    "path": "measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json",
+    "predictions_hash_match": true,
+    "record": "measured:openi:xrv-densenet121-res224-pc:cardiomegaly:discrimination",
+    "record_id_match": true,
+    "reproduced_metrics": {
+      "auprc": {
+        "ci_high": 0.48487508959445613,
+        "ci_low": 0.33231836983154517,
+        "value": 0.4002785189764788
+      },
+      "auroc": {
+        "ci_high": 0.9045524904934406,
+        "ci_low": 0.8404816607558863,
+        "value": 0.8737542292908601
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.021326946335748182,
+        "ci_low": 0.006840882048157271,
+        "value": 0.007562925181050399
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.019749037021788762,
+        "ci_low": 0.006562911854422481,
+        "value": 0.006013450383464833
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.6766917293233082,
+        "ci_low": 0.49659746657283604,
+        "value": 0.5869565217391305
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9209574768468581,
+        "ci_low": 0.8923072861668427,
+        "value": 0.9068290100582319
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9465648854961832,
+        "ci_low": 0.8137840967575913,
+        "value": 0.8840579710144928
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6783869517938842,
+        "ci_low": 0.6319726810134992,
+        "value": 0.6548438327157226
+      }
+    },
+    "reproduced_predictions_sha256": "c2e430b1180a59cc80189a45d097c3aa4a9c6aad315baa5775bf42c2cbb968a1",
+    "reproduced_provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/radiologyai-verify/evidence/measured/plan.yaml --out /workspace/scratch/medai-cache/aggregates/historical --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-nih@openi-frontal#cardiomegaly' --job 'xrv-densenet121-res224-pc@openi-frontal#cardiomegaly'",
+      "created_at": "2026-12-02T18:26:11.533659Z",
+      "dataset_id": "openi",
+      "dataset_sha256": "42ba21e80c2d7a216d88085a32385989330a3bc0af71a1939787f42f79245cab",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521"
+      }
+    },
+    "status": "divergencia",
+    "verdict_match": true,
+    "weights_hash_match": true
+  }
+]

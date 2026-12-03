@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from radiologyai.analysis.types import AnalysisResult, Primitive
 from radiologyai.catalog.schema import CodedConcept, ExamType
+from radiologyai.persistence.security import Role
 from radiologyai.reporting.content import ReportContent
 
 __all__ = [
@@ -134,9 +135,6 @@ class MetricsOut(_Out):
 # --------------------------------------------------------------------------- #
 # Autenticação e usuários
 # --------------------------------------------------------------------------- #
-Role = Literal["admin", "physician", "technician", "viewer", "researcher"]
-
-
 class LoginIn(_In):
     username: str = Field(min_length=1, max_length=64)
     password: str = Field(min_length=1, max_length=1024)

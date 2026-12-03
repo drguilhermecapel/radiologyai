@@ -147,7 +147,10 @@ def evaluate(
         str, typer.Option("--dataset", help="nih-cxr14 (NLP) ou chexpert-valid (radiologistas)")
     ] = "nih-cxr14",
     manifest_path: Annotated[
-        Path | None, typer.Option("--manifest", help="CSV do manifest (gerado se omitido)")
+        Path | None, typer.Option("--manifest", help="Caminho de saída do manifest gerado")
+    ] = None,
+    input_manifest: Annotated[
+        Path | None, typer.Option("--input-manifest", help="CSV a conferir com o split oficial")
     ] = None,
     out: Annotated[Path, typer.Option("--out", help="Diretório de artefatos")] = Path(
         "artifacts/eval"
@@ -174,6 +177,7 @@ def evaluate(
             dataset=dataset,
             card_id=card_id,
             manifest_path=manifest_path,
+            input_manifest=input_manifest,
             device=device,
             seed=seed,
             n_bootstrap=bootstrap,

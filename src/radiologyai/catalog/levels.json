@@ -21,7 +21,9 @@
       "headline": null,
       "label": "atelectasis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:atelectasis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -36,7 +38,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.5604 < auroc_min 0.8; limite inferior do IC da AUROC 0.5339 < auroc_ci_low_min 0.75",
       "label": "atelectasis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:atelectasis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -51,7 +55,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6044 < auroc_min 0.8; limite inferior do IC da AUROC 0.5823 < auroc_ci_low_min 0.75",
       "label": "atelectasis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:atelectasis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -66,7 +72,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.5810 < auroc_min 0.8; limite inferior do IC da AUROC 0.5554 < auroc_ci_low_min 0.75",
       "label": "atelectasis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:atelectasis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -80,7 +88,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.7253 < auroc_min 0.8; limite inferior do IC da AUROC 0.6865 < auroc_ci_low_min 0.75",
       "label": "atelectasis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:atelectasis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -95,7 +105,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6449 < auroc_min 0.8; limite inferior do IC da AUROC 0.6239 < auroc_ci_low_min 0.75",
       "label": "atelectasis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:atelectasis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -122,7 +134,9 @@
       "headline": "C: auroc 0.861 [0.835, 0.883] · nih-cxr14 · n=12176",
       "label": "cardiomegaly",
       "level": "C",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:cardiomegaly:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "main"
@@ -137,7 +151,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6640 < auroc_min 0.8; limite inferior do IC da AUROC 0.6141 < auroc_ci_low_min 0.75",
       "label": "cardiomegaly",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:cardiomegaly:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -152,7 +168,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6363 < auroc_min 0.8; limite inferior do IC da AUROC 0.5934 < auroc_ci_low_min 0.75",
       "label": "cardiomegaly",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:cardiomegaly:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -167,7 +185,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6686 < auroc_min 0.8; limite inferior do IC da AUROC 0.6221 < auroc_ci_low_min 0.75",
       "label": "cardiomegaly",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:cardiomegaly:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -181,7 +201,9 @@
       "headline": "A: auroc 0.825 [0.786, 0.862] · openi · n=2027",
       "label": "cardiomegaly",
       "level": "A",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:cardiomegaly:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "main"
@@ -196,7 +218,9 @@
       "headline": "A: auroc 0.813 [0.783, 0.839] · nih-cxr14 · n=12176",
       "label": "cardiomegaly",
       "level": "A",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:cardiomegaly:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": false,
       "visibility": "main"
@@ -220,7 +244,9 @@
       "headline": null,
       "label": "consolidation",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:consolidation:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -234,7 +260,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6706 < auroc_min 0.8; limite inferior do IC da AUROC 0.6497 < auroc_ci_low_min 0.75",
       "label": "consolidation",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:consolidation:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -248,7 +276,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6318 < auroc_min 0.8; limite inferior do IC da AUROC 0.6079 < auroc_ci_low_min 0.75",
       "label": "consolidation",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:consolidation:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -262,7 +292,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6066 < auroc_min 0.8; limite inferior do IC da AUROC 0.5762 < auroc_ci_low_min 0.75",
       "label": "consolidation",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:consolidation:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -274,7 +306,9 @@
       "headline": null,
       "label": "consolidation",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:consolidation:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -288,7 +322,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6688 < auroc_min 0.8; limite inferior do IC da AUROC 0.6483 < auroc_ci_low_min 0.75",
       "label": "consolidation",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:consolidation:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -312,7 +348,9 @@
       "headline": null,
       "label": "emphysema",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:emphysema:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -326,7 +364,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.6362 < auroc_min 0.8; limite inferior do IC da AUROC 0.5728 < auroc_ci_low_min 0.75",
       "label": "emphysema",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:emphysema:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -341,7 +381,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6048 < auroc_min 0.8; limite inferior do IC da AUROC 0.5607 < auroc_ci_low_min 0.75",
       "label": "emphysema",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:emphysema:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -377,7 +419,9 @@
       "headline": null,
       "label": "fracture",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:fracture:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -391,7 +435,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.5332 < auroc_min 0.8; limite inferior do IC da AUROC 0.4639 < auroc_ci_low_min 0.75",
       "label": "fracture",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:fracture:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -405,7 +451,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.5028 < auroc_min 0.8; limite inferior do IC da AUROC 0.4209 < auroc_ci_low_min 0.75",
       "label": "fracture",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:fracture:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -419,7 +467,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.5830 < auroc_min 0.8; limite inferior do IC da AUROC 0.5093 < auroc_ci_low_min 0.75",
       "label": "fracture",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:fracture:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -433,7 +483,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.6554 < auroc_min 0.8; limite inferior do IC da AUROC 0.5753 < auroc_ci_low_min 0.75",
       "label": "fracture",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:fracture:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -558,7 +610,9 @@
       "headline": null,
       "label": "lung_lesion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:lung_lesion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -572,7 +626,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.5634 < auroc_min 0.8; limite inferior do IC da AUROC 0.5067 < auroc_ci_low_min 0.75",
       "label": "lung_lesion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:lung_lesion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -586,7 +642,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.5594 < auroc_min 0.8; limite inferior do IC da AUROC 0.5047 < auroc_ci_low_min 0.75",
       "label": "lung_lesion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:lung_lesion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -600,7 +658,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.5611 < auroc_min 0.8; limite inferior do IC da AUROC 0.5060 < auroc_ci_low_min 0.75",
       "label": "lung_lesion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:lung_lesion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -612,7 +672,9 @@
       "headline": null,
       "label": "mass",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:mass:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -624,7 +686,9 @@
       "headline": null,
       "label": "mass",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:mass:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -638,7 +702,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6187 < auroc_min 0.8; limite inferior do IC da AUROC 0.5795 < auroc_ci_low_min 0.75",
       "label": "mass",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:mass:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -662,7 +728,9 @@
       "headline": null,
       "label": "nodule",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:nodule:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -674,7 +742,9 @@
       "headline": null,
       "label": "nodule",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:nodule:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -688,7 +758,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6018 < auroc_min 0.8; limite inferior do IC da AUROC 0.5588 < auroc_ci_low_min 0.75",
       "label": "nodule",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:nodule:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -782,7 +854,9 @@
       "headline": "C: auroc 0.829 [0.782, 0.876] · openi · n=2027",
       "label": "pleural_effusion",
       "level": "C",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:pleural_effusion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "main"
@@ -797,7 +871,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6665 < auroc_min 0.8; limite inferior do IC da AUROC 0.6415 < auroc_ci_low_min 0.75",
       "label": "pleural_effusion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:pleural_effusion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -812,7 +888,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6960 < auroc_min 0.8; limite inferior do IC da AUROC 0.6752 < auroc_ci_low_min 0.75",
       "label": "pleural_effusion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:pleural_effusion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -827,7 +905,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.6898 < auroc_min 0.8; limite inferior do IC da AUROC 0.6670 < auroc_ci_low_min 0.75",
       "label": "pleural_effusion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:pleural_effusion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -841,7 +921,9 @@
       "headline": "refutado por medição própria em openi: AUROC 0.7750 < auroc_min 0.8; limite inferior do IC da AUROC 0.7166 < auroc_ci_low_min 0.75",
       "label": "pleural_effusion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:pleural_effusion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -856,7 +938,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.7496 < auroc_min 0.8; limite inferior do IC da AUROC 0.7300 < auroc_ci_low_min 0.75",
       "label": "pleural_effusion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:pleural_effusion:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -880,7 +964,9 @@
       "headline": null,
       "label": "pleural_thickening",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:pleural_thickening:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -892,7 +978,9 @@
       "headline": null,
       "label": "pleural_thickening",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:pleural_thickening:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -906,7 +994,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.5407 < auroc_min 0.8; limite inferior do IC da AUROC 0.5031 < auroc_ci_low_min 0.75",
       "label": "pleural_thickening",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:pleural_thickening:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -1022,7 +1112,9 @@
       "headline": null,
       "label": "pneumothorax",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:pneumothorax:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1037,7 +1129,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.6941 < auroc_min 0.8; limite inferior do IC da AUROC 0.6301 < auroc_ci_low_min 0.75",
       "label": "pneumothorax",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-chex:pneumothorax:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-chex",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -1052,7 +1146,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.6643 < auroc_min 0.8; limite inferior do IC da AUROC 0.6004 < auroc_ci_low_min 0.75",
       "label": "pneumothorax",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_ch:pneumothorax:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_ch",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -1067,7 +1163,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.7133 < auroc_min 0.8; limite inferior do IC da AUROC 0.6490 < auroc_ci_low_min 0.75",
       "label": "pneumothorax",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-mimic_nb:pneumothorax:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-mimic_nb",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -1079,7 +1177,9 @@
       "headline": null,
       "label": "pneumothorax",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:pneumothorax:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1094,7 +1194,9 @@
       "headline": "refutado por medição própria em nih-cxr14-google: AUROC 0.7480 < auroc_min 0.8; limite inferior do IC da AUROC 0.6947 < auroc_ci_low_min 0.75",
       "label": "pneumothorax",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:pneumothorax:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -1210,7 +1312,9 @@
       "headline": null,
       "label": "fibrosis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-all:fibrosis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-all",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1222,7 +1326,9 @@
       "headline": null,
       "label": "fibrosis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-nih:fibrosis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-nih",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1236,7 +1342,9 @@
       "headline": "refutado por medição própria em nih-cxr14: AUROC 0.4421 < auroc_min 0.8; limite inferior do IC da AUROC 0.3793 < auroc_ci_low_min 0.75",
       "label": "fibrosis",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "measured:chestx-det:xrv-densenet121-res224-pc:fibrosis:discrimination: medição exploratória (identificação de paciente indisponível; divisão e bootstrap por imagem); fora do cálculo"
+      ],
       "model_id": "xrv-densenet121-res224-pc",
       "refuted_by_measurement": true,
       "visibility": "research"
@@ -1359,11 +1467,13 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "ET",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1371,11 +1481,13 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "TC",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1383,11 +1495,13 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "WT",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1395,11 +1509,13 @@
     {
       "basis": [],
       "condition_id": "mr.white_matter_lesions",
-      "distributed": true,
+      "distributed": false,
       "headline": null,
       "label": "lesion",
       "level": "D",
-      "limited_by": [],
+      "limited_by": [
+        "manifesto 'lst-ai' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
       "model_id": "lst-ai",
       "refuted_by_measurement": false,
       "visibility": "research"
@@ -1502,6 +1618,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "12488b491dafccc8c2937a46739660cfb33c991f9a371f8ff4443cddad28e418",
+  "evidence_digest": "1aca297aa81b5e1429d259923fab8aec9a08111c4ab807cedbca92250afeaad3",
   "protocol_id": "2026-11-v1"
 }

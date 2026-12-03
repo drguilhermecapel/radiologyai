@@ -1,0 +1,290 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "nih-cxr14",
+      "padchest",
+      "chexpert",
+      "mimic-cxr",
+      "nih-cxr14-google",
+      "openi",
+      "rsna-pneumonia"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "n_missing_label_excluded": 0,
+    "plan_job": "xrv-densenet121-res224-all@chestx-det#emphysema",
+    "predictions_file": "xrv-densenet121-res224-all/chestx-det/evidence.parquet",
+    "predictions_sha256": "c8e14f7b04c32e48c08460d034dee5f11931e0c62a923bc185caac4297ffb28b",
+    "score_column": "y_score__emphysema"
+  },
+  "operating_points": [
+    {
+      "direction": "ge",
+      "evidence_ref": "chestx-det/measured/chestx-det/xrv-densenet121-res224-all/emphysema.json#report",
+      "name": "emphysema:rule_out",
+      "on": "logit",
+      "role": "rule_out",
+      "source": "protocolo 2026-11-v1: sensibilidade alvo 0.9 ajustado na metade de calibração de chestx-det",
+      "threshold": -5.6988959312438965
+    },
+    {
+      "direction": "ge",
+      "evidence_ref": "chestx-det/measured/chestx-det/xrv-densenet121-res224-all/emphysema.json#report",
+      "name": "emphysema:rule_in",
+      "on": "logit",
+      "role": "rule_in",
+      "source": "protocolo 2026-11-v1: especificidade alvo 0.9 ajustado na metade de calibração de chestx-det",
+      "threshold": -4.454448223114014
+    }
+  ],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "Limiares e temperatura ajustados na metade de calibração (1788 pacientes) e métricas reportadas na metade de teste (1788 pacientes), split determinístico por paciente.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster), estratificado por presença de positivo; B=2000, seed=20261124.",
+      "Pré-especificado em 2026-11-29 (scripts/predict_xr_chestxdet.py), antes de qualquer predição neste conjunto.",
+      "Referência: dois radiologistas anotam às cegas um do outro e o mais experiente (juiz) escolhe/acrescenta anotações (ChestX-Det10, arXiv 2006.10550v3, §2); para as 35 imagens e 3 classes acrescentadas no ChestX-Det o procedimento não foi conferido.",
+      "Negativo = classe não anotada na imagem (611 imagens sem nenhuma anotação contam como negativas em tudo); achados fora das 13 classes não são marcados. 'Diffuse Nodule' sem 'Nodule' fica ausente em nodule; sem Nodule/Mass, ausente em lung_lesion (lung_lesion = Nodule ou Mass). Calcification sem par: não entra.",
+      "Seleção enriquecida pelos autores (83% com algum achado): prevalências não representam a prática; VPP/VPN não generalizam.",
+      "Sem id de paciente (imagens renomeadas; NIH local só com o split de teste): cada imagem é tratada como um paciente, o que pode estreitar o IC. Sem idade, sexo nem incidência (o NIH tem PA e AP).",
+      "Portões de incidência e OOD não aplicados (como nas medições NIH/Open-i).",
+      "Pesos pc/chex/mimic escolhidos antes de qualquer medição no ChestX-Det; não houve comparação entre modelos neste conjunto.",
+      "Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia (linhagem comum: nih-cxr14)"
+    ],
+    "condition_id": "cxr.emphysema",
+    "dataset": "chestx-det",
+    "endpoint": "discrimination",
+    "failure_reasons": [
+      "AUROC 0.7934 < auroc_min 0.8",
+      "limite inferior do IC da AUROC 0.7435 < auroc_ci_low_min 0.75"
+    ],
+    "id": "measured:chestx-det:xrv-densenet121-res224-all:emphysema:discrimination",
+    "kind": "measured_external",
+    "label": "emphysema",
+    "leakage": "known",
+    "leakage_note": "dataset de avaliação compartilha linhagem com o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia (linhagem comum: nih-cxr14)",
+    "metrics": {
+      "auprc": {
+        "ci_high": 0.22514678477526257,
+        "ci_low": 0.133523943986753,
+        "value": 0.16832878428628223
+      },
+      "auroc": {
+        "ci_high": 0.8389267300506125,
+        "ci_low": 0.7435244312000379,
+        "value": 0.7934176650651746
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.011561216894694375,
+        "ci_low": 0.006241558520919397,
+        "value": 0.007488512172875533
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.043735626327817245,
+        "ci_low": 0.04289539629138721,
+        "value": 0.043318021955242494
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.6091954022988506,
+        "ci_low": 0.40229885057471265,
+        "value": 0.5057471264367817
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9159318048206937,
+        "ci_low": 0.8877131099353321,
+        "value": 0.9018224573780129
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9195402298850575,
+        "ci_low": 0.7701149425287356,
+        "value": 0.8505747126436781
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.5755437977660199,
+        "ci_low": 0.5296884185773074,
+        "value": 0.5526161081716637
+      }
+    },
+    "model_id": "xrv-densenet121-res224-all",
+    "n_positive": 87,
+    "n_total": 1788,
+    "passes_protocol": false,
+    "population": "ChestX-Det (Deepwise-AILab/ChestX-Det-Dataset; anotações Apache-2.0 do repositório): 3578 radiografias do NIH ChestX-ray14 (NIH Clinical Center, EUA) selecionadas pelos autores 'para cobrir a faixa de aparências' e anotadas em 13 achados; train (3025) + test (553) juntos; menos duplicatas exatas de pixel (selection.meta.json)",
+    "provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/medai-cache/aggregates/xrv-densenet121-res224-all-chestx-plan.yaml --out /workspace/scratch/medai-cache/aggregates/chestx-det --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-all@chestx-det#atelectasis' --job 'xrv-densenet121-res224-all@chestx-det#cardiomegaly' --job 'xrv-densenet121-res224-all@chestx-det#consolidation' --job 'xrv-densenet121-res224-all@chestx-det#emphysema' --job 'xrv-densenet121-res224-all@chestx-det#fibrosis' --job 'xrv-densenet121-res224-all@chestx-det#fracture' --job 'xrv-densenet121-res224-all@chestx-det#lung_lesion' --job 'xrv-densenet121-res224-all@chestx-det#mass' --job 'xrv-densenet121-res224-all@chestx-det#nodule' --job 'xrv-densenet121-res224-all@chestx-det#pleural_effusion' --job 'xrv-densenet121-res224-all@chestx-det#pleural_thickening' --job 'xrv-densenet121-res224-all@chestx-det#pneumothorax'",
+      "created_at": "2026-12-02T18:31:24.854489Z",
+      "dataset_id": "chestx-det",
+      "dataset_sha256": "ff960f2c6b8f80c29b4192199f74208ada198c4ae13d2468db3aa81efc173d2b",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "radiologist_adjudicated",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "known"
+  },
+  "report": {
+    "auprc": {
+      "ci_high": 0.22514678477526257,
+      "ci_low": 0.133523943986753,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.16832878428628223
+    },
+    "auroc": {
+      "ci_high": 0.8389267300506125,
+      "ci_low": 0.7435244312000379,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.7934176650651746
+    },
+    "calibration": {
+      "n_fit_samples": 1788,
+      "nll_after": 0.1668359584099853,
+      "nll_before": 0.22272571104811767,
+      "temperature": 1.7668500021819762
+    },
+    "calibration_error": null,
+    "ci_level": 0.95,
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster), estratificado por presença de positivo; B=2000, seed=20261124",
+    "counts": {
+      "n_images": 1788,
+      "n_neg": 1701,
+      "n_neg_patients": 1701,
+      "n_patients": 1788,
+      "n_pos": 87,
+      "n_pos_patients": 87
+    },
+    "ece_after": {
+      "ci_high": 0.011561216894694375,
+      "ci_low": 0.006241558520919397,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.007488512172875533
+    },
+    "ece_before": {
+      "ci_high": 0.043735626327817245,
+      "ci_low": 0.04289539629138721,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.043318021955242494
+    },
+    "label": "emphysema",
+    "operating_point_errors": [],
+    "prevalence": 0.04865771812080537,
+    "protocol_id": "2026-11-v1",
+    "rule_in": {
+      "calibration_sensitivity": 0.5747126436781609,
+      "calibration_specificity": 0.9000587889476779,
+      "npv": {
+        "ci_high": 0.9783989834815756,
+        "ci_low": 0.9672538922193705,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9727330374128091
+      },
+      "ppv": {
+        "ci_high": 0.2524271844660194,
+        "ci_low": 0.16817985893416929,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.20853080568720378
+      },
+      "role": "rule_in",
+      "score_scale": "logit",
+      "sensitivity": {
+        "ci_high": 0.6091954022988506,
+        "ci_low": 0.40229885057471265,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.5057471264367817
+      },
+      "specificity": {
+        "ci_high": 0.9159318048206937,
+        "ci_low": 0.8877131099353321,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9018224573780129
+      },
+      "target": 0.9,
+      "target_metric": "specificity",
+      "threshold": -4.454448223114014
+    },
+    "rule_out": {
+      "calibration_sensitivity": 0.9080459770114943,
+      "calibration_specificity": 0.5537918871252204,
+      "npv": {
+        "ci_high": 0.9926395203191687,
+        "ci_low": 0.9794238683127572,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9863588667366212
+      },
+      "ppv": {
+        "ci_high": 0.09658491871018085,
+        "ci_low": 0.0802465546942291,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.08862275449101796
+      },
+      "role": "rule_out",
+      "score_scale": "logit",
+      "sensitivity": {
+        "ci_high": 0.9195402298850575,
+        "ci_low": 0.7701149425287356,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.8505747126436781
+      },
+      "specificity": {
+        "ci_high": 0.5755437977660199,
+        "ci_low": 0.5296884185773074,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.5526161081716637
+      },
+      "target": 0.9,
+      "target_metric": "sensitivity",
+      "threshold": -5.6988959312438965
+    },
+    "score_scale": "logit",
+    "split": {
+      "calibration": {
+        "n_images": 1788,
+        "n_neg": 1701,
+        "n_neg_patients": 1701,
+        "n_patients": 1788,
+        "n_pos": 87,
+        "n_pos_patients": 87
+      },
+      "calibration_fraction": 0.5,
+      "method": "sha256(seed:patient_id), estratificado por paciente com positivo",
+      "seed": 20261124,
+      "test": {
+        "n_images": 1788,
+        "n_neg": 1701,
+        "n_neg_patients": 1701,
+        "n_patients": 1788,
+        "n_pos": 87,
+        "n_pos_patients": 87
+      }
+    },
+    "subgroups": [],
+    "subgroups_unavailable": [
+      "sex: subgrupo não avaliável: metadado ausente",
+      "age_band: subgrupo não avaliável: metadado ausente",
+      "view: subgrupo não avaliável: metadado ausente"
+    ]
+  }
+}

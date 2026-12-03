@@ -70,6 +70,20 @@ def test_copyleft_code_is_excluded(licence: str) -> None:
         _parse(license={"code": licence, "weights": "x", "commercial_use": "no"})
 
 
+def test_planned_copyleft_is_documentary_only() -> None:
+    planned = {
+        "status": "planned",
+        "planned_reason": "pesquisa externa",
+        "license": {"code": "AGPL-3.0", "weights": "CC BY-NC-SA", "commercial_use": "no"},
+        "adapter": None,
+        "route": "none",
+    }
+    assert _parse(**planned).effective_route == "none"
+    for change in ({"route": "research"}, {"adapter": "radiologyai.analysis.fake:Adapter"}):
+        with pytest.raises(ManifestError, match="GPL"):
+            _parse(**(planned | change))
+
+
 def test_lgpl_is_not_confused_with_gpl() -> None:
     assert _parse(license={"code": "LGPL-2.1", "weights": "x", "commercial_use": "yes"})
 

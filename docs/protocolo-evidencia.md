@@ -44,6 +44,9 @@ Abaixo disso o registro não é elegível para A nem C, qualquer que seja a esti
 Contagem por **paciente** quando o desfecho é por paciente; por imagem só quando cada paciente
 contribui uma imagem. Paciente **negativo** é o que não tem nenhuma imagem positiva: um paciente
 com imagens positivas e negativas conta só do lado positivo, nunca dos dois.
+Quando a mesma pessoa pode aparecer em mais de uma imagem e a identidade é desconhecida,
+a execução por imagem é exploratória. Seus agregados são preservados e o ledger registra a
+inelegibilidade para nível, refutação e pontos de operação.
 
 Estes mínimos foram desenhados para G1 (catálogo sobre dados públicos). Para G2 (validação
 externa brasileira) a proposta é 100 positivos e 100 negativos (ver
@@ -144,10 +147,10 @@ Shenzhen e FracAtlas → GRAZPEDWRI-DX
 os quatro datasets são `selection_data` de todas as sondas RAD-DINO. A busca de sobreposição
 possível consulta a linhagem dos **dois** lados (treino e avaliação).
 
-**Modelo distribuído.** Entrada de `levels.json` cujo modelo não tem manifesto, ou cujo manifesto
-não cobre os pesos medidos, recebe `distributed: false`, fica em D e fora de qualquer contagem do
-KPI. Manifesto com `visibility_default: research` (termo de uso ou dados de treino restringem o
-modelo ao modo pesquisa) também limita a entrada a D. O motivo fica em `limited_by`.
+**Modelo distribuído.** O KPI exige um manifesto `available` que cubra todos os hashes dos pesos
+medidos. Modelos planejados, aposentados ou sem manifesto aplicável recebem `distributed: false` e
+nível D. Manifesto com `visibility_default: research` também limita a entrada a D por termos de uso
+ou por dados de treino. O motivo fica em `limited_by`.
 
 Fatos verificados que este protocolo aplica:
 

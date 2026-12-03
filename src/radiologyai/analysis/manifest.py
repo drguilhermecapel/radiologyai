@@ -159,12 +159,6 @@ class License(_Strict):
     commercial_use: Literal["yes", "no", "unclear"]
     evidence: str | None = None  # onde a licença foi lida (URL / arquivo + citação)
 
-    @model_validator(mode="after")
-    def _no_copyleft_code(self) -> Self:
-        if re.search(r"\b(A?GPL)", self.code, re.I) and not re.search(r"\bLGPL", self.code, re.I):
-            raise ValueError("código GPL/AGPL é excluído por política do projeto")
-        return self
-
 
 class Applicability(_Strict):
     """Portão estático: exames, modalidades, tipos de imagem, incidências, população."""
@@ -312,6 +306,11 @@ class ModelManifest(_Strict):
             raise ValueError("modelo não pode depender de si mesmo")
         if self.task == "zero_shot" and (self.visibility_default == "main" or self.route == "main"):
             raise ValueError("modelos zero-shot são exclusivos do modo pesquisa")
+
+        if re.search(r"\bA?GPL", self.license.code, re.I) and (
+            self.status != "planned" or self.adapter or self.route != "none"
+        ):
+            raise ValueError("código GPL/AGPL é excluído por política do projeto")
 
         if self.status == "planned":
             if not self.planned_reason or not self.planned_reason.strip():

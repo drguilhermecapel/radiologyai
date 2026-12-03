@@ -89,11 +89,14 @@ def build_manifest(data_root: str | Path, *, split: str = "test") -> Manifest:
                 f"{list_file.name} não encontrado em {root}. "
                 "O split oficial é necessário: ele é disjunto por paciente."
             )
-        selected = {
+        entries = [
             line.strip()
             for line in list_file.read_text(encoding="utf-8").splitlines()
             if line.strip()
-        }
+        ]
+        selected = set(entries)
+        if len(selected) != len(entries):
+            raise EvaluationError(f"{list_file.name} contém identificadores duplicados")
     elif split != "all":
         raise EvaluationError(f"split desconhecido {split!r}; use test, train_val ou all")
 
@@ -120,6 +123,12 @@ def build_manifest(data_root: str | Path, *, split: str = "test") -> Manifest:
 
     if not rows:
         raise EvaluationError(f"nenhuma imagem encontrada para o split {split!r}")
+
+    image_ids = {row.image_id for row in rows}
+    if len(image_ids) != len(rows):
+        raise EvaluationError("metadados NIH contêm imagens duplicadas no split")
+    if selected is not None and image_ids != selected:
+        raise EvaluationError("metadados NIH incompletos para o split oficial")
 
     return Manifest(
         name="NIH ChestX-ray14",

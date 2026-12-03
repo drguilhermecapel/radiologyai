@@ -41,6 +41,7 @@ class DatasetInfo:
     key: str
     derived_from: tuple[str, ...] = ()
     note: str = ""
+    catalog_limit: str | None = None
 
 
 DATASETS: dict[str, DatasetInfo] = {
@@ -89,6 +90,9 @@ DATASETS: dict[str, DatasetInfo] = {
             "ChestX-Det (Deepwise): 3578 imagens do NIH ChestX-ray14 renomeadas, caixas e "
             "polígonos de 13 achados por 3 radiologistas "
             "(github Deepwise-AILab/ChestX-Det-Dataset)",
+            catalog_limit=(
+                "identificação de paciente indisponível; divisão e bootstrap por imagem"
+            ),
         ),
         DatasetInfo(
             "tbx11k",
@@ -217,6 +221,12 @@ def _require(key: str) -> DatasetInfo:
             "radiologyai.evidence.leakage.DATASETS com a sua linhagem — vazamento "
             "nunca é presumido ausente para um dataset sem linhagem declarada."
         ) from None
+
+
+def catalog_limit(key: str | None) -> str | None:
+    """Limitação da coorte que impede usar seus resultados no catálogo."""
+    dataset = DATASETS.get(key) if key is not None else None
+    return dataset.catalog_limit if dataset is not None else None
 
 
 def lineage(key: str) -> frozenset[str]:

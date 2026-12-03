@@ -55,10 +55,9 @@ se divergir):
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 0 | 0 | 0 | 2 | 1 |
-| `mr` | 0 | 0 | 0 | 2 | 0 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 2 | 0 | 2 | 28 | 18 |
+| **Todas** | 2 | 0 | 2 | 26 | 18 |
 <!-- kpi-levels:fim -->
 
 Os registros medidos foram gerados a partir de um commit, sem código sujo. Resultado: **A** para
@@ -69,7 +68,7 @@ Open-i, `evidence/measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json`, 0
 (`evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json`, AUROC 0,872
 [0,848; 0,894], rótulo adjudicado); **C** para tuberculose (`xr-probe-tb`, hold-out interno);
 fratura, câncer de mama em mamografia e 13 condições de tórax **refutadas** em todos os modelos
-medidos (a coluna "Refutadas" do KPI conta 14 em `cxr` porque inclui a cardiomegalia, A com `pc` e
+medidos (a coluna "Refutadas" do KPI conta 15 em `cxr` porque inclui a cardiomegalia, A com `pc` e
 refutada com `chex` e `mimic_*`)
 (`evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json`,
 `evidence/measured/cmmd/mammoscreen/malignancy.json`). Nenhuma condição em B (o B de derrame pericárdico foi retratado; ver HONEST_STATUS). Detalhe em [HONEST_STATUS.md](HONEST_STATUS.md).
@@ -94,7 +93,7 @@ O código legado (v1) foi removido da árvore e continua recuperável no histór
 | API FastAPI — gate de escopo por HTTP, sem métrica fabricada | funcional, testada |
 | Catálogo de condições: esquema, regra de nível, protocolo pré-registrado | funcional, testado; 63 condições em `conditions.yaml`, níveis em `levels.json` (KPI acima) |
 | Camada de análise multimodal (`src/radiologyai/analysis/`) — manifestos por modelo, adaptadores RX/TC/RM/MG/US/eco, biomarcadores de TC com pré-condições, sondas lineares | código presente, verificação em andamento; inventário de modelos em [`MODEL_LICENSES.md`](MODEL_LICENSES.md) |
-| Fábrica de evidência (`src/radiologyai/evidence/`) — predições → medição → registro com proveniência → `levels.json` | 98 registros em `evidence/measured/` (aprovados, reprovados e não elegíveis; desfecho de cada item em `evidence/measured/ledger.yaml`), medidos a partir de commit limpo |
+| Fábrica de evidência (`src/radiologyai/evidence/`) — predições → medição → registro com proveniência → `levels.json` | 535 itens no plano, 224 registros medidos, 5 exclusões e 306 pendências. Resultados e motivos em `evidence/measured/ledger.yaml` |
 | Plataforma web (API, banco, fila, laudo preliminar PDF/DICOM SR/FHIR, assinatura vinculada ao hash, RBAC, DICOMweb, frontend) | código presente, verificação em andamento |
 | **Modelo próprio treinado** | **nenhum de ponta a ponta**; sondas lineares sobre RAD-DINO e BiomedCLIP congelados (TB, fratura, achados de punho, lesão mamária e hepática em US, esteatose), medidas sob o protocolo — nenhuma em medição externa limpa aprovada; fratura reprovada no GRAZPEDWRI-DX (ver HONEST_STATUS.md) |
 | **Validação clínica** | **nenhuma** |

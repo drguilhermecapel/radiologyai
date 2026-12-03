@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import zipfile
+from argparse import Namespace
 from pathlib import Path
 from types import ModuleType
 
@@ -117,6 +119,39 @@ def test_safe_extract_only_wanted_pngs(tmp_path: Path) -> None:
     assert sorted(p.name for p in target.iterdir()) == ["1.png"]
     assert (target / "1.png").read_bytes() == b"a"
     assert not (tmp_path / "evil").exists()
+
+
+def test_download_checks_cached_sources_before_extracting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    meta, zips = tmp_path / "meta", tmp_path / "zips"
+    meta.mkdir()
+    zips.mkdir()
+    digests, sizes = {}, {}
+    for i, split in enumerate(mod.SPLITS):
+        annotation = meta / f"ChestX_Det_{split}.json"
+        archive = zips / f"{split}_data.zip"
+        annotation.write_text(json.dumps([{"file_name": f"{i}.png", "syms": []}]))
+        with zipfile.ZipFile(archive, "w") as out:
+            out.writestr(f"{i}.png", b"test")
+        digests.update(
+            {
+                path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in [annotation, archive]
+            }
+        )
+        sizes[archive.name] = archive.stat().st_size
+    monkeypatch.setattr(mod, "SOURCE_SHA256", digests)
+    monkeypatch.setattr(mod, "ZIP_SIZE", sizes)
+    archive = zips / "train_data.zip"
+    contents = archive.read_bytes()
+    archive.write_bytes(contents.replace(b"test", b"fail"))
+    with pytest.raises(SystemExit, match="SHA-256 difere"):
+        mod.cmd_download(Namespace(dest=tmp_path))
+    assert not (tmp_path / "images").exists()
+    archive.write_bytes(contents)
+    assert mod.cmd_download(Namespace(dest=tmp_path)) == 0
+    assert (tmp_path / "images" / "train" / "0.png").read_bytes() == b"test"
 
 
 def test_pairs_are_only_direct_labels() -> None:

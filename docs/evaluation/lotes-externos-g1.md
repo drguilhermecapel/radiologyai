@@ -1,0 +1,86 @@
+# Coortes candidatas à expansão do G1
+
+Avaliação de fontes públicas de 2 de dezembro de 2026. A [cobertura calculada](cobertura-g1.md)
+mostra os pares e as coortes já declarados. A independência de cada candidato depende do confronto
+com os dados de treino, seleção e validação do checkpoint exato.
+
+| Modalidade e saída | Referência e condição para avaliar |
+|---|---|
+| RX · múltiplas saídas torácicas | VinDr-CXR cobre o maior número de condições abaixo de B entre os lotes declarados. CheXpert e MIMIC têm pares adicionais. Esses lotes exigem acesso formal. A decisão de opacidade continua suspensa até o desempate. [Ordem dos lotes](cobertura-g1.md) · [Acesso](../access/README.md) |
+| Mamografia · malignidade e densidade | O CDD-CESM cobre quatro pares declarados em duas condições. Usar o pacote oficial TCIA e somente imagens de baixa energia. Preservar os lados e as referências próprias de cada desfecho. A população é diagnóstica. [Datasheet](../datasheets/cdd-cesm.md) |
+| TC · `pleural_effusion` | PleThora tem máscaras de derrame pleural revisadas por radiologista e TC pareada da coorte NSCLC-Radiomics. Verificar a atribuição de presença ou ausência, o pareamento das séries e a afim. Conferir a linhagem com os 600 exames publicados para a tarefa `pleural_pericard_effusion`, incluindo a rede de recorte. A saída pericárdica requer outra referência. [PleThora](https://www.cancerimagingarchive.net/analysis-result/plethora/) · [Treino publicado](https://zenodo.org/records/20272295) |
+| TC · `lung_nodule`, `liver_lesion` e `liver_tumor` | LNDb tem 294 exames de um centro português com anotações de radiologistas, sob licença não comercial. Cotejar o split anotado com o treino do checkpoint. Colorectal-Liver-Metastases tem TC portal, histologia e máscaras por lesão de 197 pacientes operados. É candidata a avaliar a segmentação das duas saídas hepáticas no mesmo lote. Especificidade e outros tipos de lesão exigem outra amostra. [LNDb v4](https://zenodo.org/records/8348419) · [Coleção de metástases](https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/) |
+| Ultrassom · `breast_lesion_malignant` | BUS-BRA e BrEaST-Lesions-USG já forneceram medições com caixas derivadas das máscaras. Uma medição independente requer novas caixas de leitores cegos à referência e verificação de sobreposição com o pré-treino BiomedCLIP. Agrupar por paciente, estratificar biópsia e seguimento e esclarecer os termos dos pesos e do treino BUSI antes de ampliar a indicação. [BUS-BRA](../datasheets/bus-bra.md) · [BrEaST](../datasheets/breast-lesions-usg.md) · [BUSI](../datasheets/busi.md) |
+| Ultrassom · `liver_steatosis` | A coorte saudita usa graus de esteatose vinculados a biópsia e vem de centros distintos do estudo Byra. O arquivo público omite identificadores de pacientes. Obter identificadores codificados ou uma partição por paciente antes da pré-especificação. A saída de malignidade hepática ainda precisa de confirmação por caso e região marcada sem acesso à referência. [Coorte saudita](https://pmc.ncbi.nlm.nih.gov/articles/PMC11774810/) · [Treino Byra](../datasheets/byra-fatty-liver.md) |
+| RM · `ET`, `TC`, `WT` e `lesion` | Para glioma, o bundle MONAI foi treinado no BraTS 2018. Verificar uma partição posterior de exames pré-tratamento, caso a caso, com as quatro sequências e máscaras equivalentes. MSSEG-1, Ljubljana e ISBI 2015 constam na avaliação dos autores do LST-AI. O MSSEG-II rotula lesões novas, enquanto o desfecho proposto exige máscaras de carga lesional total. Os dois modelos ainda exigem adaptador, pesos verificados e validação do pré-processamento. [Bundle MONAI](https://huggingface.co/MONAI/brats_mri_segmentation) · [LST-AI](https://pmc.ncbi.nlm.nih.gov/articles/PMC11088188/) · [MSSEG-II](https://github.com/Inria-Empenn/lesion-segmentation-challenge-miccai21/blob/master/DATASET.md) |
+| Ecocardiografia · `lv_ef` e estenose aórtica | A extensão MIMIC-IV-ECHO A4C oferece cine DICOM e referência volumétrica sob acesso credenciado. Verificar espaçamento, idade, linhagem e adequação da referência ao Simpson monoplanar. Caixas e quadros ED/ES devem vir de leitores cegos à referência. EchoNet-Dynamic distribui 112 × 112 pixels, abaixo do mínimo no manifesto atual. TMED-2 tem diagnóstico de estenose aórtica em 599 estudos, com imagens estáticas e sem Doppler. Ainda falta uma saída de modelo adequada à sua entrada. [PhysioNet](https://doi.org/10.13026/713s-z339) · [EchoNet-Dynamic](https://echonet.github.io/dynamic/) · [TMED-2](https://tmed.cs.tufts.edu/tmed_v2.html) |
+
+Antes da primeira inferência de cada novo par, fixar no plano os hashes, as condições de
+aquisição, a unidade de análise, as exclusões, os mínimos de suporte, os pontos de operação,
+a análise e as permissões de publicação. Um lote pode cobrir vários pares, com vereditos e
+intervalos calculados por condição.
+
+## Desempate de opacidade pulmonar
+
+Os itens `xrv-densenet121-res224-mimic_nb@chexpert-test#lung_opacity` e
+`xrv-densenet121-res224-mimic_ch@chexpert-test#lung_opacity` já foram pré-especificados.
+O teste oficial do CheXpert fornece referência por cinco radiologistas e é externo
+ao treino desses dois modelos. Os itens do CheXpert para os modelos `chex` e `all`
+têm sobreposição conhecida. A anotação de laudos do MIMIC pode complementar a análise
+do modelo `chex`. Para decidir sobre a transferência dos modelos `chex` e `all`,
+segue pendente uma coorte de imagens lidas e adjudicadas por radiologistas com a
+mesma definição de opacidade e independente de cada treino. O rótulo do VinDr é
+mais estreito. O nível A retrospectivo e a suspensão da decisão permanecem
+registrados. [Plano](../../evidence/measured/plan.yaml) · [Suspensão](../../evidence/decision_holds.yaml)
+
+## Ecocardiografia com o PanEcho
+
+O titular publica o código sob AGPL-3.0 e os pesos v1.0 sob CC BY-NC-SA 4.0. O ativo
+`panecho.pt` baixado do release v1.0 tem 505.054.604 bytes e SHA-256
+`896a279d2e5d669dd762adb2077e948ec38087006d2b4001657b87a132e2da35`.
+A revisão das tarefas e da licença é `836c46ef6bc4eace50b7dc36704ecef2d33affde`.
+A tabela e os tensores do release contêm 40 chaves de saída. O artigo relata 39 tarefas.
+A avaliação proposta é de pesquisa não comercial, em executor separado do pacote.
+[Licenças](https://github.com/CarDS-Yale/PanEcho/blob/836c46ef6bc4eace50b7dc36704ecef2d33affde/LICENSES.md) · [Release](https://github.com/CarDS-Yale/PanEcho/releases/tag/v1.0) · [Tarefas](https://github.com/CarDS-Yale/PanEcho/blob/836c46ef6bc4eace50b7dc36704ecef2d33affde/content/tasks.md)
+
+O teste técnico offline carregou todos os tensores em modo estrito nas classes originais
+`FrameTransformer` e `MultiTaskModel`. Em um clipe sintético de 16 quadros de 224 × 224
+pixels, as 40 saídas foram finitas e corresponderam às chaves da tabela. Para repetir,
+inicializar a ConvNeXt Tiny sem pesos auxiliares, construir as tarefas a partir de
+`content/tasks.md`, carregar o checkpoint verificado com `weights_only=True` e executar
+em modo `eval`. A acurácia clínica ainda depende de imagens e referências da coorte.
+[Resultado técnico](../../reports/reproduction/panecho-smoke.json)
+
+O lote candidato é o subconjunto DICOM do MIMIC-IV-Echo 1.0.1 (7.228 exames de 4.572
+pacientes). O BIDMC é uma origem diferente do treino declarado no Yale New Haven Health
+System. Conferir as demais coortes dos autores e a sobreposição por paciente. A
+PhysioNet exige acesso credenciado. A vinculação entre DICOM e medida estruturada
+está publicada, com laudo quando disponível. A disponibilidade e o suporte das
+referências abaixo precisam ser conferidos antes de registrar cada par no plano.
+[Coorte e termos](https://physionet.org/content/mimic-iv-echo/1.0.1/) · [Artigo](https://doi.org/10.1001/jama.2025.8731)
+
+| Condição do catálogo | Saída publicada | Referência a confirmar |
+|---|---|---|
+| `echo.reduced_lvef` | `EF`, `LVSystolicFunction` | FE de Simpson e grau sistólico. Fixar qual é o desfecho primário. |
+| `echo.aortic_stenosis` | `AVStenosis`, `AVPkVel(m\|s)` | Grau integrado pelo cardiologista, com Doppler espectral. A primeira classe combina estenose leve e moderada. |
+| `echo.aortic_regurgitation` | `AVRegurg` | Grau por Doppler e leitura integrada. Preservar o agrupamento "ausente ou traço". |
+| `echo.mitral_regurgitation` | `MVRegurgitation` | Grau por Doppler e leitura integrada. |
+| `echo.tricuspid_regurgitation` | `TVRegurgitation` | Grau por Doppler e leitura integrada. |
+| `echo.mitral_stenosis` | `MVStenosis` | Leitura clínica com área valvar e gradiente médio. A saída agrupa os graus positivos. |
+| `echo.pericardial_effusion` | `pericardial-effusion` | Leitura do derrame por grau. Verificar a definição de traço antes de construir os negativos. |
+| `echo.rv_systolic_dysfunction` | `RVSystolicFunction`, `TAPSE`, `RVSVel` | Leitura integrada do VD. Comparar TAPSE e S’ com suas medidas próprias. |
+| `echo.rv_dilation` | `RVSize`, `RVIDd` | Grau e dimensão diastólica do VD na aquisição prevista. |
+| `echo.la_dilation` | `LASize`, `LAVol` | Volume indexado e grau do AE. Confirmar unidade e área de superfície corporal. |
+| `echo.ra_dilation` | `RASize`, `RADimensionM-L(cm)` | Grau do AD e dimensão no plano correspondente. |
+| `echo.bicuspid_aortic_valve` | `AVStructure` | Morfologia valvar confirmada, com resolução de discordâncias. |
+| `echo.aortic_root_dilation` | `AORoot` em cm | Medida por local anatômico e regra de dilatação apropriada à aquisição e à indexação. |
+| `echo.diastolic_dysfunction` | `LVDiastolicFunction`, `E\|EAvg` | Grau diastólico do laudo. A saída reúne grau leve e indeterminado. |
+| `echo.elevated_pa_pressure` | `RVSP` como medida candidata | Pressão estimada com Doppler. Conversão em desfecho depende da ausência de obstrução da via de saída do VD e de referência adequada. |
+| `echo.mitral_annular_calcification` | Saída direta a identificar | Leitura morfológica do anel mitral. |
+| `echo.dilated_ivc` | Saída direta a identificar | Diâmetro e aquisição respiratória da VCI. `RAP-8-or-higher` mede outra grandeza. |
+
+A pré-especificação deve fixar seleção de clipes, agrupamento por exame e paciente,
+atribuição de rótulos indeterminados, mínimos de suporte e análise por condição.
+Integrar os arquivos de pesos conferidos em ambiente offline e carregar somente tensores.
+O carregador demonstrativo do titular consulta uma tabela em pickle remoto. A tabela de
+tarefas em texto fornece o esquema local para conferir as saídas.

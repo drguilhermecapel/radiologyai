@@ -1,0 +1,368 @@
+[
+  {
+    "counts_match": true,
+    "dataset_hash_match": true,
+    "historical_metrics": {
+      "auprc": {
+        "ci_high": 0.9241545573305407,
+        "ci_low": 0.876704650225892,
+        "value": 0.9026003567134131
+      },
+      "auroc": {
+        "ci_high": 0.8939065316011798,
+        "ci_low": 0.8476607634077433,
+        "value": 0.8721206375005643
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.10817012386364608,
+        "ci_low": 0.06529622677213251,
+        "value": 0.08003183466870856
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.10328174318514455,
+        "ci_low": 0.06165467158749341,
+        "value": 0.07392219779656134
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.7074231208896666,
+        "ci_low": 0.6142843766720172,
+        "value": 0.6616822429906543
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9303966028512227,
+        "ci_low": 0.874686389603251,
+        "value": 0.9033816425120773
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9097119929295129,
+        "ci_low": 0.8470344248429678,
+        "value": 0.8803738317757009
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6609336609336609,
+        "ci_low": 0.5583097080683473,
+        "value": 0.6111111111111112
+      }
+    },
+    "historical_predictions_sha256": "13b0d5076c4c921aa413d1143547d039a37cf69cdb412057799d2a9769dc2996",
+    "historical_provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-chex@nih-google-adjudicated#lung_opacity",
+      "created_at": "2026-11-28T19:11:16.915074Z",
+      "dataset_id": "nih-cxr14-google",
+      "dataset_sha256": "ccaf567a8825f1cf36ad5cea5245b70d4d4a83a82030f1e1cce714bda10ca01c",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "1a914ae802170187a4852e594708206c12468eeeefd66aa4e8e26141649d61a4"
+      }
+    },
+    "metrics_and_intervals_match": false,
+    "path": "measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json",
+    "predictions_hash_match": false,
+    "record": "measured:nih-cxr14-google:xrv-densenet121-res224-chex:lung_opacity:discrimination",
+    "record_id_match": true,
+    "reproduced_metrics": {
+      "auprc": {
+        "ci_high": 0.9241545573305407,
+        "ci_low": 0.876704650225892,
+        "value": 0.9026003567134131
+      },
+      "auroc": {
+        "ci_high": 0.8939065316011798,
+        "ci_low": 0.8476607634077433,
+        "value": 0.8721206375005643
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.10817012391907094,
+        "ci_low": 0.06529622656852324,
+        "value": 0.08003183478474679
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.10328174366777383,
+        "ci_low": 0.06165467221134319,
+        "value": 0.07392219816835201
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.7074231208896666,
+        "ci_low": 0.6142843766720172,
+        "value": 0.6616822429906543
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9303966028512227,
+        "ci_low": 0.874686389603251,
+        "value": 0.9033816425120773
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9097119929295129,
+        "ci_low": 0.8470344248429678,
+        "value": 0.8803738317757009
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6609336609336609,
+        "ci_low": 0.5583097080683473,
+        "value": 0.6111111111111112
+      }
+    },
+    "reproduced_predictions_sha256": "e62f6304e0f0654bd5fcf82ad89f10e1c7ef9ecaf90fd2d98f7dd366ea464810",
+    "reproduced_provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/radiologyai-verify/evidence/measured/plan.yaml --out /workspace/scratch/medai-cache/aggregates/historical --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-chex@nih-google-adjudicated#lung_opacity' --job 'xrv-densenet121-res224-mimic_ch@nih-google-adjudicated#lung_opacity' --job 'xrv-densenet121-res224-mimic_nb@nih-google-adjudicated#lung_opacity'",
+      "created_at": "2026-12-02T17:16:52.148186Z",
+      "dataset_id": "nih-cxr14-google",
+      "dataset_sha256": "ccaf567a8825f1cf36ad5cea5245b70d4d4a83a82030f1e1cce714bda10ca01c",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "1a914ae802170187a4852e594708206c12468eeeefd66aa4e8e26141649d61a4"
+      }
+    },
+    "status": "divergencia",
+    "verdict_match": true,
+    "weights_hash_match": true
+  },
+  {
+    "counts_match": true,
+    "dataset_hash_match": true,
+    "historical_metrics": {
+      "auprc": {
+        "ci_high": 0.8985007377526493,
+        "ci_low": 0.8346203456108456,
+        "value": 0.8683704866000437
+      },
+      "auroc": {
+        "ci_high": 0.8816123214523647,
+        "ci_low": 0.8303330883386707,
+        "value": 0.8564495011061447
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.24360852121813076,
+        "ci_low": 0.18176955459565564,
+        "value": 0.21169228995219647
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.264055245465181,
+        "ci_low": 0.20838058332205475,
+        "value": 0.23635232800000616
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.5782742358248804,
+        "ci_low": 0.4704665823022122,
+        "value": 0.525233644859813
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9484542118351481,
+        "ci_low": 0.9010146001909836,
+        "value": 0.9251207729468599
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9280757853937168,
+        "ci_low": 0.8754646840148699,
+        "value": 0.902803738317757
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6633219036358261,
+        "ci_low": 0.563634183562241,
+        "value": 0.6135265700483091
+      }
+    },
+    "historical_predictions_sha256": "aa793c390e90c6f94a7161105af0722f12eeb4237204a1a97ac400f32e34e41d",
+    "historical_provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-mimic_ch@nih-google-adjudicated#lung_opacity",
+      "created_at": "2026-11-28T19:13:36.760889Z",
+      "dataset_id": "nih-cxr14-google",
+      "dataset_sha256": "ccaf567a8825f1cf36ad5cea5245b70d4d4a83a82030f1e1cce714bda10ca01c",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "23b13a04459684ffa41247d068207a7657b4e1b4dec2b02431f5026bd75b1189"
+      }
+    },
+    "metrics_and_intervals_match": false,
+    "path": "measured/nih-cxr14-google/xrv-densenet121-res224-mimic_ch/lung_opacity.json",
+    "predictions_hash_match": false,
+    "record": "measured:nih-cxr14-google:xrv-densenet121-res224-mimic_ch:lung_opacity:discrimination",
+    "record_id_match": true,
+    "reproduced_metrics": {
+      "auprc": {
+        "ci_high": 0.8985007377526493,
+        "ci_low": 0.8346203456108456,
+        "value": 0.8683704866000437
+      },
+      "auroc": {
+        "ci_high": 0.8816123214523647,
+        "ci_low": 0.8303330883386707,
+        "value": 0.8564495011061447
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.243608520754187,
+        "ci_low": 0.18176955455660238,
+        "value": 0.21169228964155168
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.2640552456523804,
+        "ci_low": 0.20838058337302684,
+        "value": 0.23635232787187901
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.5782742358248804,
+        "ci_low": 0.4704665823022122,
+        "value": 0.525233644859813
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9484542118351481,
+        "ci_low": 0.9010146001909836,
+        "value": 0.9251207729468599
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9280757853937168,
+        "ci_low": 0.8754646840148699,
+        "value": 0.902803738317757
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6633219036358261,
+        "ci_low": 0.563634183562241,
+        "value": 0.6135265700483091
+      }
+    },
+    "reproduced_predictions_sha256": "938768541ebf6ba28970b9e7eab7612a530962e2c76412f0521d145ad0aed04a",
+    "reproduced_provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/radiologyai-verify/evidence/measured/plan.yaml --out /workspace/scratch/medai-cache/aggregates/historical --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-chex@nih-google-adjudicated#lung_opacity' --job 'xrv-densenet121-res224-mimic_ch@nih-google-adjudicated#lung_opacity' --job 'xrv-densenet121-res224-mimic_nb@nih-google-adjudicated#lung_opacity'",
+      "created_at": "2026-12-02T17:16:58.051280Z",
+      "dataset_id": "nih-cxr14-google",
+      "dataset_sha256": "ccaf567a8825f1cf36ad5cea5245b70d4d4a83a82030f1e1cce714bda10ca01c",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "23b13a04459684ffa41247d068207a7657b4e1b4dec2b02431f5026bd75b1189"
+      }
+    },
+    "status": "divergencia",
+    "verdict_match": true,
+    "weights_hash_match": true
+  },
+  {
+    "counts_match": true,
+    "dataset_hash_match": true,
+    "historical_metrics": {
+      "auprc": {
+        "ci_high": 0.8979722722608745,
+        "ci_low": 0.8305607041349269,
+        "value": 0.8674727513231947
+      },
+      "auroc": {
+        "ci_high": 0.8745052094614664,
+        "ci_low": 0.8191106187718812,
+        "value": 0.8475010158472166
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.1917509351141221,
+        "ci_low": 0.13818397437806565,
+        "value": 0.1626193501987388
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.1998164798028228,
+        "ci_low": 0.1444830794610215,
+        "value": 0.17172455559835095
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.668979329887798,
+        "ci_low": 0.56438319000819,
+        "value": 0.6186915887850467
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9034524304113004,
+        "ci_low": 0.8337461819265439,
+        "value": 0.8695652173913043
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9220291444190185,
+        "ci_low": 0.8546753132866556,
+        "value": 0.8897196261682243
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6556653766527079,
+        "ci_low": 0.5558074935400518,
+        "value": 0.606280193236715
+      }
+    },
+    "historical_predictions_sha256": "4158b816013f9f39229b87d0f3e3eb71b46407805752395e9ca54254b9678146",
+    "historical_provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-densenet121-res224-mimic_nb@nih-google-adjudicated#lung_opacity",
+      "created_at": "2026-11-28T19:12:25.063676Z",
+      "dataset_id": "nih-cxr14-google",
+      "dataset_sha256": "ccaf567a8825f1cf36ad5cea5245b70d4d4a83a82030f1e1cce714bda10ca01c",
+      "git_sha": "3ee17eca911425e3021dfd4d7fe44be7bd0e23af",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a15dc8e9d0880d7b8184b450f03c5c0204897fa0d9ac3a3a5c638038028a65e5"
+      }
+    },
+    "metrics_and_intervals_match": false,
+    "path": "measured/nih-cxr14-google/xrv-densenet121-res224-mimic_nb/lung_opacity.json",
+    "predictions_hash_match": false,
+    "record": "measured:nih-cxr14-google:xrv-densenet121-res224-mimic_nb:lung_opacity:discrimination",
+    "record_id_match": true,
+    "reproduced_metrics": {
+      "auprc": {
+        "ci_high": 0.8979722722608745,
+        "ci_low": 0.8305607041349269,
+        "value": 0.8674727513231947
+      },
+      "auroc": {
+        "ci_high": 0.8745052094614664,
+        "ci_low": 0.8191106187718812,
+        "value": 0.8475010158472166
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.19175093518068176,
+        "ci_low": 0.1381839743657501,
+        "value": 0.16261935039611586
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.19981647969445665,
+        "ci_low": 0.14448307945530414,
+        "value": 0.17172455582529927
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.668979329887798,
+        "ci_low": 0.56438319000819,
+        "value": 0.6186915887850467
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.9034524304113004,
+        "ci_low": 0.8337461819265439,
+        "value": 0.8695652173913043
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9220291444190185,
+        "ci_low": 0.8546753132866556,
+        "value": 0.8897196261682243
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.6556653766527079,
+        "ci_low": 0.5558074935400518,
+        "value": 0.606280193236715
+      }
+    },
+    "reproduced_predictions_sha256": "2855ce54872d370fa866b5c4ab18acdbe3a2cb08127a9fa6d0c085c08bd86b0a",
+    "reproduced_provenance": {
+      "command": "evidence_run.py --plan /workspace/scratch/radiologyai-verify/evidence/measured/plan.yaml --out /workspace/scratch/medai-cache/aggregates/historical --cache-root /workspace/scratch/medai-cache --job 'xrv-densenet121-res224-chex@nih-google-adjudicated#lung_opacity' --job 'xrv-densenet121-res224-mimic_ch@nih-google-adjudicated#lung_opacity' --job 'xrv-densenet121-res224-mimic_nb@nih-google-adjudicated#lung_opacity'",
+      "created_at": "2026-12-02T17:16:55.247550Z",
+      "dataset_id": "nih-cxr14-google",
+      "dataset_sha256": "ccaf567a8825f1cf36ad5cea5245b70d4d4a83a82030f1e1cce714bda10ca01c",
+      "git_sha": "9c557413111a717daa24f3f8e24e0cc7232725f4",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt": "a15dc8e9d0880d7b8184b450f03c5c0204897fa0d9ac3a3a5c638038028a65e5"
+      }
+    },
+    "status": "divergencia",
+    "verdict_match": true,
+    "weights_hash_match": true
+  }
+]

@@ -23,7 +23,7 @@ codificador nem no ajuste da sonda, e o modelo medido (`xr-probe-tb`) é o distr
 
 | Campo | Valor |
 |---|---|
-| Fonte | Google Drive `1r-oNYTPiPCOUzSjChjCIYTdkjBTugqxR` (`TBX11K.zip`, 3.306.757.175 bytes, sha256 em `zips/TBX11K.zip.sha256` do cache; zip apagado após extração) |
+| Fonte | Google Drive `1r-oNYTPiPCOUzSjChjCIYTdkjBTugqxR` (`TBX11K.zip`, 3.306.757.175 bytes, SHA-256 `890d309b7ecaead989f527ff6eb756194cd89200cbe71c7287d1895ef0b2beab` confirmado no download oficial em 2 de dezembro de 2026; zip apagado após extração) |
 | Licença | CC BY 4.0 — página https://mmcheng.net/tb/ (consultada em 2026-11-29): "This dataset belongs to the Media Computing Lab at Nankai University and is licensed under a Creative Commons Attribution" (link para `creativecommons.org/licenses/by/4.0/legalcode`); o README do arquivo não traz licença |
 | Citação | Liu Y, Wu Y-H, Ban Y, Wang H, Cheng M-M. *Rethinking Computer-aided Tuberculosis Diagnosis*. CVPR 2020, p. 2646-2655 |
 
@@ -62,6 +62,18 @@ codificador nem no ajuste da sonda, e o modelo medido (`xr-probe-tb`) é o distr
 Seleção final: **8274 imagens** — TB 800 (ativa 630, latente 139, ativa+latente 30, sem caixa 1:
 `tb1199`, na pasta `tb/` sem objeto no XML, conta como TB pela regra da pasta); não TB 7474
 (saudável 3800, doente sem TB 3674). Train 6499, val 1775.
+
+Em 2 de dezembro de 2026, a seleção foi repetida com o arquivo oficial e as fontes NLM. Conferiram as 126 remoções, os 8.274 casos restantes e os 400 controles positivos. A comparação de sobreposição encontrou zero imagens do trainval no limiar de 0,99. As contagens descrevem a referência antes da inferência.
+
+## Recuperação da sonda congelada
+
+Em 2 de dezembro de 2026, a receita de ajuste foi executada em duas máquinas com as 662
+imagens oficiais de Shenzhen e o codificador RAD-DINO da revisão registrada. Os hashes do
+codificador e do arquivo de origem conferiram. Em ambas as tentativas, os tensores ajustados e
+o JSON de metadados divergiram dos dois hashes do manifesto. A sonda original tem origem local
+e o manifesto não oferece uma URL pública para esses dois arquivos. O item exige a recuperação
+dos bytes originais antes da inferência nas 8.274 imagens selecionadas.
+[Comparação de hashes](../../reports/reproduction/tbx11k-probe.json) · [Manifesto da sonda](../../src/radiologyai/analysis/manifests/xr-probe-tb.yaml)
 
 ## Portões de aplicabilidade
 

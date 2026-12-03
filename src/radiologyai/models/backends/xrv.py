@@ -10,6 +10,7 @@ expostas nativamente, com os nomes do próprio modelo.
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -63,6 +64,23 @@ reportar AUROC para uma cabeça não treinada: um número que parece medição e
 """
 
 
+def _require_xrv() -> None:
+    missing = [
+        name for name in ("torch", "torchxrayvision") if importlib.util.find_spec(name) is None
+    ]
+    if missing:
+        raise BackendUnavailableError(
+            f"backend torchxrayvision indisponível: faltam {missing}. "
+            "Instale com: pip install 'radiologyai[ml]'."
+        )
+
+
+def _cache_dir() -> Path:
+    return Path(
+        os.environ.get("MEDAI_XRV_CACHE_DIR") or Path.home() / ".torchxrayvision/models_data"
+    )
+
+
 class TorchXRayVisionBackend(InferenceBackend):
     """DenseNet-121 pré-treinado do torchxrayvision.
 
@@ -72,19 +90,7 @@ class TorchXRayVisionBackend(InferenceBackend):
     """
 
     def __init__(self, weights_name: str, weights_path: str | Path | None = None) -> None:
-        # Verificação antes do import, em vez de `except ImportError`: a regra
-        # REQ-001 proíbe capturar ImportError em src/, porque foi assim que o
-        # sistema legado desativou 37 subsistemas em silêncio. Aqui a ausência
-        # da dependência é detectada e reportada, nunca absorvida.
-        missing = [
-            name for name in ("torch", "torchxrayvision") if importlib.util.find_spec(name) is None
-        ]
-        if missing:
-            raise BackendUnavailableError(
-                f"backend torchxrayvision indisponível: faltam {missing}. "
-                "Instale com: pip install 'radiologyai[ml]'. "
-                "Nenhum caminho alternativo será usado."
-            )
+        _require_xrv()
 
         import torch
         import torchxrayvision as xrv
@@ -92,9 +98,8 @@ class TorchXRayVisionBackend(InferenceBackend):
         self._torch = torch
         self._xrv = xrv
         self._weights_name = weights_name
-        self._weights_path = Path(weights_path) if weights_path else None
-
-        self._model = xrv.models.DenseNet(weights=weights_name)
+        cache = Path(weights_path).parent if weights_path else _cache_dir()
+        self._model = xrv.models.DenseNet(weights=weights_name, cache_dir=str(cache))
         self._model.eval()
 
         # model.pathologies traz "" onde a cabeça não foi treinada.
@@ -226,7 +231,7 @@ def weights_cache_path(weights_name: str) -> Path:
     Raises:
         ModelNotFoundError: pesos não presentes no cache.
     """
-    cache = Path.home() / ".torchxrayvision" / "models_data"
+    cache = _cache_dir()
     prefix = weights_name.replace("densenet121-res224-", "")
     if cache.is_dir():
         for candidate in sorted(cache.glob("*.pt")):
@@ -247,7 +252,9 @@ def build_backend(card: ModelCard) -> TorchXRayVisionBackend:
         )
     weights_name = XRV_WEIGHTS[card.card_id]
 
-    # Garante o download antes de verificar o hash.
-    backend = TorchXRayVisionBackend(weights_name)
-    card.verify_weights(weights_cache_path(weights_name))
-    return backend
+    _require_xrv()
+    import torchxrayvision as xrv
+
+    weights_path = Path(xrv.models.get_weights(weights_name, cache_dir=str(_cache_dir())))
+    card.verify_weights(weights_path)
+    return TorchXRayVisionBackend(weights_name, weights_path)

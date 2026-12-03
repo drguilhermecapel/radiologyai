@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **98 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **224 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -102,6 +102,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
+O ledger contabiliza **535 itens no plano, 224 registros medidos, 5 exclusões e 306 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -390,6 +391,67 @@ Como ler:
 | `cxr.pulmonary_fibrosis` | `nih` | none | 0,906 [0,851; 0,961] | 7/2026 | não elegível | `evidence/measured/openi/xrv-densenet121-res224-nih/fibrosis.json` |
 | `cxr.pulmonary_fibrosis` | `pc` | none | 0,744 [0,575; 0,893] | 7/2026 | não elegível | `evidence/measured/openi/xrv-densenet121-res224-pc/fibrosis.json` |
 
+## Resultados ChestX-Det
+
+Os 54 registros exploratórios preservam as estimativas e a comparação histórica com as barras numéricas. A divisão e o bootstrap usaram a imagem como unidade. Sem identificação de paciente, o ledger marca todos como inelegíveis para o catálogo. A tabela mostra a comparação numérica registrada em cada artefato.
+
+| Modelo | Rótulo | Barra numérica na análise por imagem | Registro |
+|---|---|---|---|
+| `xrv-densenet121-res224-pc` | `atelectasis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/atelectasis.json` |
+| `xrv-densenet121-res224-pc` | `cardiomegaly` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/cardiomegaly.json` |
+| `xrv-densenet121-res224-pc` | `consolidation` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/consolidation.json` |
+| `xrv-densenet121-res224-pc` | `emphysema` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/emphysema.json` |
+| `xrv-densenet121-res224-pc` | `fibrosis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/fibrosis.json` |
+| `xrv-densenet121-res224-pc` | `fracture` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/fracture.json` |
+| `xrv-densenet121-res224-pc` | `mass` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/mass.json` |
+| `xrv-densenet121-res224-pc` | `nodule` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/nodule.json` |
+| `xrv-densenet121-res224-pc` | `pleural_effusion` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/pleural_effusion.json` |
+| `xrv-densenet121-res224-pc` | `pleural_thickening` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/pleural_thickening.json` |
+| `xrv-densenet121-res224-pc` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-pc/pneumothorax.json` |
+| `xrv-densenet121-res224-chex` | `atelectasis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/atelectasis.json` |
+| `xrv-densenet121-res224-chex` | `cardiomegaly` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/cardiomegaly.json` |
+| `xrv-densenet121-res224-chex` | `consolidation` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/consolidation.json` |
+| `xrv-densenet121-res224-chex` | `fracture` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/fracture.json` |
+| `xrv-densenet121-res224-chex` | `lung_lesion` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/lung_lesion.json` |
+| `xrv-densenet121-res224-chex` | `pleural_effusion` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/pleural_effusion.json` |
+| `xrv-densenet121-res224-chex` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-chex/pneumothorax.json` |
+| `xrv-densenet121-res224-mimic_nb` | `atelectasis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/atelectasis.json` |
+| `xrv-densenet121-res224-mimic_nb` | `cardiomegaly` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/cardiomegaly.json` |
+| `xrv-densenet121-res224-mimic_nb` | `consolidation` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/consolidation.json` |
+| `xrv-densenet121-res224-mimic_nb` | `fracture` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/fracture.json` |
+| `xrv-densenet121-res224-mimic_nb` | `lung_lesion` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/lung_lesion.json` |
+| `xrv-densenet121-res224-mimic_nb` | `pleural_effusion` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/pleural_effusion.json` |
+| `xrv-densenet121-res224-mimic_nb` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_nb/pneumothorax.json` |
+| `xrv-densenet121-res224-mimic_ch` | `atelectasis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/atelectasis.json` |
+| `xrv-densenet121-res224-mimic_ch` | `cardiomegaly` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/cardiomegaly.json` |
+| `xrv-densenet121-res224-mimic_ch` | `consolidation` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/consolidation.json` |
+| `xrv-densenet121-res224-mimic_ch` | `fracture` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/fracture.json` |
+| `xrv-densenet121-res224-mimic_ch` | `lung_lesion` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/lung_lesion.json` |
+| `xrv-densenet121-res224-mimic_ch` | `pleural_effusion` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/pleural_effusion.json` |
+| `xrv-densenet121-res224-mimic_ch` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-mimic_ch/pneumothorax.json` |
+| `xrv-densenet121-res224-all` | `atelectasis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/atelectasis.json` |
+| `xrv-densenet121-res224-all` | `cardiomegaly` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-all/cardiomegaly.json` |
+| `xrv-densenet121-res224-all` | `consolidation` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-all/consolidation.json` |
+| `xrv-densenet121-res224-all` | `emphysema` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/emphysema.json` |
+| `xrv-densenet121-res224-all` | `fibrosis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/fibrosis.json` |
+| `xrv-densenet121-res224-all` | `fracture` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/fracture.json` |
+| `xrv-densenet121-res224-all` | `lung_lesion` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/lung_lesion.json` |
+| `xrv-densenet121-res224-all` | `mass` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-all/mass.json` |
+| `xrv-densenet121-res224-all` | `nodule` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/nodule.json` |
+| `xrv-densenet121-res224-all` | `pleural_effusion` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-all/pleural_effusion.json` |
+| `xrv-densenet121-res224-all` | `pleural_thickening` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/pleural_thickening.json` |
+| `xrv-densenet121-res224-all` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-all/pneumothorax.json` |
+| `xrv-densenet121-res224-nih` | `atelectasis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/atelectasis.json` |
+| `xrv-densenet121-res224-nih` | `cardiomegaly` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/cardiomegaly.json` |
+| `xrv-densenet121-res224-nih` | `consolidation` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/consolidation.json` |
+| `xrv-densenet121-res224-nih` | `emphysema` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/emphysema.json` |
+| `xrv-densenet121-res224-nih` | `fibrosis` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/fibrosis.json` |
+| `xrv-densenet121-res224-nih` | `mass` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/mass.json` |
+| `xrv-densenet121-res224-nih` | `nodule` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/nodule.json` |
+| `xrv-densenet121-res224-nih` | `pleural_effusion` | atingiu | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pleural_effusion.json` |
+| `xrv-densenet121-res224-nih` | `pleural_thickening` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pleural_thickening.json` |
+| `xrv-densenet121-res224-nih` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pneumothorax.json` |
+
 **Pendentes:** itens `pending` do plano não têm métrica nenhuma (nada é extrapolado de conjunto
 incompleto). Itens excluídos do plano (provas de caminho, calibração de portões, execuções de
 fumaça, `mammoscreen@rsna-screening-mammo` por ter sido treinado no próprio conjunto) e o motivo de
@@ -419,21 +481,9 @@ cada um estão no ledger.
 
 </details>
 
-- **Aguardam medição de checkout limpo** (conjuntos públicos baixados em 2026-11-29):
-  54 itens `xrv-densenet121-res224-*@chestx-det#<rótulo>` (ChestX-Det, imagens do NIH com
-  referência de radiologistas adjudicada; `known` para `all` e `nih`) e `xr-probe-tb@tbx11k`
-  (TBX11K, TB x não TB com doentes sem TB entre os negativos), pré-especificados por
-  `scripts/predict_xr_chestxdet.py` e `scripts/predict_xr_tbx11k.py` antes de qualquer predição.
-  Ver [docs/datasheets/chestx-det.md](docs/datasheets/chestx-det.md) e
-  [docs/datasheets/tbx11k.md](docs/datasheets/tbx11k.md).
-
-<details>
-<summary>Ids pendentes de conjuntos públicos (55)</summary>
-
-- `chestx-det` (54): `xrv-densenet121-res224-pc@chestx-det#atelectasis`, `xrv-densenet121-res224-pc@chestx-det#cardiomegaly`, `xrv-densenet121-res224-pc@chestx-det#consolidation`, `xrv-densenet121-res224-pc@chestx-det#emphysema`, `xrv-densenet121-res224-pc@chestx-det#fibrosis`, `xrv-densenet121-res224-pc@chestx-det#fracture`, `xrv-densenet121-res224-pc@chestx-det#mass`, `xrv-densenet121-res224-pc@chestx-det#nodule`, `xrv-densenet121-res224-pc@chestx-det#pleural_effusion`, `xrv-densenet121-res224-pc@chestx-det#pleural_thickening`, `xrv-densenet121-res224-pc@chestx-det#pneumothorax`, `xrv-densenet121-res224-chex@chestx-det#atelectasis`, `xrv-densenet121-res224-chex@chestx-det#cardiomegaly`, `xrv-densenet121-res224-chex@chestx-det#consolidation`, `xrv-densenet121-res224-chex@chestx-det#fracture`, `xrv-densenet121-res224-chex@chestx-det#lung_lesion`, `xrv-densenet121-res224-chex@chestx-det#pleural_effusion`, `xrv-densenet121-res224-chex@chestx-det#pneumothorax`, `xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis`, `xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly`, `xrv-densenet121-res224-mimic_nb@chestx-det#consolidation`, `xrv-densenet121-res224-mimic_nb@chestx-det#fracture`, `xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion`, `xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion`, `xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax`, `xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis`, `xrv-densenet121-res224-mimic_ch@chestx-det#cardiomegaly`, `xrv-densenet121-res224-mimic_ch@chestx-det#consolidation`, `xrv-densenet121-res224-mimic_ch@chestx-det#fracture`, `xrv-densenet121-res224-mimic_ch@chestx-det#lung_lesion`, `xrv-densenet121-res224-mimic_ch@chestx-det#pleural_effusion`, `xrv-densenet121-res224-mimic_ch@chestx-det#pneumothorax`, `xrv-densenet121-res224-all@chestx-det#atelectasis`, `xrv-densenet121-res224-all@chestx-det#cardiomegaly`, `xrv-densenet121-res224-all@chestx-det#consolidation`, `xrv-densenet121-res224-all@chestx-det#emphysema`, `xrv-densenet121-res224-all@chestx-det#fibrosis`, `xrv-densenet121-res224-all@chestx-det#fracture`, `xrv-densenet121-res224-all@chestx-det#lung_lesion`, `xrv-densenet121-res224-all@chestx-det#mass`, `xrv-densenet121-res224-all@chestx-det#nodule`, `xrv-densenet121-res224-all@chestx-det#pleural_effusion`, `xrv-densenet121-res224-all@chestx-det#pleural_thickening`, `xrv-densenet121-res224-all@chestx-det#pneumothorax`, `xrv-densenet121-res224-nih@chestx-det#atelectasis`, `xrv-densenet121-res224-nih@chestx-det#cardiomegaly`, `xrv-densenet121-res224-nih@chestx-det#consolidation`, `xrv-densenet121-res224-nih@chestx-det#emphysema`, `xrv-densenet121-res224-nih@chestx-det#fibrosis`, `xrv-densenet121-res224-nih@chestx-det#mass`, `xrv-densenet121-res224-nih@chestx-det#nodule`, `xrv-densenet121-res224-nih@chestx-det#pleural_effusion`, `xrv-densenet121-res224-nih@chestx-det#pleural_thickening`, `xrv-densenet121-res224-nih@chestx-det#pneumothorax`
-- `tbx11k` (1): `xr-probe-tb@tbx11k`
-
-</details>
+- **Aguarda a sonda congelada** o item público `xr-probe-tb@tbx11k`. A seleção reproduzida
+  contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
+  declarados no manifesto. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
 
 ### Níveis: o que `levels.json` diz hoje
 
@@ -448,13 +498,12 @@ manifesto que cobre os pesos medidos):
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 0 | 0 | 0 | 2 | 1 |
-| `mr` | 0 | 0 | 0 | 2 | 0 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 2 | 0 | 2 | 28 | 18 |
+| **Todas** | 2 | 0 | 2 | 26 | 18 |
 <!-- kpi-levels:fim -->
 
-O catálogo tem 63 condições; 34 têm entrada de modelo distribuído em `levels.json`. Os ids de
+O catálogo tem 63 condições; 30 têm entrada de modelo distribuído em `levels.json`. Os ids de
 modelo dos registros publicados em `evidence/published/` foram corrigidos para os ids dos
 manifestos (antes 140 de 148 não casavam e ficavam fora da contagem); a ingestão agora falha se um
 registro citar modelo sem manifesto.
@@ -515,13 +564,10 @@ corretamente). Para que esses resultados contem, a execução precisa ser refeit
 
 ## Pendências que ainda não foram resolvidas
 
-- **`medai_security.db` continua no histórico git.** O arquivo SQLite do legado saiu da árvore,
-  mas está nos commits `3f5ae26`, `c80c22e` e `0b89c95`. O expurgo com `git filter-repo` (e a
-  rotação do que ele possa ter tocado) está pendente; até lá, trate seu conteúdo como exposto.
-  O mesmo vale para segredos do legado em `medai_config.json` e `docker-compose.yml` no histórico.
-- **Nenhum registro externo limpo aprovado.** Toda aprovação própria é interna, tem vazamento
-  possível/conhecido ou usou entrada derivada da referência. *(Desatualizado: ver "Níveis
-  vigentes" — há duas condições em A, medidas no NIH, e uma em B, por publicação.)*
+- **Resíduos do histórico em referências de PR.** O expurgo de branches e tags foi verificado
+  em clone novo. Na inspeção de 2 de dezembro de 2026, 49 referências de PR ainda alcançavam o
+  objeto histórico. O GitHub Support precisa tratar essas referências e o mantenedor confirmar a
+  rotação dos segredos legados. [Estado de G0](ROADMAP.md#4-portões-de-evidência-g0g6)
 - **Licença de um dos dados de treino não conferida.** A sonda de lesão mamária em US foi ajustada
   numa cópia não oficial do BUSI cuja licença foi inferida do artigo; até conferir na fonte (ou
   reajustar em BUS-BRA/BrEaST), ela não sustenta evidência; o manifesto é só de pesquisa e o

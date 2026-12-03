@@ -4,98 +4,77 @@ on:
   workflow_dispatch:
     inputs:
       card:
-        description: "ID do model card (ex.: xrv-densenet121-pc)"
+        description: "ID do model card"
         required: true
         default: "xrv-densenet121-pc"
         type: string
       dataset:
-        description: "ID do dataset (ex.: nih-cxr14)"
+        description: "Dataset montado no executor"
         required: true
         default: "nih-cxr14"
+        type: choice
+        options:
+          - nih-cxr14
+          - chexpert-valid
+      data_root:
+        description: "Diretório do dataset montado no executor"
+        required: true
         type: string
       manifest:
-        description: "Caminho do manifest CSV (opcional se inferido pelo dataset)"
+        description: "Manifest CSV opcional para conferir com a referência oficial"
         required: false
-        default: "datasets/manifests/nih_cxr14_test.csv"
         type: string
-      data_root:
-        description: "Caminho do diretório de imagens no runner (pixels não são versionados no Git)"
+      limit:
+        description: "Limite de imagens para teste (0 = split completo)"
         required: true
-        default: "datasets/images"
+        default: "0"
         type: string
       bootstrap:
-        description: "Número de reamostragens bootstrap"
+        description: "Reamostragens bootstrap para IC95"
         required: true
         default: "2000"
         type: string
       seed:
-        description: "Seed determinística"
+        description: "Semente determinística"
         required: true
         default: "20260101"
         type: string
-      limit:
-        description: "Limite de exames (0 = todos)"
-        required: false
-        default: "0"
-        type: string
-
-permissions:
-  contents: read
 
 jobs:
   evaluate:
-    name: Executar avaliação reproduzível
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    name: Execução reproduzível (radiologyai evaluate)
+    runs-on: [self-hosted, radiologyai-eval]
+    timeout-minutes: 240
+    permissions:
+      contents: read
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Configurar uv
-        uses: astral-sh/setup-uv@v5
-
-      - name: Instalar Python 3.11 e dependencias
-        run: uv sync --python 3.11 --frozen
-
-      - name: Validar diretorio de imagens (data_root)
-        env:
-          DATA_ROOT: ${{ inputs.data_root }}
-        run: |
-          if [ ! -d "$DATA_ROOT" ] || [ -z "$(ls -A "$DATA_ROOT" 2>/dev/null)" ]; then
-            echo "::error::Diretório data_root ('$DATA_ROOT') ausente ou vazio no runner."
-            echo "Os pixels dos datasets não são versionados no repositório Git."
-            echo "Para executar a inferência, utilize um runner com o dataset montado em --data-root ou os notebooks Colab de benchmark."
-            exit 1
-          fi
-
-      - name: Executar avaliacao
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Instalar dependências de inferência do lockfile
+        run: uv sync --locked --python 3.11 --extra eval --extra imaging --extra ml --extra cpu
+      - name: Validar entradas e executar avaliação
+        id: evaluate
         env:
           EVAL_CARD: ${{ inputs.card }}
           EVAL_DATASET: ${{ inputs.dataset }}
-          EVAL_MANIFEST: ${{ inputs.manifest }}
           EVAL_DATA_ROOT: ${{ inputs.data_root }}
+          EVAL_MANIFEST: ${{ inputs.manifest }}
+          EVAL_LIMIT: ${{ inputs.limit }}
           EVAL_BOOTSTRAP: ${{ inputs.bootstrap }}
           EVAL_SEED: ${{ inputs.seed }}
-          EVAL_LIMIT: ${{ inputs.limit }}
-        run: |
-          ARGS=(
-            --card "$EVAL_CARD"
-            --dataset "$EVAL_DATASET"
-            --data-root "$EVAL_DATA_ROOT"
-            --bootstrap "$EVAL_BOOTSTRAP"
-            --seed "$EVAL_SEED"
-            --limit "$EVAL_LIMIT"
-            --out artifacts/eval/
-          )
-          if [ -n "$EVAL_MANIFEST" ]; then
-            ARGS+=(--manifest "$EVAL_MANIFEST")
-          fi
-          uv run radiologyai evaluate "${ARGS[@]}"
-
-      - name: Publicar artefatos da avaliacao
-        if: always()
+        run: bash scripts/run_reproducible_eval.sh
+      - name: Publicar métricas agregadas
+        if: steps.evaluate.outputs.metrics != ''
         uses: actions/upload-artifact@v4
         with:
-          name: eval-${{ inputs.card }}-${{ inputs.dataset }}
-          path: artifacts/eval/
-          if-no-files-found: ignore
+          name: eval-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.evaluate.outputs.metrics }}
+          if-no-files-found: error
+      - name: Remover os arquivos temporários da execução
+        if: always() && steps.evaluate.outputs.run_dir != ''
+        env:
+          EVAL_RUN_DIR: ${{ steps.evaluate.outputs.run_dir }}
+        run: rm -rf -- "$EVAL_RUN_DIR"

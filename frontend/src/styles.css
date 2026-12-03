@@ -876,3 +876,13 @@ textarea {
 .overlay-group {
   min-width: 0;
 }
+
+.mrmc-panel { max-width: 1120px; margin: 0 auto; padding: 1rem; }
+.mrmc-panel > button + button { margin-left: .6rem; }
+.mrmc-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1rem; }
+.mrmc-image { width: 100%; height: auto; align-self: start; background: #06080c; }
+.mrmc-confidence { display: grid; gap: .4rem; width: fit-content; margin: .75rem 0; }
+.mrmc-layout fieldset label + label:not(.mrmc-confidence) { margin-left: 1rem; }
+.mrmc-sessions { list-style: none; padding: 0; }
+.mrmc-sessions li { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .6rem 0; }
+@media (max-width: 680px) { .mrmc-layout { grid-template-columns: 1fr; } }

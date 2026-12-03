@@ -119,6 +119,19 @@ def test_honest_status_lists_every_ledger_outcome(ledger):
 
 
 @pytest.mark.requirement("REQ-190")
+def test_chestxdet_exploratory_records_cannot_supply_catalog_decisions(levels, ledger):
+    chestx = [entry for entry in ledger["entries"] if entry["dataset_id"] == "chestx-det"]
+    assert len(chestx) == 54
+    assert all(entry["outcome"] == "nao_elegivel" and entry["record"] for entry in chestx)
+    assert all(
+        ":chestx-det:" not in record for entry in levels["entries"] for record in entry["basis"]
+    )
+    assert any(
+        ":chestx-det:" in limit for entry in levels["entries"] for limit in entry["limited_by"]
+    )
+
+
+@pytest.mark.requirement("REQ-190")
 @pytest.mark.parametrize("doc", [*KPI_DOCS, "MODEL_LICENSES.md", "docs/protocolo-evidencia.md"])
 def test_cited_evidence_paths_exist(doc):
     text = (REPO / doc).read_text(encoding="utf-8")

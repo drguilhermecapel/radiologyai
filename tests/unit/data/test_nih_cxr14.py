@@ -118,3 +118,17 @@ def test_limitations_declare_nlp_labels():
     """A proveniência do rótulo precisa acompanhar todo resultado."""
     assert any("NLP" in limitation for limitation in LIMITATIONS)
     assert any("NÃO uma validação clínica" in limitation for limitation in LIMITATIONS)
+
+
+def test_incomplete_metadata_rejected(nih_root):
+    with (nih_root / "test_list.txt").open("a") as stream:
+        stream.write("\nmissing.png\n")
+    with pytest.raises(EvaluationError, match="incompletos"):
+        build_manifest(nih_root)
+
+
+def test_duplicate_split_id_rejected(nih_root):
+    path = nih_root / "test_list.txt"
+    path.write_text(path.read_text() + "\n" + path.read_text().splitlines()[0] + "\n")
+    with pytest.raises(EvaluationError, match="duplicados"):
+        build_manifest(nih_root)

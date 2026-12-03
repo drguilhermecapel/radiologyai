@@ -129,6 +129,30 @@ class AuthSession(Base):
     user: Mapped[User] = relationship()
 
 
+class MrmcStudy(Base):
+    __tablename__ = "mrmc_studies"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+
+
+class MrmcSession(Base):
+    """Sessão de leitura com desenho congelado e atualização otimista do progresso."""
+
+    __tablename__ = "mrmc_sessions"
+    __table_args__ = (UniqueConstraint("study_id", "reader_id", "period"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    study_id: Mapped[str] = mapped_column(ForeignKey("mrmc_studies.id"))
+    reader_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    reader_code: Mapped[str] = mapped_column(String(36))
+    period: Mapped[int] = mapped_column(Integer)
+    design: Mapped[dict[str, Any]] = mapped_column(JSON)
+    cases: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    revision: Mapped[int] = mapped_column(Integer, default=0)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+
+
 class Artifact(Base):
     """Índice dos arquivos no repositório endereçado por conteúdo."""
 

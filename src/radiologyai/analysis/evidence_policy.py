@@ -49,6 +49,7 @@ from pydantic import BaseModel, ConfigDict
 from radiologyai.analysis.policy import PointsRequest, PointsResolution
 from radiologyai.analysis.types import ScoreKind
 from radiologyai.catalog.schema import EvidenceLevel, compute_level
+from radiologyai.evidence.leakage import catalog_limit
 
 if TYPE_CHECKING:
     from radiologyai.analysis.types import Finding
@@ -331,6 +332,8 @@ class EvidencePolicy:
         rec, env = item.record, item.envelope
         if env is None:
             return "registro publicado/diretriz não traz pontos de operação ajustados no protocolo"
+        if (limit := catalog_limit(rec.dataset)) is not None:
+            return f"medição exploratória: {limit}"
         if rec.passes_protocol is not True:
             return "registro não aprovado no protocolo"
         if rec.provenance is None or rec.provenance.protocol_id != protocol_id:
