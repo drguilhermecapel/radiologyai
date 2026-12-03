@@ -47,6 +47,7 @@ from radiologyai.catalog.schema import (
     visibility_for,
 )
 from radiologyai.errors import EvidenceError
+from radiologyai.evidence.leakage import catalog_limit
 from radiologyai.evidence.measure import MeasuredEvidence, rejudge
 from radiologyai.evidence.store import dump_json
 
@@ -291,8 +292,13 @@ def build_levels(
                 f"{r.id}: medido com código não commitado (git_dirty); fora do cálculo até "
                 "ser re-medido a partir de um commit"
             )
-        dirty_ids = {r.id for r in dirty}
-        accepted = [r for r in recs if r.id not in dirty_ids]
+        excluded_ids = {r.id for r in dirty}
+        for r in sorted(recs, key=lambda r: r.id):
+            limit = catalog_limit(r.dataset) if r.id in envelopes else None
+            if limit is not None:
+                limits.append(f"{r.id}: medição exploratória ({limit}); fora do cálculo")
+                excluded_ids.add(r.id)
+        accepted = [r for r in recs if r.id not in excluded_ids]
         level, basis_ids, refuted = (
             compute_level(accepted) if accepted else (EvidenceLevel.D, [], False)
         )

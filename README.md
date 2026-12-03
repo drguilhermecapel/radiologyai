@@ -52,12 +52,12 @@ se divergir):
 | Modalidade (prefixo) | A | B | C | D | Refutadas |
 |---|---:|---:|---:|---:|---:|
 | `ct` | 0 | 0 | 0 | 1 | 1 |
-| `cxr` | 4 | 0 | 3 | 12 | 15 |
+| `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 0 | 0 | 0 | 2 | 1 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 4 | 0 | 3 | 23 | 18 |
+| **Todas** | 2 | 0 | 2 | 26 | 18 |
 <!-- kpi-levels:fim -->
 
 Os registros medidos foram gerados a partir de um commit, sem código sujo. Resultado: **A** para
@@ -68,7 +68,7 @@ Open-i, `evidence/measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json`, 0
 (`evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json`, AUROC 0,872
 [0,848; 0,894], rótulo adjudicado); **C** para tuberculose (`xr-probe-tb`, hold-out interno);
 fratura, câncer de mama em mamografia e 13 condições de tórax **refutadas** em todos os modelos
-medidos (a coluna "Refutadas" do KPI conta 14 em `cxr` porque inclui a cardiomegalia, A com `pc` e
+medidos (a coluna "Refutadas" do KPI conta 15 em `cxr` porque inclui a cardiomegalia, A com `pc` e
 refutada com `chex` e `mimic_*`)
 (`evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json`,
 `evidence/measured/cmmd/mammoscreen/malignancy.json`). Nenhuma condição em B (o B de derrame pericárdico foi retratado; ver HONEST_STATUS). Detalhe em [HONEST_STATUS.md](HONEST_STATUS.md).

@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from radiologyai.analysis.manifest import load_manifest
 from radiologyai.catalog import Catalog
 from radiologyai.catalog.schema import LevelsFile
-from radiologyai.evidence.leakage import assess_leakage
+from radiologyai.evidence.leakage import assess_leakage, catalog_limit
 from radiologyai.evidence.levels import CATALOG_DIR, MANIFESTS_DIR, load_conditions
 from radiologyai.evidence.plan import load_plan
 from radiologyai.evidence.provenance import REPO_ROOT
@@ -113,6 +113,7 @@ def render() -> str:
             or (cid, job.model_id, job.label) not in distributed
             or not job.reference_standard
             or job.reference_derived_input
+            or catalog_limit(job.dataset_id) is not None
             or assess_leakage(job.dataset_id, job.training_data, job.selection_data)[0] != "none"
         ):
             continue

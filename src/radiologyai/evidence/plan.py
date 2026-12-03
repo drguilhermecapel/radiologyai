@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 
 from radiologyai.catalog.schema import Protocol, ReferenceStandard
 from radiologyai.errors import EvidenceError, RadiologyAIError
-from radiologyai.evidence.leakage import lineage
+from radiologyai.evidence.leakage import catalog_limit, lineage
 from radiologyai.evidence.measure import (
     MeasuredEvidence,
     MeasurementContext,
@@ -434,7 +434,12 @@ def ledger_entry(
         raise EvidenceError(f"{job.id}: medição declarada sem registro")
     rec = evidence.record
     verdict: Outcome
-    if rec.passes_protocol is None:
+    limit = catalog_limit(rec.dataset)
+    reasons = rec.failure_reasons
+    if limit is not None:
+        verdict = "nao_elegivel"
+        reasons = (f"medição exploratória: {limit}", *reasons)
+    elif rec.passes_protocol is None:
         verdict = "nao_elegivel"
     else:
         verdict = "aprovado" if rec.passes_protocol else "reprovado"
@@ -447,7 +452,7 @@ def ledger_entry(
         leakage=rec.leakage,
         n_total=rec.n_total,
         n_positive=rec.n_positive,
-        reasons=rec.failure_reasons,
+        reasons=reasons,
     )
 
 

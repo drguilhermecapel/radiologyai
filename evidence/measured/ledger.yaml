@@ -7373,7 +7373,7 @@ entries:
     bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
     predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
 - job: xrv-densenet121-res224-pc@chestx-det#atelectasis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: atelectasis
@@ -7386,10 +7386,11 @@ entries:
   n_total: 1788
   n_positive: 149
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7027 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6617 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-pc@chestx-det#cardiomegaly
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: cardiomegaly
@@ -7401,9 +7402,10 @@ entries:
   leakage: none
   n_total: 1788
   n_positive: 147
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-pc@chestx-det#consolidation
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: consolidation
@@ -7416,9 +7418,10 @@ entries:
   n_total: 1788
   n_positive: 821
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7983 < auroc_min 0.8
 - job: xrv-densenet121-res224-pc@chestx-det#emphysema
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: emphysema
@@ -7430,9 +7433,10 @@ entries:
   leakage: none
   n_total: 1788
   n_positive: 87
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-pc@chestx-det#fibrosis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: fibrosis
@@ -7445,10 +7449,11 @@ entries:
   n_total: 1788
   n_positive: 249
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5158 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.4778 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-pc@chestx-det#fracture
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: fracture
@@ -7461,10 +7466,11 @@ entries:
   n_total: 1788
   n_positive: 193
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5527 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5100 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-pc@chestx-det#mass
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: mass
@@ -7477,10 +7483,11 @@ entries:
   n_total: 1788
   n_positive: 74
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6921 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6271 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-pc@chestx-det#nodule
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: nodule
@@ -7493,10 +7500,11 @@ entries:
   n_total: 1719
   n_positive: 195
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5418 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5002 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-pc@chestx-det#pleural_effusion
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: pleural_effusion
@@ -7508,9 +7516,10 @@ entries:
   leakage: none
   n_total: 1788
   n_positive: 721
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-pc@chestx-det#pleural_thickening
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: pleural_thickening
@@ -7523,10 +7532,11 @@ entries:
   n_total: 1788
   n_positive: 249
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5959 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5598 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-pc@chestx-det#pneumothorax
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
   dataset_id: chestx-det
   label: pneumothorax
@@ -7539,10 +7549,11 @@ entries:
   n_total: 1788
   n_positive: 95
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7018 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6514 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-chex@chestx-det#atelectasis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: atelectasis
@@ -7555,10 +7566,11 @@ entries:
   n_total: 1788
   n_positive: 149
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6214 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5749 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-chex@chestx-det#cardiomegaly
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: cardiomegaly
@@ -7571,10 +7583,11 @@ entries:
   n_total: 1788
   n_positive: 147
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7678 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.7304 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-chex@chestx-det#consolidation
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: consolidation
@@ -7587,10 +7600,11 @@ entries:
   n_total: 1788
   n_positive: 821
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7570 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.7344 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-chex@chestx-det#fracture
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: fracture
@@ -7603,10 +7617,11 @@ entries:
   n_total: 1788
   n_positive: 193
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6222 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5825 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-chex@chestx-det#lung_lesion
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: lung_lesion
@@ -7619,10 +7634,11 @@ entries:
   n_total: 1724
   n_positive: 247
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.4635 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.4247 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-chex@chestx-det#pleural_effusion
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: pleural_effusion
@@ -7634,9 +7650,10 @@ entries:
   leakage: none
   n_total: 1788
   n_positive: 721
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-chex@chestx-det#pneumothorax
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-chex
   dataset_id: chestx-det
   label: pneumothorax
@@ -7649,10 +7666,11 @@ entries:
   n_total: 1788
   n_positive: 95
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6727 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6218 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#atelectasis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: atelectasis
@@ -7665,10 +7683,11 @@ entries:
   n_total: 1788
   n_positive: 149
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6193 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5743 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#cardiomegaly
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: cardiomegaly
@@ -7681,10 +7700,11 @@ entries:
   n_total: 1788
   n_positive: 147
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7372 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6996 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#consolidation
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: consolidation
@@ -7697,10 +7717,11 @@ entries:
   n_total: 1788
   n_positive: 821
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7266 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.7027 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#fracture
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: fracture
@@ -7713,10 +7734,11 @@ entries:
   n_total: 1788
   n_positive: 193
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5291 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.4839 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#lung_lesion
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: lung_lesion
@@ -7729,10 +7751,11 @@ entries:
   n_total: 1724
   n_positive: 247
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5532 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5140 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#pleural_effusion
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: pleural_effusion
@@ -7745,9 +7768,10 @@ entries:
   n_total: 1788
   n_positive: 721
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7745 < auroc_min 0.8
 - job: xrv-densenet121-res224-mimic_nb@chestx-det#pneumothorax
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_nb
   dataset_id: chestx-det
   label: pneumothorax
@@ -7760,10 +7784,11 @@ entries:
   n_total: 1788
   n_positive: 95
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6243 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5712 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#atelectasis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: atelectasis
@@ -7776,10 +7801,11 @@ entries:
   n_total: 1788
   n_positive: 149
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5825 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5386 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#cardiomegaly
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: cardiomegaly
@@ -7792,10 +7818,11 @@ entries:
   n_total: 1788
   n_positive: 147
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6902 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6512 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#consolidation
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: consolidation
@@ -7808,10 +7835,11 @@ entries:
   n_total: 1788
   n_positive: 821
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7048 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6804 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#fracture
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: fracture
@@ -7824,10 +7852,11 @@ entries:
   n_total: 1788
   n_positive: 193
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5679 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5228 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#lung_lesion
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: lung_lesion
@@ -7840,10 +7869,11 @@ entries:
   n_total: 1724
   n_positive: 247
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5592 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5206 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#pleural_effusion
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: pleural_effusion
@@ -7856,9 +7886,10 @@ entries:
   n_total: 1788
   n_positive: 721
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7917 < auroc_min 0.8
 - job: xrv-densenet121-res224-mimic_ch@chestx-det#pneumothorax
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-mimic_ch
   dataset_id: chestx-det
   label: pneumothorax
@@ -7871,10 +7902,11 @@ entries:
   n_total: 1788
   n_positive: 95
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6004 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5459 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#atelectasis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: atelectasis
@@ -7887,10 +7919,11 @@ entries:
   n_total: 1788
   n_positive: 149
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7168 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6745 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#cardiomegaly
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: cardiomegaly
@@ -7902,9 +7935,10 @@ entries:
   leakage: known
   n_total: 1788
   n_positive: 147
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-all@chestx-det#consolidation
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: consolidation
@@ -7916,9 +7950,10 @@ entries:
   leakage: known
   n_total: 1788
   n_positive: 821
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-all@chestx-det#emphysema
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: emphysema
@@ -7931,10 +7966,11 @@ entries:
   n_total: 1788
   n_positive: 87
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7934 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.7435 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#fibrosis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: fibrosis
@@ -7947,10 +7983,11 @@ entries:
   n_total: 1788
   n_positive: 249
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6257 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5877 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#fracture
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: fracture
@@ -7963,10 +8000,11 @@ entries:
   n_total: 1788
   n_positive: 193
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6641 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6236 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#lung_lesion
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: lung_lesion
@@ -7979,10 +8017,11 @@ entries:
   n_total: 1724
   n_positive: 247
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5090 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.4676 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#mass
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: mass
@@ -7994,9 +8033,10 @@ entries:
   leakage: known
   n_total: 1788
   n_positive: 74
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-all@chestx-det#nodule
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: nodule
@@ -8009,10 +8049,11 @@ entries:
   n_total: 1719
   n_positive: 195
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6390 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5966 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#pleural_effusion
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: pleural_effusion
@@ -8024,9 +8065,10 @@ entries:
   leakage: known
   n_total: 1788
   n_positive: 721
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-all@chestx-det#pleural_thickening
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: pleural_thickening
@@ -8039,10 +8081,11 @@ entries:
   n_total: 1788
   n_positive: 249
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6725 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6388 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-all@chestx-det#pneumothorax
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-all
   dataset_id: chestx-det
   label: pneumothorax
@@ -8055,10 +8098,11 @@ entries:
   n_total: 1788
   n_positive: 95
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7271 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6841 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#atelectasis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: atelectasis
@@ -8071,10 +8115,11 @@ entries:
   n_total: 1788
   n_positive: 149
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7002 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6580 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#cardiomegaly
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: cardiomegaly
@@ -8086,9 +8131,10 @@ entries:
   leakage: known
   n_total: 1788
   n_positive: 147
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-nih@chestx-det#consolidation
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: consolidation
@@ -8101,9 +8147,10 @@ entries:
   n_total: 1788
   n_positive: 821
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7808 < auroc_min 0.8
 - job: xrv-densenet121-res224-nih@chestx-det#emphysema
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: emphysema
@@ -8116,10 +8163,11 @@ entries:
   n_total: 1788
   n_positive: 87
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5753 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5155 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#fibrosis
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: fibrosis
@@ -8132,10 +8180,11 @@ entries:
   n_total: 1788
   n_positive: 249
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5907 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5546 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#mass
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: mass
@@ -8148,10 +8197,11 @@ entries:
   n_total: 1788
   n_positive: 74
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.7611 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.7033 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#nodule
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: nodule
@@ -8164,10 +8214,11 @@ entries:
   n_total: 1719
   n_positive: 195
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.5857 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5436 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#pleural_effusion
-  outcome: aprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: pleural_effusion
@@ -8179,9 +8230,10 @@ entries:
   leakage: known
   n_total: 1788
   n_positive: 721
-  reasons: []
+  reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
 - job: xrv-densenet121-res224-nih@chestx-det#pleural_thickening
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: pleural_thickening
@@ -8194,10 +8246,11 @@ entries:
   n_total: 1788
   n_positive: 249
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6197 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5823 < auroc_ci_low_min 0.75
 - job: xrv-densenet121-res224-nih@chestx-det#pneumothorax
-  outcome: reprovado
+  outcome: nao_elegivel
   model_id: xrv-densenet121-res224-nih
   dataset_id: chestx-det
   label: pneumothorax
@@ -8210,6 +8263,7 @@ entries:
   n_total: 1788
   n_positive: 95
   reasons:
+  - 'medição exploratória: identificação de paciente indisponível; divisão e bootstrap por imagem'
   - AUROC 0.6694 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6215 < auroc_ci_low_min 0.75
 - job: xr-probe-tb@tbx11k

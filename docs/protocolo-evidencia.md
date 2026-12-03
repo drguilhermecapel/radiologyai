@@ -44,6 +44,9 @@ Abaixo disso o registro não é elegível para A nem C, qualquer que seja a esti
 Contagem por **paciente** quando o desfecho é por paciente; por imagem só quando cada paciente
 contribui uma imagem. Paciente **negativo** é o que não tem nenhuma imagem positiva: um paciente
 com imagens positivas e negativas conta só do lado positivo, nunca dos dois.
+Quando a mesma pessoa pode aparecer em mais de uma imagem e a identidade é desconhecida,
+a execução por imagem é exploratória. Seus agregados são preservados e o ledger registra a
+inelegibilidade para nível, refutação e pontos de operação.
 
 Estes mínimos foram desenhados para G1 (catálogo sobre dados públicos). Para G2 (validação
 externa brasileira) a proposta é 100 positivos e 100 negativos (ver

@@ -75,9 +75,11 @@ máxima.
 
 ## 5. Relatórios
 
-No estágio atual (pesquisa, sem implantação), a vigilância se limita à verificação automatizada
-no CI (`check_honesty.py`, `trace.py --check`, `soup.py --check`, trava de regressão) e à
-varredura semanal de SOUP.
+Em pesquisa, além dos controles do CI, `scripts/shadow_monitor.py` compara dois CSVs G4
+de janelas disjuntas no mesmo centro. Use a amostra mínima e os limites de alteração de
+abstenção e distância dos escores definidos no protocolo. O relatório agrega por
+modalidade, condição, modelo e hash do manifesto. Os sinais indicam variação descritiva
+da saída. A avaliação de desempenho exige um padrão de referência.
 
 Relatório periódico de vigilância (periodicidade a definir em G4) com indicadores, incidentes,
 ações e mudanças de nível. Obrigações formais de relato ao regulador só se aplicam após

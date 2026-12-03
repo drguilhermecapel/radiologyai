@@ -17,6 +17,11 @@ tabela: `none` para `pc` (PadChest), `chex` (CheXpert), `mimic_ch` e `mimic_nb` 
 `known` para `all` e `nih` (treinados no NIH). Nenhum modelo avaliado foi treinado no
 ChestX-Det; o `xrv-pspnet-chestxdet` (segmentação anatômica) foi e não entra.
 
+O ledger mantém os 54 agregados como exploratórios. A identidade de paciente precisa
+ser recuperada e conferida antes de uma nova divisão e reamostragem por paciente.
+Até essa verificação, os resultados ficam fora do cálculo de nível, de refutação e
+da seleção de pontos de operação.
+
 ## Fonte e licença
 
 | Campo | Valor |

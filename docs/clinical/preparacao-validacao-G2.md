@@ -48,6 +48,16 @@ alcançar a amostra pré-especificada, seu resultado é relatado com a limitaç�
 Cada hospital mantém localmente o registro de inclusão, leituras, discordâncias, custódia e
 inventário de versões. [Cobertura G1](../evaluation/cobertura-g1.md)
 
+## Verificação do manifesto pelo custodiante
+
+No ambiente autorizado, use `scripts/check_g2_cohort.py` com um CSV que contenha
+`center,patient_pseudo,exam_pseudo,split,condition,target`. Use pseudônimos que permitam
+conferência entre os centros nos termos aprovados. O desfecho é `0`, `1` ou `NA` e a partição
+é `train`, `calibration` ou `test`. A equipe do teste fornece os mínimos pré-especificados
+com `--min-positive` e `--min-negative`. O comando verifica sobreposição de pacientes e
+centros e produz contagens agregadas e o hash do manifesto. O manifesto e as referências
+permanecem sob custódia até o congelamento previsto no protocolo.
+
 ## Orçamento para cotação
 
 A unidade de planejamento é um exame, com uma leitura por radiologista e uma adjudicação

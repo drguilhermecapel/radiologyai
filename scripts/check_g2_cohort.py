@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Verifica isolamento do teste externo G2 e emite um compromisso agregado da coorte."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+from collections import defaultdict
+from pathlib import Path
+
+REQUIRED = {"center", "patient_pseudo", "exam_pseudo", "split", "condition", "target"}
+SPLITS = ("train", "calibration", "test")
+
+
+def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
+    if min_positive < 1 or min_negative < 1:
+        raise ValueError("mínimos de positivos e negativos devem ser inteiros positivos")
+    content = path.read_bytes()
+    reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig"), newline=""))
+    if not REQUIRED.issubset(reader.fieldnames or ()):
+        raise ValueError("colunas obrigatórias ausentes no manifesto G2")
+    patient_split = {}
+    exam_split = {}
+    centers = {split: set() for split in SPLITS}
+    outcomes: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    all_conditions = set()
+    visited = set()
+    for count, row in enumerate(reader, start=2):
+        if any(not row[key] or not row[key].strip() for key in REQUIRED):
+            raise ValueError(f"campo obrigatório vazio na linha {count}")
+        center, patient, exam = (
+            row[key].strip() for key in ("center", "patient_pseudo", "exam_pseudo")
+        )
+        split, condition, target = (row[key].strip() for key in ("split", "condition", "target"))
+        if split not in centers or target not in {"0", "1", "NA"}:
+            raise ValueError(f"split ou desfecho inválido na linha {count}")
+        if patient_split.setdefault(patient, split) != split:
+            raise ValueError(f"vazamento de paciente entre partições na linha {count}")
+        if exam_split.setdefault(exam, (split, patient, center)) != (split, patient, center):
+            raise ValueError(
+                f"exame inconsistente entre partições, pacientes ou centros na linha {count}"
+            )
+        if (exam, condition) in visited:
+            raise ValueError(f"exame e condição duplicados na linha {count}")
+        visited.add((exam, condition))
+        centers[split].add(center)
+        all_conditions.add(condition)
+        if split == "test" and target != "NA":
+            outcomes[condition][patient].add(target)
+    if any(not group for group in centers.values()):
+        raise ValueError("treino, calibração e teste são obrigatórios")
+    if len(centers["test"]) < 2 or centers["test"] & (centers["train"] | centers["calibration"]):
+        raise ValueError("teste exige pelo menos dois centros externos ao treino e à calibração")
+    summary = {}
+    for condition in sorted(all_conditions):
+        by_patient = outcomes[condition]
+        positive = sum("1" in targets for targets in by_patient.values())
+        negative = len(by_patient) - positive
+        summary[condition] = {
+            "positive_patients": positive,
+            "negative_patients": negative,
+            "eligible": positive >= min_positive and negative >= min_negative,
+        }
+    return {
+        "format": "radiologyai.g2-cohort/v1",
+        "manifest_digest": hashlib.sha256(content).hexdigest(),
+        "centers_by_split": {split: len(group) for split, group in centers.items()},
+        "test_conditions": summary,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--min-positive", type=int, required=True)
+    parser.add_argument("--min-negative", type=int, required=True)
+    args = parser.parse_args()
+    try:
+        result = check(
+            args.manifest, min_positive=args.min_positive, min_negative=args.min_negative
+        )
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f"ERRO: {exc}\n")
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if all(row["eligible"] for row in result["test_conditions"].values()) else 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
