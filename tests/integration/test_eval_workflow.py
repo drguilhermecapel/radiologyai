@@ -12,7 +12,8 @@ SCRIPT = Path(__file__).resolve().parents[2] / "scripts/run_reproducible_eval.sh
 
 
 @pytest.mark.parametrize(
-    "mode", ["success", "missing_root", "empty_manifest", "empty", "no_labels", "failure"]
+    "mode",
+    ["success", "partial", "missing_root", "empty_manifest", "empty", "no_labels", "failure"],
 )
 def test_eval_publishes_only_successful_aggregates(tmp_path, mode):
     (tmp_path / "data with spaces").mkdir()
@@ -56,20 +57,24 @@ if [[ "$MODE" == failure ]]; then exit 7; fi
             tmp_path / ("missing" if mode == "missing_root" else "data with spaces")
         ),
         "EVAL_MANIFEST": str(manifest) if mode == "empty_manifest" else "",
-        "EVAL_LIMIT": "0",
+        "EVAL_LIMIT": "80" if mode == "partial" else "0",
         "EVAL_BOOTSTRAP": "2000",
         "EVAL_SEED": "20260101",
         "RUNNER_TEMP": str(tmp_path),
         "GITHUB_OUTPUT": str(output),
     }
     result = subprocess.run(["bash", str(SCRIPT)], env=env, check=False, capture_output=True)
-    assert (result.returncode == 0) == (mode == "success"), result.stderr.decode()
+    assert (result.returncode == 0) == (mode in {"success", "partial"}), result.stderr.decode()
     if mode == "success":
         published = dict(line.split("=", 1) for line in output.read_text().splitlines())
         metrics = Path(published["metrics"])
         assert metrics.name == "metrics.json"
         assert metrics.parent.parent == Path(published["run_dir"])
         assert metrics.read_text() == '{"n_labels_evaluated": 1}\n'
+    elif mode == "partial":
+        outputs = dict(line.split("=", 1) for line in output.read_text().splitlines())
+        assert set(outputs) == {"run_dir"}
+        assert Path(outputs["run_dir"]).is_dir()
     else:
         assert not output.exists()
         assert not list(tmp_path.glob("radiologyai-eval.*"))

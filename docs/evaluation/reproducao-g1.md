@@ -10,9 +10,9 @@ confronta os hashes individuais declarados antes de carregar o modelo. O executo
 montar os pesos e apontar `MEDAI_XRV_CACHE_DIR` para o cache TorchXRayVision.
 
 A execução usa Python 3.11 e o lockfile com os extras `eval`, `imaging`, `ml` e `cpu`.
-O artefato publicado contém somente `metrics.json` da execução bem-sucedida. O nome do artefato
-inclui a execução e a tentativa. O script remove o diretório temporário após falhas e o workflow
-o remove após a publicação.
+O workflow publica apenas o `metrics.json` de uma avaliação bem-sucedida do split completo
+(`limit=0`). Um limite positivo serve para verificar a execução sem publicar artefato. O nome
+do artefato inclui a execução e a tentativa. Os arquivos temporários são removidos ao final.
 
 ## Repetição dos registros A
 

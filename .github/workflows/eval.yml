@@ -67,6 +67,7 @@ jobs:
           EVAL_SEED: ${{ inputs.seed }}
         run: bash scripts/run_reproducible_eval.sh
       - name: Publicar métricas agregadas
+        if: steps.evaluate.outputs.metrics != ''
         uses: actions/upload-artifact@v4
         with:
           name: eval-${{ github.run_id }}-${{ github.run_attempt }}

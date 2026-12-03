@@ -42,9 +42,11 @@ if payload.get("n_labels_evaluated", 0) < 1:
     raise SystemExit("A execução não produziu métricas para nenhum rótulo.")
 PY
 
-# O artefato contém somente o JSON agregado; manifests e resultados por imagem ficam locais.
-{
-    printf 'metrics=%s\n' "${metrics[0]}"
-    printf 'run_dir=%s\n' "$run_dir"
-} >> "$GITHUB_OUTPUT"
+# Só o split completo pode publicar o JSON agregado. Execuções limitadas validam o caminho.
+printf 'run_dir=%s\n' "$run_dir" >> "$GITHUB_OUTPUT"
+if [[ "$EVAL_LIMIT" == 0 ]]; then
+    printf 'metrics=%s\n' "${metrics[0]}" >> "$GITHUB_OUTPUT"
+else
+    echo "Avaliação limitada concluída sem publicação de artefato."
+fi
 trap - EXIT
