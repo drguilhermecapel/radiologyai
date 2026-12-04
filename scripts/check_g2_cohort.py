@@ -24,8 +24,10 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
         raise ValueError("colunas obrigatórias ausentes no manifesto G2")
     patient_split = {}
     exam_split = {}
+    test_patient_center = {}
     centers = {split: set() for split in SPLITS}
     outcomes: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    reference_centers: dict[str, set[str]] = defaultdict(set)
     all_conditions = set()
     visited = set()
     for count, row in enumerate(reader, start=2):
@@ -48,8 +50,12 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
         visited.add((exam, condition))
         centers[split].add(center)
         all_conditions.add(condition)
-        if split == "test" and target != "NA":
-            outcomes[condition][patient].add(target)
+        if split == "test":
+            if test_patient_center.setdefault(patient, center) != center:
+                raise ValueError(f"paciente do teste em mais de um centro na linha {count}")
+            if target != "NA":
+                outcomes[condition][patient].add(target)
+                reference_centers[condition].add(center)
     if any(not group for group in centers.values()):
         raise ValueError("treino, calibração e teste são obrigatórios")
     if len(centers["test"]) < 2 or centers["test"] & (centers["train"] | centers["calibration"]):
@@ -59,10 +65,14 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
         by_patient = outcomes[condition]
         positive = sum("1" in targets for targets in by_patient.values())
         negative = len(by_patient) - positive
+        n_reference_centers = len(reference_centers[condition])
         summary[condition] = {
             "positive_patients": positive,
             "negative_patients": negative,
-            "eligible": positive >= min_positive and negative >= min_negative,
+            "test_centers_with_reference": n_reference_centers,
+            "eligible": (
+                n_reference_centers >= 2 and positive >= min_positive and negative >= min_negative
+            ),
         }
     return {
         "format": "radiologyai.g2-cohort/v1",

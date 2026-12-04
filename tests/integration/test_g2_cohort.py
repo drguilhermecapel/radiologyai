@@ -33,6 +33,7 @@ def test_cohort_checks_centers_patients_and_eligibility(tmp_path):
     result = subprocess.run(command, check=True, capture_output=True, text=True)
     report = json.loads(result.stdout)
     assert report["test_conditions"]["cxr.cardiomegaly"]["eligible"]
+    assert report["test_conditions"]["cxr.cardiomegaly"]["test_centers_with_reference"] == 2
     assert report["manifest_digest"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
     assert "SITE-A" not in result.stdout
     manifest.write_text(HEADER + ROWS.replace("p4,e4", "p1,e4"), encoding="utf-8")
@@ -52,3 +53,21 @@ def test_cohort_checks_centers_patients_and_eligibility(tmp_path):
     result = subprocess.run(command, check=False, capture_output=True, text=True)
     assert result.returncode == 3
     assert not json.loads(result.stdout)["test_conditions"]["cxr.cardiomegaly"]["eligible"]
+
+    # Os mínimos globais são atingidos mesmo quando o segundo centro só tem NA.
+    with manifest.open("a", encoding="utf-8") as out:
+        out.write("SITE-A,p5,e5,test,cxr.cardiomegaly,0\n")
+    result = subprocess.run(command, check=False, capture_output=True, text=True)
+    assert result.returncode == 3
+    condition = json.loads(result.stdout)["test_conditions"]["cxr.cardiomegaly"]
+    assert condition == {
+        "positive_patients": 1,
+        "negative_patients": 1,
+        "test_centers_with_reference": 1,
+        "eligible": False,
+    }
+
+    manifest.write_text(HEADER + ROWS.replace("p4,e4", "p3,e4"), encoding="utf-8")
+    result = subprocess.run(command, check=False, capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "paciente do teste em mais de um centro" in result.stderr

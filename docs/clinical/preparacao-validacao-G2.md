@@ -55,8 +55,10 @@ No ambiente autorizado, use `scripts/check_g2_cohort.py` com um CSV que contenha
 conferência entre os centros nos termos aprovados. O desfecho é `0`, `1` ou `NA` e a partição
 é `train`, `calibration` ou `test`. A equipe do teste fornece os mínimos pré-especificados
 com `--min-positive` e `--min-negative`. O comando verifica sobreposição de pacientes e
-centros e produz contagens agregadas e o hash do manifesto. O manifesto e as referências
-permanecem sob custódia até o congelamento previsto no protocolo.
+centros. Cada paciente do teste deve ser atribuído a um único centro. Para cada condição,
+o comando exige referências válidas em pelo menos dois centros de teste e aplica os mínimos
+globais de pacientes positivos e negativos. O relatório contém essas contagens agregadas e o
+hash do manifesto. O manifesto e as referências permanecem sob custódia até o congelamento.
 
 ## Orçamento para cotação
 
