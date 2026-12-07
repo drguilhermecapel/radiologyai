@@ -46,7 +46,7 @@ def test_g5_dossier_requires_valid_g2_g3_g4_for_submission_ready(tmp_path):
 
     ready = subprocess.run(
         [
-          sys.executable,
+            sys.executable,
             str(SCRIPT),
             "--repo-root",
             str(ROOT),
@@ -71,7 +71,7 @@ def test_g5_dossier_requires_valid_g2_g3_g4_for_submission_ready(tmp_path):
     )
     blocked = subprocess.run(
         [
-          sys.executable,
+            sys.executable,
             str(SCRIPT),
             "--repo-root",
             str(ROOT),
