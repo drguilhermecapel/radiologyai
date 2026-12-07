@@ -19,8 +19,8 @@ def _produce_cohort(tmp_path: Path, *, min_positive: int, min_negative: int) -> 
         "\n".join(
             [
                 "center,patient_pseudo,exam_pseudo,split,condition,target",
-                "centro-a,p_tr1,e_tr1,train,cardiomegaly,1",
-                "centro-a,p_cal1,e_cal1,calibration,cardiomegaly,0",
+                "centro-dev,p_tr1,e_tr1,train,cardiomegaly,1",
+                "centro-dev,p_cal1,e_cal1,calibration,cardiomegaly,0",
                 "centro-a,p1,e1,test,cardiomegaly,1",
                 "centro-a,p2,e2,test,cardiomegaly,0",
                 "centro-b,p3,e3,test,cardiomegaly,1",
