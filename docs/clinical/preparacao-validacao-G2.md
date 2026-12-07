@@ -60,6 +60,8 @@ o comando exige referências válidas em pelo menos dois centros de teste e apli
 globais de pacientes positivos e negativos. O relatório contém essas contagens agregadas e o
 hash do manifesto. O manifesto e as referências permanecem sob custódia até o congelamento.
 
+Após a confirmação de elegibilidade pelo `check_g2_cohort.py`, execute `scripts/freeze_g2_manifest.py freeze` (informando `--protocol-id`, `--code-sha`, `--model-id`, `--preprocessing-version`, `--custodian`, `--weights`, `--thresholds`, `--analysis-plan` e `--cohort-commitment`) para gerar o manifesto imutável `radiologyai.g2-freeze/v1`, e valide-o com `scripts/freeze_g2_manifest.py verify` antes de abrir o conjunto de teste reservado.
+
 ## Orçamento para cotação
 
 A unidade de planejamento é um exame, com uma leitura por radiologista e uma adjudicação
