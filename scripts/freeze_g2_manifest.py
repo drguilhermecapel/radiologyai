@@ -48,11 +48,22 @@ def _load_cohort_commitment(path: Path) -> dict[str, Any]:
         raise ValueError("compromisso de coorte deve ser um objeto JSON")
     if data.get("format") != COHORT_FORMAT:
         raise ValueError(f"formato de coorte inesperado: esperado {COHORT_FORMAT}")
-    if data.get("eligible") is not True:
-        raise ValueError("coorte G2 não elegível; congelamento pré-teste bloqueado")
     manifest_digest = data.get("manifest_digest")
     if not isinstance(manifest_digest, str) or len(manifest_digest) != 64:
         raise ValueError("compromisso de coorte sem manifest_digest SHA-256 válido")
+    test_conditions = data.get("test_conditions")
+    if not isinstance(test_conditions, dict) or not test_conditions:
+        raise ValueError("compromisso de coorte sem test_conditions válidas")
+    ineligible = [
+        str(condition)
+        for condition, row in test_conditions.items()
+        if not isinstance(row, dict) or row.get("eligible") is not True
+    ]
+    if ineligible:
+        joined = ", ".join(sorted(ineligible))
+        raise ValueError(
+            f"coorte G2 não elegível para [{joined}]; congelamento pré-teste bloqueado"
+        )
     return data
 
 
@@ -100,6 +111,7 @@ def build_freeze_manifest(
             "filename": cohort_commitment_path.name,
             "sha256": _sha256_file(cohort_commitment_path),
             "cohort_manifest_digest": cohort_data["manifest_digest"],
+            "eligible_conditions": sorted(cohort_data["test_conditions"]),
         },
     }
 
