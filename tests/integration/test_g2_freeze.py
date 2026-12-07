@@ -8,17 +8,44 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "freeze_g2_manifest.py"
+ROOT = Path(__file__).resolve().parents[2]
+COHORT_SCRIPT = ROOT / "scripts" / "check_g2_cohort.py"
+SCRIPT = ROOT / "scripts" / "freeze_g2_manifest.py"
 
 
-def _write_cohort(path: Path, *, eligible: bool = True) -> None:
-    commitment = {
-        "format": "radiologyai.g2-cohort/v1",
-        "eligible": eligible,
-        "manifest_digest": hashlib.sha256(b"g2-cohort-csv").hexdigest(),
-        "conditions": {"cardiomegaly": {"positive": 120, "negative": 120, "centers": 2}},
-    }
-    path.write_text(json.dumps(commitment), encoding="utf-8")
+def _produce_cohort(tmp_path: Path, *, min_positive: int, min_negative: int) -> Path:
+    csv_path = tmp_path / "cohort.csv"
+    csv_path.write_text(
+        "\n".join(
+            [
+                "center,patient_pseudo,exam_pseudo,split,condition,target",
+                "centro-a,p1,e1,test,cardiomegaly,1",
+                "centro-a,p2,e2,test,cardiomegaly,0",
+                "centro-b,p3,e3,test,cardiomegaly,1",
+                "centro-b,p4,e4,test,cardiomegaly,0",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(COHORT_SCRIPT),
+            str(csv_path),
+            "--min-positive",
+            str(min_positive),
+            "--min-negative",
+            str(min_negative),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode in (0, 3), proc.stderr
+    commitment_path = tmp_path / f"cohort_{min_positive}_{min_negative}.json"
+    commitment_path.write_text(proc.stdout, encoding="utf-8")
+    return commitment_path
 
 
 def test_freeze_and_verify_manifest_integrity(tmp_path):
@@ -28,8 +55,7 @@ def test_freeze_and_verify_manifest_integrity(tmp_path):
     thresholds.write_text('{"cardiomegaly": 0.42}\n', encoding="utf-8")
     plan = tmp_path / "analysis_plan.md"
     plan.write_text("# Plano Analitico G2\n", encoding="utf-8")
-    cohort = tmp_path / "cohort_commitment.json"
-    _write_cohort(cohort, eligible=True)
+    cohort = _produce_cohort(tmp_path, min_positive=2, min_negative=2)
     manifest = tmp_path / "g2_freeze.json"
 
     freeze_proc = subprocess.run(
@@ -67,6 +93,7 @@ def test_freeze_and_verify_manifest_integrity(tmp_path):
     assert payload["format"] == "radiologyai.g2-freeze/v1"
     expected_weights_sha = hashlib.sha256(weights.read_bytes()).hexdigest()
     assert payload["artifacts"]["weights"]["sha256"] == expected_weights_sha
+    assert payload["artifacts"]["cohort_commitment"]["eligible_conditions"] == ["cardiomegaly"]
     assert manifest.is_file()
 
     verify_ok = subprocess.run(
@@ -134,8 +161,7 @@ def test_freeze_rejects_ineligible_cohort(tmp_path):
     thresholds.write_text("{}\n", encoding="utf-8")
     plan = tmp_path / "plan.md"
     plan.write_text("plan\n", encoding="utf-8")
-    cohort = tmp_path / "cohort_ineligible.json"
-    _write_cohort(cohort, eligible=False)
+    cohort = _produce_cohort(tmp_path, min_positive=5, min_negative=5)
 
     proc = subprocess.run(
         [
