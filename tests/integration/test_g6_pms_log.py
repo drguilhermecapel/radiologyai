@@ -169,7 +169,4 @@ def test_g6_pms_log_requires_capa_verification_and_reject_reason(tmp_path):
     payload = json.loads(proc.stdout)
     assert payload["log_valid"] is False
     assert any("reason obrigatório" in item for item in payload["schema_errors"])
-    assert any(
-        "effectiveness_verified=true" in item
-        for item in payload["traceability_errors"]
-    )
+    assert any("effectiveness_verified=true" in item for item in payload["traceability_errors"])
