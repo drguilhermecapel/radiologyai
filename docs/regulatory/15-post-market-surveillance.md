@@ -81,6 +81,8 @@ abstenção e distância dos escores definidos no protocolo. O relatório agrega
 modalidade, condição, modelo e hash do manifesto. Os sinais indicam variação descritiva
 da saída. A avaliação de desempenho exige um padrão de referência.
 
+Para auditoria estrutural dos registros de pós-mercado em ambiente de pesquisa, `scripts/check_g6_pms_log.py` (coberto por `tests/integration/test_g6_pms_log.py`) valida o esquema do retorno estruturado do médico (IHE AIRA), a rastreabilidade entre incidentes com potencial de dano e ações CAPA (incluindo verificação de eficácia e aprovação de encerramento), a ausência de campos PII e a verificação do artefato de prontidão G5.
+
 Relatório periódico de vigilância (periodicidade a definir em G4) com indicadores, incidentes,
 ações e mudanças de nível. Obrigações formais de relato ao regulador só se aplicam após
 regularização e serão incorporadas então.
@@ -113,3 +115,4 @@ indicação autorizada.
 |---|---|---|
 | v0.1 | 2026-11 | Criação |
 | v0.2 | 2026-11-27 | Consolidação com `15-post-market-surveillance-plan.md` de `main` (removido): instrumentos existentes, metadados de entrada, calibração, bloqueio de regressão, canal reativo, CAPA, tecnovigilância a confirmar, estágio atual |
+| v0.3 | 2026-12-09 | Inclusão da referência ao validador automatizado `scripts/check_g6_pms_log.py` (PR #68) para registros IHE AIRA, incidentes e CAPA |
