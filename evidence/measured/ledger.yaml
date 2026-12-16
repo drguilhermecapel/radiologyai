@@ -3431,7 +3431,8 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+  - aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino Stage
+    2 no Kaggle)
 - job: xrv-densenet121-res224-chex@vindr-cxr-test#atelectasis
   outcome: pendente
   model_id: xrv-densenet121-res224-chex
@@ -4226,7 +4227,8 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+  - aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino Stage
+    2 no Kaggle)
 - job: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#atelectasis
   outcome: pendente
   model_id: xrv-densenet121-res224-mimic_nb
@@ -5021,7 +5023,8 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+  - aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino Stage
+    2 no Kaggle)
 - job: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#atelectasis
   outcome: pendente
   model_id: xrv-densenet121-res224-mimic_ch
@@ -5816,7 +5819,8 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+  - aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino Stage
+    2 no Kaggle)
 - job: xrv-densenet121-res224-all@vindr-cxr-test#atelectasis
   outcome: pendente
   model_id: xrv-densenet121-res224-all
@@ -6671,7 +6675,8 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+  - aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino Stage
+    2 no Kaggle)
 - job: xrv-densenet121-res224-nih@vindr-cxr-test#atelectasis
   outcome: pendente
   model_id: xrv-densenet121-res224-nih
@@ -7271,7 +7276,8 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+  - aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino Stage
+    2 no Kaggle)
 - job: monai-breast-density@rsna-screening-mammo
   outcome: pendente
   model_id: monai-breast-density

@@ -57,6 +57,16 @@ DUA_NOTE = (
     "registro medido traz apenas agregados."
 )
 
+RSNA_STAGE2_REASON = (
+    "aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial "
+    "ao treino Stage 2 no Kaggle)"
+)
+RSNA_STAGE2_DUA_NOTE = (
+    "Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do "
+    "projeto, dados, mapeamentos e predictions.parquet/evidence.parquet (ids e rótulos "
+    "por imagem) ficam locais em $MEDAI_CACHE; só agregados autorizados podem sair."
+)
+
 REASONS = {
     "physionet": "aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)",
     "aimi": "aguarda credenciamento do responsável na Stanford AIMI (Research Use Agreement)",
@@ -168,9 +178,12 @@ SPECS: dict[str, dict[str, Any]] = {
         "dataset_id": "rsna-pneumonia",
         "map": credlib.RSNA_PNEUMONIA_MAP,
         "access": "kaggle",
+        "pending_reason": RSNA_STAGE2_REASON,
+        "dua_note": RSNA_STAGE2_DUA_NOTE,
         "reference_standard": "other",
         "population": (
-            "RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, "
+            "RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 "
+            "no Kaggle: stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; "
             "imagens frontais do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR "
             "(Shih 2019, doi:10.1148/ryai.2019180041)"
         ),
@@ -179,9 +192,17 @@ SPECS: dict[str, dict[str, Any]] = {
             "imagem); a classe negativa inclui 'Not Normal' (outras anormalidades).",
             "Número de leitores por imagem do treino e adjudicação não conferidos (artigo "
             "Shih 2019 não acessado): padrão de referência declarado 'other'.",
-            "Imagens do NIH ChestX-ray14: nih e all têm vazamento 'known'; o patientId do "
-            "Kaggle é por imagem (sem id de paciente do NIH): cada imagem é um paciente, o "
-            "que tende a otimizar o IC.",
+            "Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto "
+            "separado do treino Stage 2 fora do Kaggle. Sem acesso oficial e integridade "
+            "dos arquivos, manter pending; não substituir pelos arquivos do site da RSNA "
+            "nem incluir o teste Stage 2.",
+            "Imagens do NIH ChestX-ray14: nih e all têm vazamento 'known' por linhagem "
+            "(all também declara RSNA-Pneumonia); não são validação externa independente "
+            "nem nível A. Não combinar coortes derivadas do NIH como disjuntas.",
+            "Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada "
+            "de treino não comprova ausência de duplicatas ou reuso na seleção.",
+            "O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem "
+            "é substituto e pode estreitar o IC; independência por paciente não demonstrada.",
         ],
     },
 }
@@ -268,7 +289,7 @@ def xrv_jobs(datasets: list[str], status: str, reason: str | None) -> list[dict[
             leak = expected_leakage(ds, training)
             for key, cond in pairs(mid, ds):
                 head: dict[str, Any] = {"id": f"{mid}@{ds}#{key}", "status": status}
-                head["reason"] = reason or REASONS[spec["access"]]
+                head["reason"] = reason or spec.get("pending_reason", REASONS[spec["access"]])
                 jobs.append(
                     {
                         **head,
@@ -288,7 +309,7 @@ def xrv_jobs(datasets: list[str], status: str, reason: str | None) -> list[dict[
                             PREREG,
                             *spec["caveats"],
                             f"Vazamento esperado pela tabela de linhagem: {leak}",
-                            DUA_NOTE,
+                            spec.get("dua_note", DUA_NOTE),
                         ],
                     }
                 )

@@ -461,6 +461,10 @@ cada um estão no ledger.
   CheXpert na Stanford AIMI, RSNA no Kaggle): 301 itens pré-especificados em 2026-11-28 por
   `scripts/credentialed/cred_evidence.py plan`, antes de qualquer acesso ao dado. Nenhum foi medido;
   passo a passo em [docs/access/README.md](docs/access/README.md).
+  **RSNA Pneumonia, 6 itens:** exclusivamente treino oficial Stage 2 no Kaggle (RSNA
+  confirmou em 2026-12-14); os arquivos institucionais fora do Kaggle não substituem
+  o split/rótulos. `nih`/`all`: vazamento `known` por linhagem NIH; os outros quatro:
+  `none` apenas pela linhagem declarada. Todos permanecem pendentes, sem métricas.
 - **Aguardam download das imagens do CDD-CESM** (TCIA, só via IBM Aspera, porta bloqueada no
   ambiente de execução): 4 itens pré-especificados em 2026-11-29 por `scripts/predict_mg_cddcesm.py`,
   antes de qualquer imagem ou predição — `mammoscreen@cdd-cesm#cancer`,
