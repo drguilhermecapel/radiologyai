@@ -6383,7 +6383,8 @@ jobs:
       por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
   - id: xrv-densenet121-res224-pc@rsna-pneumonia-train#pneumonia
     status: pending
-    reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+    reason: aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino
+      Stage 2 no Kaggle)
     model_id: xrv-densenet121-res224-pc
     dataset_id: rsna-pneumonia
     label: pneumonia
@@ -6393,8 +6394,9 @@ jobs:
     score_scale: logit
     training_data: *id001
     reference_standard: other
-    population: 'RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, imagens frontais
-      do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
+    population: 'RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 no Kaggle:
+      stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; imagens frontais do NIH ChestX-ray14
+      anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
     weights:
       model: /root/medai-cache/weights/xrv/pc-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
     manifest: xrv-densenet121-res224-pc
@@ -6406,12 +6408,20 @@ jobs:
       inclui 'Not Normal' (outras anormalidades).
     - 'Número de leitores por imagem do treino e adjudicação não conferidos (artigo Shih 2019 não acessado):
       padrão de referência declarado ''other''.'
-    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known''; o patientId do Kaggle é por imagem
-      (sem id de paciente do NIH): cada imagem é um paciente, o que tende a otimizar o IC.'
+    - Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto separado do treino Stage 2
+      fora do Kaggle. Sem acesso oficial e integridade dos arquivos, manter pending; não substituir pelos
+      arquivos do site da RSNA nem incluir o teste Stage 2.
+    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known'' por linhagem (all também declara RSNA-Pneumonia);
+      não são validação externa independente nem nível A. Não combinar coortes derivadas do NIH como disjuntas.'
+    - Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada de treino não comprova
+      ausência de duplicatas ou reuso na seleção.
+    - 'O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem é substituto e pode
+      estreitar o IC; independência por paciente não demonstrada.'
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (padchest)'
-    - 'Termo de uso proíbe compartilhar o dado: predictions.parquet/evidence.parquet (ids de imagem e rótulos
-      por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
+    - Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do projeto, dados, mapeamentos
+      e predictions.parquet/evidence.parquet (ids e rótulos por imagem) ficam locais em $MEDAI_CACHE; só
+      agregados autorizados podem sair.
   - id: xrv-densenet121-res224-chex@vindr-cxr-test#atelectasis
     status: pending
     reason: aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
@@ -8013,7 +8023,8 @@ jobs:
       por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
   - id: xrv-densenet121-res224-chex@rsna-pneumonia-train#pneumonia
     status: pending
-    reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+    reason: aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino
+      Stage 2 no Kaggle)
     model_id: xrv-densenet121-res224-chex
     dataset_id: rsna-pneumonia
     label: pneumonia
@@ -8023,8 +8034,9 @@ jobs:
     score_scale: logit
     training_data: *id002
     reference_standard: other
-    population: 'RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, imagens frontais
-      do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
+    population: 'RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 no Kaggle:
+      stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; imagens frontais do NIH ChestX-ray14
+      anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
     weights:
       model: /root/medai-cache/weights/xrv/chex-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
     manifest: xrv-densenet121-res224-chex
@@ -8036,12 +8048,20 @@ jobs:
       inclui 'Not Normal' (outras anormalidades).
     - 'Número de leitores por imagem do treino e adjudicação não conferidos (artigo Shih 2019 não acessado):
       padrão de referência declarado ''other''.'
-    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known''; o patientId do Kaggle é por imagem
-      (sem id de paciente do NIH): cada imagem é um paciente, o que tende a otimizar o IC.'
+    - Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto separado do treino Stage 2
+      fora do Kaggle. Sem acesso oficial e integridade dos arquivos, manter pending; não substituir pelos
+      arquivos do site da RSNA nem incluir o teste Stage 2.
+    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known'' por linhagem (all também declara RSNA-Pneumonia);
+      não são validação externa independente nem nível A. Não combinar coortes derivadas do NIH como disjuntas.'
+    - Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada de treino não comprova
+      ausência de duplicatas ou reuso na seleção.
+    - 'O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem é substituto e pode
+      estreitar o IC; independência por paciente não demonstrada.'
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (chexpert)'
-    - 'Termo de uso proíbe compartilhar o dado: predictions.parquet/evidence.parquet (ids de imagem e rótulos
-      por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
+    - Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do projeto, dados, mapeamentos
+      e predictions.parquet/evidence.parquet (ids e rótulos por imagem) ficam locais em $MEDAI_CACHE; só
+      agregados autorizados podem sair.
   - id: xrv-densenet121-res224-mimic_nb@vindr-cxr-test#atelectasis
     status: pending
     reason: aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
@@ -9643,7 +9663,8 @@ jobs:
       por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
   - id: xrv-densenet121-res224-mimic_nb@rsna-pneumonia-train#pneumonia
     status: pending
-    reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+    reason: aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino
+      Stage 2 no Kaggle)
     model_id: xrv-densenet121-res224-mimic_nb
     dataset_id: rsna-pneumonia
     label: pneumonia
@@ -9653,8 +9674,9 @@ jobs:
     score_scale: logit
     training_data: *id003
     reference_standard: other
-    population: 'RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, imagens frontais
-      do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
+    population: 'RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 no Kaggle:
+      stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; imagens frontais do NIH ChestX-ray14
+      anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
     weights:
       model: /root/medai-cache/weights/xrv/mimic_nb-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
     manifest: xrv-densenet121-res224-mimic_nb
@@ -9666,12 +9688,20 @@ jobs:
       inclui 'Not Normal' (outras anormalidades).
     - 'Número de leitores por imagem do treino e adjudicação não conferidos (artigo Shih 2019 não acessado):
       padrão de referência declarado ''other''.'
-    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known''; o patientId do Kaggle é por imagem
-      (sem id de paciente do NIH): cada imagem é um paciente, o que tende a otimizar o IC.'
+    - Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto separado do treino Stage 2
+      fora do Kaggle. Sem acesso oficial e integridade dos arquivos, manter pending; não substituir pelos
+      arquivos do site da RSNA nem incluir o teste Stage 2.
+    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known'' por linhagem (all também declara RSNA-Pneumonia);
+      não são validação externa independente nem nível A. Não combinar coortes derivadas do NIH como disjuntas.'
+    - Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada de treino não comprova
+      ausência de duplicatas ou reuso na seleção.
+    - 'O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem é substituto e pode
+      estreitar o IC; independência por paciente não demonstrada.'
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (mimic-cxr)'
-    - 'Termo de uso proíbe compartilhar o dado: predictions.parquet/evidence.parquet (ids de imagem e rótulos
-      por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
+    - Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do projeto, dados, mapeamentos
+      e predictions.parquet/evidence.parquet (ids e rótulos por imagem) ficam locais em $MEDAI_CACHE; só
+      agregados autorizados podem sair.
   - id: xrv-densenet121-res224-mimic_ch@vindr-cxr-test#atelectasis
     status: pending
     reason: aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
@@ -11273,7 +11303,8 @@ jobs:
       por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
   - id: xrv-densenet121-res224-mimic_ch@rsna-pneumonia-train#pneumonia
     status: pending
-    reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+    reason: aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino
+      Stage 2 no Kaggle)
     model_id: xrv-densenet121-res224-mimic_ch
     dataset_id: rsna-pneumonia
     label: pneumonia
@@ -11283,8 +11314,9 @@ jobs:
     score_scale: logit
     training_data: *id004
     reference_standard: other
-    population: 'RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, imagens frontais
-      do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
+    population: 'RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 no Kaggle:
+      stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; imagens frontais do NIH ChestX-ray14
+      anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
     weights:
       model: /root/medai-cache/weights/xrv/mimic_ch-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
     manifest: xrv-densenet121-res224-mimic_ch
@@ -11296,12 +11328,20 @@ jobs:
       inclui 'Not Normal' (outras anormalidades).
     - 'Número de leitores por imagem do treino e adjudicação não conferidos (artigo Shih 2019 não acessado):
       padrão de referência declarado ''other''.'
-    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known''; o patientId do Kaggle é por imagem
-      (sem id de paciente do NIH): cada imagem é um paciente, o que tende a otimizar o IC.'
+    - Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto separado do treino Stage 2
+      fora do Kaggle. Sem acesso oficial e integridade dos arquivos, manter pending; não substituir pelos
+      arquivos do site da RSNA nem incluir o teste Stage 2.
+    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known'' por linhagem (all também declara RSNA-Pneumonia);
+      não são validação externa independente nem nível A. Não combinar coortes derivadas do NIH como disjuntas.'
+    - Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada de treino não comprova
+      ausência de duplicatas ou reuso na seleção.
+    - 'O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem é substituto e pode
+      estreitar o IC; independência por paciente não demonstrada.'
     - 'Vazamento esperado pela tabela de linhagem: none: nenhuma linhagem comum entre avaliação e treino
       (mimic-cxr)'
-    - 'Termo de uso proíbe compartilhar o dado: predictions.parquet/evidence.parquet (ids de imagem e rótulos
-      por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
+    - Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do projeto, dados, mapeamentos
+      e predictions.parquet/evidence.parquet (ids e rótulos por imagem) ficam locais em $MEDAI_CACHE; só
+      agregados autorizados podem sair.
   - id: xrv-densenet121-res224-all@vindr-cxr-test#atelectasis
     status: pending
     reason: aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
@@ -13037,7 +13077,8 @@ jobs:
       por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
   - id: xrv-densenet121-res224-all@rsna-pneumonia-train#pneumonia
     status: pending
-    reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+    reason: aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino
+      Stage 2 no Kaggle)
     model_id: xrv-densenet121-res224-all
     dataset_id: rsna-pneumonia
     label: pneumonia
@@ -13047,8 +13088,9 @@ jobs:
     score_scale: logit
     training_data: *id005
     reference_standard: other
-    population: 'RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, imagens frontais
-      do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
+    population: 'RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 no Kaggle:
+      stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; imagens frontais do NIH ChestX-ray14
+      anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
     weights:
       model: /root/medai-cache/weights/xrv/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
     manifest: xrv-densenet121-res224-all
@@ -13060,13 +13102,21 @@ jobs:
       inclui 'Not Normal' (outras anormalidades).
     - 'Número de leitores por imagem do treino e adjudicação não conferidos (artigo Shih 2019 não acessado):
       padrão de referência declarado ''other''.'
-    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known''; o patientId do Kaggle é por imagem
-      (sem id de paciente do NIH): cada imagem é um paciente, o que tende a otimizar o IC.'
+    - Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto separado do treino Stage 2
+      fora do Kaggle. Sem acesso oficial e integridade dos arquivos, manter pending; não substituir pelos
+      arquivos do site da RSNA nem incluir o teste Stage 2.
+    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known'' por linhagem (all também declara RSNA-Pneumonia);
+      não são validação externa independente nem nível A. Não combinar coortes derivadas do NIH como disjuntas.'
+    - Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada de treino não comprova
+      ausência de duplicatas ou reuso na seleção.
+    - 'O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem é substituto e pode
+      estreitar o IC; independência por paciente não demonstrada.'
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14); nih-cxr14-google (linhagem comum: nih-cxr14); rsna-pneumonia
       (linhagem comum: nih-cxr14, rsna-pneumonia)'
-    - 'Termo de uso proíbe compartilhar o dado: predictions.parquet/evidence.parquet (ids de imagem e rótulos
-      por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
+    - Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do projeto, dados, mapeamentos
+      e predictions.parquet/evidence.parquet (ids e rótulos por imagem) ficam locais em $MEDAI_CACHE; só
+      agregados autorizados podem sair.
   - id: xrv-densenet121-res224-nih@vindr-cxr-test#atelectasis
     status: pending
     reason: aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
@@ -14276,7 +14326,8 @@ jobs:
       por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
   - id: xrv-densenet121-res224-nih@rsna-pneumonia-train#pneumonia
     status: pending
-    reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)
+    reason: aguarda credenciamento do responsável (aceite pessoal das regras e acesso oficial ao treino
+      Stage 2 no Kaggle)
     model_id: xrv-densenet121-res224-nih
     dataset_id: rsna-pneumonia
     label: pneumonia
@@ -14286,8 +14337,9 @@ jobs:
     score_scale: logit
     training_data: *id006
     reference_standard: other
-    population: 'RSNA Pneumonia Detection Challenge 2018 (Kaggle): stage_2_train_labels.csv, imagens frontais
-      do NIH ChestX-ray14 anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
+    population: 'RSNA Pneumonia Detection Challenge 2018, exclusivamente treino oficial Stage 2 no Kaggle:
+      stage_2_train_labels.csv e stage_2_train_images/<patientId>.dcm; imagens frontais do NIH ChestX-ray14
+      anotadas por radiologistas da RSNA/STR (Shih 2019, doi:10.1148/ryai.2019180041)'
     weights:
       model: /root/medai-cache/weights/xrv/nih-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
     manifest: xrv-densenet121-res224-nih
@@ -14299,12 +14351,20 @@ jobs:
       inclui 'Not Normal' (outras anormalidades).
     - 'Número de leitores por imagem do treino e adjudicação não conferidos (artigo Shih 2019 não acessado):
       padrão de referência declarado ''other''.'
-    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known''; o patientId do Kaggle é por imagem
-      (sem id de paciente do NIH): cada imagem é um paciente, o que tende a otimizar o IC.'
+    - Em 2026-12-14 a RSNA confirmou que não publica os rótulos nem manifesto separado do treino Stage 2
+      fora do Kaggle. Sem acesso oficial e integridade dos arquivos, manter pending; não substituir pelos
+      arquivos do site da RSNA nem incluir o teste Stage 2.
+    - 'Imagens do NIH ChestX-ray14: nih e all têm vazamento ''known'' por linhagem (all também declara RSNA-Pneumonia);
+      não são validação externa independente nem nível A. Não combinar coortes derivadas do NIH como disjuntas.'
+    - Vazamento 'none' para pc, chex, mimic_nb e mimic_ch pela linhagem declarada de treino não comprova
+      ausência de duplicatas ou reuso na seleção.
+    - 'O patientId do Kaggle é por imagem, não paciente NIH: agrupamento por imagem é substituto e pode
+      estreitar o IC; independência por paciente não demonstrada.'
     - 'Vazamento esperado pela tabela de linhagem: known: dataset de avaliação compartilha linhagem com
       o treino: nih-cxr14 (linhagem comum: nih-cxr14)'
-    - 'Termo de uso proíbe compartilhar o dado: predictions.parquet/evidence.parquet (ids de imagem e rótulos
-      por imagem) ficam só em $MEDAI_CACHE e não são commitados; o registro medido traz apenas agregados.'
+    - Sujeito às regras da competição Kaggle e atribuição RSNA/NIH; por política do projeto, dados, mapeamentos
+      e predictions.parquet/evidence.parquet (ids e rótulos por imagem) ficam locais em $MEDAI_CACHE; só
+      agregados autorizados podem sair.
   - id: monai-breast-density@rsna-screening-mammo
     status: pending
     reason: aguarda credenciamento do responsável (aceite das regras da competição no Kaggle)

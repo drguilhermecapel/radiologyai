@@ -13,7 +13,8 @@ discordância de definição entre datasets, não erro do modelo. Só conjunto a
 radiologista resolve essa ambiguidade.
 
 **Legenda de verificação.** Tudo marcado como *conferido* foi lido na página oficial em
-2026-11-28. O que está marcado **não conferido** não pôde ser lido (página dinâmica, PDF
+2026-11-28, salvo data indicada expressamente (RSNA Pneumonia: revisão de 2026-12-16).
+O que está marcado **não conferido** não pôde ser lido (página dinâmica, PDF
 ilegível, acesso restrito) e deve ser confirmado pelo responsável na hora.
 
 ---
@@ -46,7 +47,7 @@ ilegível, acesso restrito) e deve ser confirmado pelo responsável na hora.
 |---|---|---|---|
 | PhysioNet Credentialed Health Data Use Agreement 1.5.0 (VinDr-CXR, MIMIC-CXR-JPG) | proibido ("I will not share access to PhysioNet restricted data with anyone else") | o DUA **não tem cláusula** sobre dado derivado; tratamos ids + rótulos por imagem como dado restrito (não commitar) | texto do DUA conferido |
 | Stanford University Research Use Agreement (CheXpert) | proibido segundo fonte secundária (artigo do CheXpert Plus); uso só em pesquisa, não comercial | não commitar | **não conferido** (página dinâmica) |
-| RSNA Pneumonia Detection Challenge — Terms of Use and Attribution | permitido, com atribuição (link RSNA + Shih 2019; link NIH + Wang 2017) | permitido com atribuição; mesmo assim não commitamos | PDF conferido; regras da competição no Kaggle **não conferidas** |
+| RSNA Pneumonia Detection Challenge — Stage 2 (Kaggle) | condições específicas da competição + atribuição RSNA/Shih 2019 e NIH/Wang 2017; não presumir que o PDF da RSNA licencia redistribuição do split Kaggle | não compartilhar nem commitar (política do projeto) | PDF RSNA e trecho público indexado das regras Kaggle conferidos em 2026-12-16; texto integral e acesso da conta **a confirmar pelo titular antes do download** |
 | RSNA Screening Mammography (licença do dado) | proibido ("You may not share or redistribute a copy of any portion or all of the data in any form"); só não comercial | não commitar | conferido no AWS Open Data Registry; regras do Kaggle **não conferidas** |
 
 6. **DUA da PhysioNet, cláusula 9:** se publicar resultados, o código que os produziu deve ir
@@ -61,8 +62,8 @@ ilegível, acesso restrito) e deve ser confirmado pelo responsável na hora.
 | MIMIC-CXR-JPG (laudos anotados) | PhysioNet | idem | idem | `other` (1 radiologista anotou o laudo) | `*@mimic-cxr-jpg-test-radiologist#*` (59) |
 | CheXpert validação | Stanford AIMI | conta + Research Use Agreement | **não conferido** | `radiologist_adjudicated` (3 radiologistas) | `*@chexpert-valid#*` (59) |
 | CheXpert teste | Stanford AIMI + GitHub dos autores | idem | **não conferido** | `radiologist_adjudicated` (maioria de 5) | `*@chexpert-test#*` (59) |
-| RSNA Pneumonia | Kaggle (ou site da RSNA) | conta Kaggle + aceite das regras | imediato após aceite (**não conferido**) | `other` | `*@rsna-pneumonia-train#pneumonia` (6) |
-| RSNA Screening Mammography | Kaggle | conta Kaggle + aceite das regras | idem | `other` | `monai-breast-density@rsna-screening-mammo` (1) |
+| RSNA Pneumonia (treino Stage 2) | exclusivamente competição oficial no Kaggle | conta própria + leitura e aceite pessoal das regras | acesso efetivo e prazo **não conferidos** | `other` | `*@rsna-pneumonia-train#pneumonia` (6) |
+| RSNA Screening Mammography | Kaggle | conta Kaggle + aceite das regras | **não conferido** | `other` | `monai-breast-density@rsna-screening-mammo` (1) |
 
 `mammoscreen@rsna-screening-mammo` está **excluído** do plano: o mammoscreen foi treinado
 nesse conjunto (manifesto: `training_data: [cbis-ddsm, rsna-screening-mammo]`), vazamento
@@ -236,28 +237,97 @@ nenhum número é medição).
 
 ---
 
-## 3. RSNA Pneumonia Detection Challenge (2018)
+## 3. RSNA Pneumonia Detection Challenge (2018) — treino Stage 2
 
-1. Conta Kaggle própria → <https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/rules>
-   → **I Understand and Accept** (existência da página conferida; texto das regras **não
-   conferido** — página dinâmica). A CLI precisa de `~/.kaggle/kaggle.json` (token da sua
-   conta, *Settings → API*; caminho do menu **não conferido**).
-2. Fonte alternativa oficial: a página da RSNA
-   <https://www.rsna.org/rsnai/ai-image-challenge/rsna-pneumonia-detection-challenge-2018>
-   (conferido) publica os zips original e adjudicado e o *Terms of Use and Attribution*
-   (PDF conferido: uso acadêmico, educacional, comercial ou não comercial; não tentar
-   identificar pacientes; ao redistribuir, citar Wang 2017/NIH e Shih 2019/RSNA). Os scripts
-   usam o Kaggle; o formato dos arquivos do site da RSNA não foi conferido.
+**Fonte única para a coorte pré-especificada.** Em 2026-12-14, a área de Informática
+da RSNA confirmou por correspondência que os rótulos e splits Stage 2 foram criados
+para a competição de 2018 e que não publica esses rótulos nem um manifesto separado
+do treino Stage 2 fora do Kaggle. O [site da RSNA](https://www.rsna.org/artificial-intelligence/ai-image-challenge/rsna-pneumonia-detection-challenge-2018)
+oferece arquivos de imagens, anotações e mapeamento ao NIH; úteis para pesquisa e
+proveniência, **não equivalentes ao split/rótulos oficiais Stage 2**. Não reconstruir,
+renomear ou substituir o CSV com os arquivos desse site ou de espelhos de terceiros.
+Sem os arquivos oficiais, os seis itens permanecem `pending`.
+
+### Acesso e condições (revisão de 2026-12-16)
+
+- [Kaggle — Data](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/data):
+  a descrição pública indexada identifica `stage_2_train_labels.csv` e
+  `stage_2_train_images` (ZIP/pasta), distingue o teste Stage 2 sem rótulos públicos
+  e informa que o treino Stage 2 reúne o treino e o teste da Stage 1.
+- [Kaggle — Rules](https://www.kaggle.com/competitions/rsna-pneumonia-detection-challenge/rules):
+  as regras específicas indexadas condicionam o uso dos dados ao aceite e permitem
+  pesquisa/educação e outros usos sujeitos às restrições e à atribuição exigida.
+  O texto integral da página dinâmica, o estado de acesso da conta e a disponibilidade
+  efetiva de download não foram verificados. O titular deve ler a versão vigente,
+  confirmar a finalidade e permissões aplicáveis e aceitar pessoalmente, se concordar.
+  Não usar a API para contornar uma recusa ou bloqueio; nesse caso manter `pending`.
+  A exigência histórica de envio de modelo para participação competitiva na Stage 2
+  não é uma autorização de acesso nem uma instrução para submeter modelos agora.
+- [RSNA — Terms of Use and Attribution](https://www.rsna.org/-/media/Files/RSNA/Education/AI-resources-and-training/AI-image-challenge/pneumonia-detection-challenge-terms-of-use-and-attribution.ashx):
+  proíbe reidentificar/contatar os sujeitos; requer atribuição ao NIH (link do
+  dataset e Wang 2017, CVPR) e à RSNA (link da página e Shih 2019,
+  DOI 10.1148/ryai.2019180041) ao compartilhar/redistribuir os arquivos nela tratados.
+  Isso não demonstra permissão de redistribuição da coorte Kaggle. Aplicar ambas as
+  condições pertinentes e a política mais restritiva do projeto: dados, mapeamentos,
+  identificadores e predições por imagem ficam exclusivamente no cache do titular;
+  só agregados autorizados podem sair. Não constitui liberação comercial do modelo.
+
+### Execução — somente após o aceite pessoal e a confirmação de acesso
+
+Utilizar conta própria e autenticar a CLI oficial do Kaggle (o script não lê ou
+grava o token). O comando abaixo usa a competição oficial; pode baixar o pacote
+inteiro, inclusive arquivos de teste, que **não fazem parte da avaliação**.
+Use cache novo, sem arquivos de outra versão, e espaço local adequado.
+O ensaio a seco mostra o comando, não verifica acesso nem baixa dados.
 
 ```bash
+export MEDAI_CACHE=/root/medai-cache  # ajuste para armazenamento local controlado
+uv run python scripts/credentialed/cred_download.py rsna-pneumonia --dry-run
+# Só depois de cumprir as condições acima:
 uv run python scripts/credentialed/cred_download.py rsna-pneumonia
 ```
 
-O plano usa `stage_2_train_labels.csv` (uma linha por caixa; imagem positiva se alguma
-caixa tem `Target = 1`). As imagens são do NIH ChestX-ray14: `nih` e `all` saem com
-vazamento `known`. Número de leitores por imagem e adjudicação **não conferidos** (artigo
-Shih 2019, doi:10.1148/ryai.2019180041, inacessível; a descrição da RSNA, conferida, cita 18
-radiologistas de 16 instituições): padrão de referência declarado `other`.
+**Portão de integridade antes de inferir:** conferir a origem em `DOWNLOAD.json`,
+preservar `SHA256SUMS.local`, verificar os hashes (`sha256sum -c --quiet SHA256SUMS.local`
+no diretório do conjunto) e exigir `stage_2_train_labels.csv` e
+`stage_2_train_images/<patientId>.dcm` sob
+`$MEDAI_CACHE/datasets/rsna-pneumonia/`. O manifesto local é uma impressão digital
+dos arquivos recebidos, não checksum publicado pelo fornecedor nem prova de
+completude/autenticidade. Conferir a listagem oficial do Kaggle, o esquema
+`patientId, Target`, Target binário e a correspondência exata entre IDs únicos no
+CSV e DICOM do treino (sem imagens faltantes/extras e sem teste Stage 2). Se houver
+divergência, parar, não adaptar a coorte. A extração segura, as verificações de
+hash dos pesos, o registro de hashes por imagem e a proveniência das predições
+continuam obrigatórios.
+
+### Seis medições pré-especificadas (todas ainda pendentes)
+
+- `xrv-densenet121-res224-{pc,chex,mimic_nb,mimic_ch,all,nih}@rsna-pneumonia-train#pneumonia`
+  (seis IDs separados no plano, sem alterar pesos, desfecho ou população).
+- Referência `other`: uma linha por caixa no CSV, positivo por imagem se alguma
+  linha tem `Target = 1`; avalia opacidade sugestiva de pneumonia na radiografia,
+  não pneumonia clinicamente confirmada. Negativos incluem outras anormalidades.
+  O número de leitores por imagem e a adjudicação específica do treino não foram
+  verificados; não promover a referência para `radiologist_adjudicated` por inferência.
+- `nih` e `all`: vazamento `known` por linhagem NIH (o manifesto de `all` também
+  declara RSNA-Pneumonia); não são validação externa independente, nunca nível A.
+  `pc`, `chex`, `mimic_nb` e `mimic_ch`: `none` **pela linhagem de treino
+  declarada**, não prova de ausência de duplicatas ou de uso prévio na seleção.
+  Qualquer reutilização para seleção/calibração deve ser registrada e reclassificada.
+- Os conjuntos RSNA, NIH e outros derivados do NIH não são coortes independentes;
+  não somar imagens nem combinar métricas como se fossem amostras disjuntas.
+  O `patientId` Kaggle identifica uma imagem, não o paciente NIH: a unidade é
+  imagem, agrupamento por imagem é um substituto e o IC pode ser estreito demais.
+  Não alegar separação por paciente sem mapeamento e auditoria autorizados.
+
+Seguir a seção 5 com `rsna-pneumonia-train` no lugar de `vindr-cxr-test`.
+Usar todos os seis modelos e os 10 fragmentos determinísticos, cache de predições
+novo ou comprovadamente ligado ao mesmo CSV/imagens/pesos. Antes de `convert` e
+`flip`, confrontar localmente cada `predictions.parquet` com os IDs e rótulos do
+leitor (uma linha por imagem, nenhum ausente/extra/duplicado, logits completos);
+conferir a proveniência e hashes, inclusive do manifesto de arquivos. A existência
+de um parquet não garante completude. Não alterar `pending` no caso de qualquer
+falha, nem publicar métricas parciais.
 
 ---
 

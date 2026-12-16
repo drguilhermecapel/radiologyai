@@ -462,6 +462,7 @@ registrável sem empresa é ativo financiável. Uma empresa sem modelo validado 
 | CAMUS | CC BY-NC-SA 4.0, só pesquisa não comercial | eco, FE por Simpson | amostra baixada |
 | **CheXpert** (validação, rótulo por 3 radiologistas) | registro Stanford AIMI + Research Use Agreement | primeira medição contra consenso | carregador pronto; dado não baixado — ver [`docs/access/README.md`](docs/access/README.md) |
 | **VinDr-CXR**, MIMIC-CXR | credenciamento PhysioNet (curso CITI "Data or Specimens Only Research" + referência) | teste externo com rótulo de radiologistas; pares MIMIC do TorchXRayVision | credenciamento pendente — depende do dono, é pessoal e intransferível |
+| **RSNA Pneumonia 2018 (treino Stage 2)** | exclusivamente competição oficial Kaggle; leitura e aceite pessoal das regras | 6 avaliações pré-especificadas (G1); 2 com vazamento conhecido por linhagem NIH | pendentes; RSNA confirmou em 2026-12-14 que não há rótulos/manifesto Stage 2 fora do Kaggle; [guia e portões](docs/access/README.md#3-rsna-pneumonia-detection-challenge-2018--treino-stage-2) |
 | **Parceiros brasileiros** (InCor como porta natural) | protocolo CEP, dados des-identificados pelo controlador, acordo de uso | **G2** | a negociar |
 
 ### 9.2 Governança de dados (imposta pelo CI)
@@ -484,7 +485,11 @@ pseudonimizado — ainda dado pessoal sensível — e não sai do ambiente do pa
 
 - Os desafios SIIM-ACR (pneumotórax) e RSNA (pneumonia) são **anotações de imagens do NIH**
   (Filice et al. 2020, DOI 10.1007/s10278-019-00299-9; Shih et al. 2019, DOI 10.1148/ryai.2019180041).
-  Nenhum modelo treinado em NIH pode ser avaliado neles como externo.
+  Nenhum modelo treinado em NIH pode ser avaliado neles como externo. No treino oficial
+  Stage 2 do RSNA, `nih` e `all` são `known` (o `all` declara também RSNA-Pneumonia);
+  `pc`, `chex`, `mimic_nb` e `mimic_ch` são `none` apenas pela linhagem declarada.
+  Não somar NIH e derivados como coortes independentes. O `patientId` Kaggle identifica
+  imagem, não paciente NIH; IC por imagem não demonstra independência por paciente.
 - O TorchXRayVision separa treino e teste por `GroupShuffleSplit` 80/20 aleatório por paciente
   (semente 0), não pelo split oficial do NIH. A reprodução desse split mostrou que cerca de 20,7
   mil das 25.596 imagens do teste oficial do NIH caem na parte de **treino** dos pesos `nih` e

@@ -275,6 +275,12 @@ class TestRsna:
         assert t.loc["u2", "y_pneumonia"] == 0
         assert t.loc["u1", "paths"] == "stage_2_train_images/u1.dcm"
 
+    def test_pneumonia_does_not_fallback_to_other_annotations(self, cl, tmp_path):
+        _csv(tmp_path / "stage_1_train_labels.csv", [{"patientId": "u1", "Target": 1}])
+        _csv(tmp_path / "annotations.csv", [{"patientId": "u1", "Target": 1}])
+        with pytest.raises(FileNotFoundError, match="stage_2_train_labels.csv"):
+            cl.read_rsna_pneumonia(tmp_path)
+
     def test_mammo_selection_deterministic(self, cl, tmp_path):
         rows = []
         for p in range(20):
@@ -409,6 +415,40 @@ class TestPlanItems:
 
         training = ce.manifest(model)["training_data"]
         assert assess_leakage(dataset, training)[0] == expected
+
+    def test_rsna_stage2_plan_matches_generator_and_lineage(self, ce):
+        from radiologyai.evidence.leakage import assess_leakage
+
+        generated = ce.all_jobs(["rsna-pneumonia-train"], "pending", None)
+        data = yaml.safe_load((REPO / "evidence" / "measured" / "plan.yaml").read_text())
+        planned = {j["id"]: j for j in data["jobs"] if "@rsna-pneumonia-train#" in j["id"]}
+        leakage = {
+            "pc": "none",
+            "chex": "none",
+            "mimic_nb": "none",
+            "mimic_ch": "none",
+            "all": "known",
+            "nih": "known",
+        }
+        assert len(generated) == len(planned) == 6
+        assert set(planned) == {j["id"] for j in generated}
+        for job in generated:
+            frozen = planned[job["id"]]
+            assert job["status"] == frozen["status"] == "pending"
+            assert job["dataset_id"] == frozen["dataset_id"] == "rsna-pneumonia"
+            assert job["label"] == frozen["label"] == "pneumonia"
+            assert job["reference_standard"] == frozen["reference_standard"] == "other"
+            for key in ("reason", "population", "caveats", "training_data"):
+                assert job[key] == frozen[key]
+            assert "stage_2_train_labels.csv" in frozen["population"]
+            assert "stage_2_train_images/<patientId>.dcm" in frozen["population"]
+            assert "exclusivamente" in frozen["population"]
+            expected = leakage[job["model_id"].removeprefix("xrv-densenet121-res224-")]
+            training = frozen["training_data"]
+            assert assess_leakage("rsna-pneumonia", training)[0] == expected
+            # Reutilização para seleção de pesos nunca é externa, nem nos quatro
+            # modelos sem sobreposição conhecida pela linhagem de treino.
+            assert assess_leakage("rsna-pneumonia", training, ["nih-cxr14"])[0] == "known"
 
     def test_mammoscreen_excluded_density_pending(self, jobs):
         by_id = {j["id"]: j for j in jobs}
