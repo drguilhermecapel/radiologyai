@@ -1377,6 +1377,22 @@
     },
     {
       "basis": [
+        "measured:tbx11k:xr-probe-tb-v2:tuberculosis:discrimination"
+      ],
+      "condition_id": "cxr.tuberculosis",
+      "distributed": false,
+      "headline": "limitado a D (a medição sustentaria A) · A: auroc 0.915 [0.900, 0.930] · tbx11k · n=4137",
+      "label": "tuberculosis",
+      "level": "D",
+      "limited_by": [
+        "manifesto 'xr-probe-tb-v2' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+      ],
+      "model_id": "xr-probe-tb-v2",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [
         "measured:tb-shenzhen:xr-probe-tb.trained-montgomery:tuberculosis:discrimination"
       ],
       "condition_id": "cxr.tuberculosis",
@@ -1618,6 +1634,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "1aca297aa81b5e1429d259923fab8aec9a08111c4ab807cedbca92250afeaad3",
+  "evidence_digest": "e8c6f7bbce166d20b773d217613e3e73a044b291899040ed01f34b28337b5df3",
   "protocol_id": "2026-11-v1"
 }

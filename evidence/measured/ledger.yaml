@@ -8282,3 +8282,17 @@ entries:
   reasons:
   - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
     com as predições completas (scripts/evidence_run.py), sem mudar o resto
+- job: xr-probe-tb-v2@tbx11k
+  outcome: aprovado
+  model_id: xr-probe-tb-v2
+  dataset_id: tbx11k
+  label: tuberculosis
+  condition_id: cxr.tuberculosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: measured/tbx11k/xr-probe-tb-v2/tuberculosis.json
+  kind: measured_external
+  leakage: none
+  n_total: 4137
+  n_positive: 400
+  reasons: []
