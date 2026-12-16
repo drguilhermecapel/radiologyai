@@ -1,0 +1,85 @@
+task: classification
+capabilities:
+- classify
+applicability:
+  exam_types:
+  - cxr
+  modalities:
+  - CR
+  - DX
+  image_kinds:
+  - projection
+  views:
+  - PA
+  - AP
+  min_pixels: 224
+  adult_only: true
+inputs:
+  mode: single
+  prompts: none
+labels:
+- key: tuberculosis
+  source_label: tuberculosis
+  condition_id: cxr.tuberculosis
+  kind: binary
+  score_kind: sigmoid
+  code:
+    scheme: 99MEDAI
+    value: cxr.tuberculosis
+    meaning: pulmonary tuberculosis (suggested)
+references:
+- title: Exploring scalable medical image encoders beyond text supervision (RAD-DINO)
+  identifier: doi:10.1038/s42256-024-00965-w
+  url: https://doi.org/10.1038/s42256-024-00965-w
+id: xr-probe-tb-v2
+version: v2-4e18b02c2a7f
+name: Sonda de pesquisa para tuberculose sobre RAD-DINO (v2)
+summary: Regressão logística L2 sobre vetores CLS normalizados. Avaliação retrospectiva
+  de escores já calculados no TBX11K.
+status: planned
+planned_reason: O formato weight/bias com CLS normalizado em L2 difere do formato
+  da sonda original. Faltam comprovação da revisão do codificador, pré-processamento
+  e adaptador compatível.
+intended_use: research_use_only
+route: none
+visibility_default: research
+source:
+  encoder: microsoft/rad-dino
+  encoder_repository: https://huggingface.co/microsoft/rad-dino
+  training_code_main_sha: 10de2629c8a83b5cb7dd1db8b9f12a8e837e5666
+  recipe: Regressão logística L2 sobre CLS de 768 dimensões normalizado em L2
+weights:
+- key: probe_tensors
+  url: https://artifacts.invalid/radiologyai/xr-probe-tb-v2/probe.safetensors
+  filename: probe.safetensors
+  sha256: 4e18b02c2a7f394ef56c6b3726455c6931c7cde3b476b861300e05d99f2084ec
+  bytes: 3212
+  note: Artefato local verificado por SHA-256, sem endereço público de download.
+- key: probe_meta
+  url: https://artifacts.invalid/radiologyai/xr-probe-tb-v2/probe.json
+  filename: probe.json
+  sha256: 0b5cf2fd5be4498215545dce1cb70c05ce6bd394976df0aaf5e1a3b7270796fa
+  bytes: 1236
+  note: Artefato local verificado por SHA-256, sem endereço público de download.
+license:
+  code: RAD-DINO (MIT) e código deste projeto
+  weights: RAD-DINO e sonda v2 para pesquisa. Revisão exata do codificador não documentada
+    nos artefatos.
+  training_data_terms: NLM Shenzhen Hospital CXR Set e Montgomery County CXR Set,
+    termos da NLM
+  commercial_use: 'no'
+  evidence: Cartão do microsoft/rad-dino, MODEL_LICENSES.md e metadados da sonda em
+    probe.json.
+training_data:
+- tb-shenzhen
+- tb-montgomery
+operating_points: []
+limitations:
+- Uso exclusivo em pesquisa. Não há validação clínica ou inferência habilitada.
+- Os hashes identificam a sonda e seus metadados. A revisão e os bytes do codificador
+  não foram confirmados.
+- A avaliação de escores não demonstra o desempenho do fluxo de inferência com os
+  filtros de aplicabilidade.
+config:
+  l2_normalized_cls: true
+  embedding_dim: 768
