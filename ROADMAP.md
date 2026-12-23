@@ -12,6 +12,12 @@ Autor do projeto: Dr. Guilherme Capel Pasqua (CRM-SP 175873).
 
 ---
 
+## Integração de engenharia v3 — dezembro de 2026
+
+O código de pesquisa da v3 está em seis subpacotes de `src/radiologyai`.
+O [guia de execução](docs/v3.md) separa as verificações locais da evidência
+externa necessária. Os critérios de saída da seção 4 continuam vigentes.
+
 ## 0. O critério que governa este roadmap
 
 O critério do dono do projeto é **diagnosticar o maior número possível de condições com
