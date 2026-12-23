@@ -1,0 +1,21 @@
+name: Review dependency and formatting changes
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event.number == 72
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --no-project --with ruff ruff format --diff src/radiologyai/v3_* tests/v3_* || exit 1
+      - if: always()
+        run: |
+          uv lock --upgrade-package pypdf --upgrade-package pillow
+          git diff -- uv.lock

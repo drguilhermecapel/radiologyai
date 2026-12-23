@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from radiologyai.v3_gate_validators import (
@@ -29,6 +31,8 @@ def test_g2_cohort_passes_and_freezes_deterministic_sha256() -> None:
     audit = audit_g2_cohort(records)
     assert audit.passed is True
     assert audit.site_count == 2
+    assert not audit_g2_cohort([records[0], replace(records[1], split="train")]).passed
+    assert not audit_g2_cohort([*records, records[1]]).passed
     manifest_a = freeze_g2_manifest(records)
     manifest_b = freeze_g2_manifest(list(reversed(records)))
     assert manifest_a["manifest_sha256"] == manifest_b["manifest_sha256"]
@@ -85,6 +89,8 @@ def test_g4_shadow_export_enforces_decide_ai_ece_and_latency() -> None:
         phi_leaks_detected=0,
     )
     assert check_g4_shadow_export(ok).passed is True
+    invalid = replace(ok, ece_after_recalibration=float("nan"))
+    assert not check_g4_shadow_export(invalid).passed
 
     bad = G4ShadowExportRecord(
         shadow_mode_enabled=True,
@@ -115,6 +121,8 @@ def test_g5_dossier_keeps_clinical_release_locked_until_formal_clearance() -> No
     res = check_g5_dossier(dossier)
     assert res.submission_ready is True
     assert res.clinical_release_permitted is False
+    claimed = replace(dossier, formal_clearance_granted=True)
+    assert not check_g5_dossier(claimed).clinical_release_permitted
 
 
 def test_g6_pms_log_flags_label_free_bbsd_mmd_drift() -> None:

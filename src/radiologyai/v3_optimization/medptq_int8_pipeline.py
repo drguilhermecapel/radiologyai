@@ -42,6 +42,12 @@ def validate_medptq_int8_release(
 ) -> QuantizationGateResult:
     """Validate real INT8 TensorRT quantization against MedPTQ and clinical SLA gates."""
     violations: list[str] = []
+    sizes = (bench.fp32_size_mb, bench.int8_size_mb)
+    times = (bench.fp32_latency_s, bench.int8_latency_s)
+    if not all(0 < value < float("inf") for value in sizes + times + (max_latency_s, min_speedup)):
+        raise ValueError("Invalid benchmark measurements")
+    if not all(0 <= value <= 1 for value in (bench.fp32_mdsc, bench.int8_mdsc, max_mdsc_drop)):
+        raise ValueError("Invalid Dice metrics")
     delta_mdsc = abs(bench.fp32_mdsc - bench.int8_mdsc)
     speedup = bench.fp32_latency_s / max(bench.int8_latency_s, 1e-6)
     compression = bench.fp32_size_mb / max(bench.int8_size_mb, 1e-6)

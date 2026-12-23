@@ -146,3 +146,29 @@ def test_ihe_air_tid1500_and_cfm_2454_2026_invariants() -> None:
     bad_payload["PatientName"] = "RESTRICTED_TEST"
     with pytest.raises(ValueError, match="Zero PHI"):
         validate_zero_phi_and_invariants(bad_payload)
+
+
+def test_research_lock_and_nested_identifiers() -> None:
+    with pytest.raises(ValueError, match="research_only"):
+        build_ihe_air_tid1500_payload("1.2", "hash", "m", "1", [], False, "arbitrary")
+    findings = [{"nested": ({"patient_ID": "synthetic"},)}]
+    with pytest.raises(ValueError, match="Zero PHI"):
+        build_ihe_air_tid1500_payload("1.2", "hash", "m", "1", findings)
+
+
+def test_transitive_provenance_and_pending_review() -> None:
+    assert not audit_clean_room_manifest([ModelAsset("x", "CT", "HAI-DEF-TERMS")]).passed
+    assets = [
+        ModelAsset("a", "CT", "MIT", upstream_parents=("b",)),
+        ModelAsset("b", "CT", "MIT", upstream_parents=("panecho",)),
+    ]
+    assert len(audit_clean_room_manifest(assets).blocked_assets) == 2
+
+
+def test_invalid_probabilities_and_unknown_group() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        compute_bbsd_mmd(np.array([[np.nan]]), np.array([[0.5]]))
+    with pytest.raises(ValueError, match="Invalid"):
+        compute_ece(np.array([1.1]), np.array([1]))
+    cal = MondrianConformalCalibrator().fit(np.ones(25), np.ones(25), ["a"] * 25)
+    assert cal.predict_triage(0.99, "b").regime == "abstain_defer"

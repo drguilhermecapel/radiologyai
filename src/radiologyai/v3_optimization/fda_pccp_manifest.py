@@ -45,6 +45,9 @@ def validate_pccp_modification(proposal: PCCPModificationProposal) -> PCCPValida
     reasons: list[str] = []
     requires_new_510k = False
 
+    metrics = (proposal.baseline_auroc, proposal.candidate_auroc, proposal.max_allowed_drop)
+    if not all(0 <= value <= 1 for value in metrics):
+        raise ValueError("Invalid AUROC inputs")
     if proposal.changes_intended_use:
         requires_new_510k = True
         reasons.append("OUT_OF_PCCP_SCOPE: Modification alters intended use (requires new 510(k))")
