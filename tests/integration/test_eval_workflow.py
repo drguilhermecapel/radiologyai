@@ -26,7 +26,7 @@ if [[ "$3" == python ]]; then shift 2; exec "$@"; fi
 echo "$4" >> "$CALLS"
 if [[ "$4" == selftest ]]; then exit 0; fi
 while [[ "$1" != --out ]]; do shift; done
-mkdir -p "$2/only-this-run"
+mkdir "$2/only-this-run"
 printf 'study-id\n' > "$2/only-this-run/manifest_used.csv"
 if [[ "$MODE" == empty ]]; then
     touch "$2/only-this-run/metrics.json"
@@ -38,6 +38,7 @@ fi
 if [[ "$MODE" == failure ]]; then exit 7; fi
 """,
         encoding="utf-8",
+        newline="\n",
     )
     uv.chmod(0o700)
     manifest = tmp_path / "manifest.csv"
@@ -48,7 +49,7 @@ if [[ "$MODE" == failure ]]; then exit 7; fi
     (stale / "metrics.json").write_text("old data", encoding="utf-8")
     env = {
         **os.environ,
-        "PATH": f"{uv.parent}:{os.environ['PATH']}",
+        "PATH": f"{uv.parent}{os.pathsep}{os.environ['PATH']}",
         "MODE": mode,
         "CALLS": str(tmp_path / "calls"),
         "EVAL_CARD": "xrv-densenet121-pc",
@@ -63,7 +64,10 @@ if [[ "$MODE" == failure ]]; then exit 7; fi
         "RUNNER_TEMP": str(tmp_path),
         "GITHUB_OUTPUT": str(output),
     }
-    result = subprocess.run(["bash", str(SCRIPT)], env=env, check=False, capture_output=True)
+    for key in ("CALLS", "EVAL_DATA_ROOT", "EVAL_MANIFEST", "RUNNER_TEMP", "GITHUB_OUTPUT"):
+        if env[key]:
+            env[key] = Path(env[key]).as_posix()
+    result = subprocess.run(["bash", SCRIPT.as_posix()], env=env, check=False, capture_output=True)
     assert (result.returncode == 0) == (mode in {"success", "partial"}), result.stderr.decode()
     if mode == "success":
         published = dict(line.split("=", 1) for line in output.read_text().splitlines())

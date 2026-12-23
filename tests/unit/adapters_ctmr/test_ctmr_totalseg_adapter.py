@@ -46,7 +46,7 @@ for name in ("--input", "--output", "--sidecar", "--task", "--mode", "--device")
 p.add_argument("--expect", action="append", default=[])
 a = p.parse_args()
 weights = Path(os.environ["TOTALSEG_WEIGHTS_PATH"])
-tree = sorted(str(q.relative_to(weights)) for q in weights.rglob("*") if q.is_file())
+tree = sorted(q.relative_to(weights).as_posix() for q in weights.rglob("*") if q.is_file())
 dump = {k: os.environ.get(k) for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "ALL_PROXY",
         "NO_PROXY", "TOTALSEG_HOME_DIR", "TOTALSEG_WEIGHTS_PATH")}
 dump["tree"] = tree

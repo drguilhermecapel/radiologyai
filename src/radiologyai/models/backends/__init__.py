@@ -32,7 +32,22 @@ def build_backend(
         if resolved_weights is None:
             weights_uri = getattr(card, "weights_uri", "")
             if isinstance(weights_uri, str) and weights_uri.startswith("file://"):
-                resolved_weights = Path(weights_uri.removeprefix("file://"))
+                from urllib.parse import urlsplit
+                from urllib.request import url2pathname
+
+                from radiologyai.errors import ModelNotFoundError
+
+                uri = urlsplit(weights_uri)
+                path = Path(url2pathname(uri.path))
+                if (
+                    uri.netloc.lower() not in ("", "localhost")
+                    or uri.query
+                    or uri.fragment
+                    or not path.is_absolute()
+                    or path.as_posix().startswith("//")
+                ):
+                    raise ModelNotFoundError("URI local inválida para pesos ONNX")
+                resolved_weights = path
             elif isinstance(weights_uri, str) and weights_uri and "://" not in weights_uri:
                 resolved_weights = Path(weights_uri)
             else:

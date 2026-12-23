@@ -520,6 +520,7 @@ class TestDownload:
     )  # fmt: skip
     def test_dry_run_runs_nothing(self, cd, dataset, tmp_path, monkeypatch, capsys):
         monkeypatch.setenv("PHYSIONET_USERNAME", "usuario")
+        monkeypatch.setattr(cd.shutil, "which", lambda _name: None)
         monkeypatch.setattr(cd.subprocess, "run", lambda *_a, **_k: pytest.fail("executou"))
         assert cd.main([dataset, "--dry-run", "--dest", str(tmp_path / "d")]) == 0
         assert not (tmp_path / "d").exists()

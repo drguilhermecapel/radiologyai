@@ -161,6 +161,8 @@ def write_provenance(dest: Path, info: dict[str, Any]) -> None:
 # --------------------------------------------------------------------------- #
 def _physionet_sums(run: Runner, user: str, dest: Path, base: str) -> dict[str, str] | None:
     rc = run([*wget_cmd(user, dest, base), base + "SHA256SUMS.txt"])
+    if run.dry_run:
+        return None
     sums_path = dest / "SHA256SUMS.txt"
     if rc != 0 or not sums_path.is_file():
         print("AVISO: SHA256SUMS.txt não obtido; será gravado SHA256SUMS.local", file=sys.stderr)
@@ -193,7 +195,8 @@ def _finish_physionet(
 
 
 def download_vindr(args: argparse.Namespace, run: Runner, dest: Path) -> int:
-    _need("wget")
+    if not run.dry_run:
+        _need("wget")
     cfg = PHYSIONET["vindr-cxr"]
     base = str(cfg["base"])
     user = physionet_user(args.user)
@@ -220,7 +223,8 @@ def mimic_test_image_list(dest: Path) -> list[str]:
 
 
 def download_mimic(args: argparse.Namespace, run: Runner, dest: Path) -> int:
-    _need("wget")
+    if not run.dry_run:
+        _need("wget")
     cfg = PHYSIONET["mimic-cxr-jpg"]
     base = str(cfg["base"])
     user = physionet_user(args.user)

@@ -96,10 +96,11 @@ async def analyze(
 
     input_sha256 = hashlib.sha256(payload).hexdigest()
 
-    with tempfile.NamedTemporaryFile(suffix=".dcm", delete=True) as tmp:
-        tmp.write(payload)
-        tmp.flush()
-        path = Path(tmp.name)
+    # Close the writer before reopening the file for header and pixel reads on Windows.
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "input.dcm"
+        with path.open("xb") as stream:
+            stream.write(payload)
 
         try:
             dataset = read_dicom(path, stop_before_pixels=True)

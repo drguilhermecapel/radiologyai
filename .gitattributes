@@ -1,2 +1,3 @@
 # Preserve the recorded SHA-256 across Windows and Linux checkouts.
 evidence/selection/xr-encoder/compare.json text eol=lf
+*.sh text eol=lf

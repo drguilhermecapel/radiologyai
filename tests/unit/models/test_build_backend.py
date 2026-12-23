@@ -93,6 +93,8 @@ def test_build_backend_onnx_resolves_local_weights_uri(
     tmp_path: Path,
     use_file_scheme: bool,
 ) -> None:
+    tmp_path = tmp_path / "pesos locais"
+    tmp_path.mkdir()
     _, weights_path = _make_card_and_weights(tmp_path)
     uri = weights_path.as_uri() if use_file_scheme else str(weights_path)
     card, _ = _make_card_and_weights(tmp_path, weights_uri=uri)
@@ -107,6 +109,12 @@ def test_build_backend_onnx_resolves_local_weights_uri(
     out = backend.predict(np.zeros((8, 8), dtype=np.float32))
     assert out.shape == (2,)
     assert np.allclose(out, [0.2, 0.8])
+
+
+def test_build_backend_rejects_remote_file_uri(tmp_path: Path) -> None:
+    card, _ = _make_card_and_weights(tmp_path, weights_uri="file://example.invalid/model.onnx")
+    with pytest.raises(ModelNotFoundError, match="URI local"):
+        build_backend(card)
 
 
 def test_build_backend_onnx_raises_when_local_weights_missing(tmp_path: Path) -> None:
