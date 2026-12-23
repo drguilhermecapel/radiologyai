@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **224 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **225 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -98,18 +98,26 @@ calibração, e anterior à fábrica de evidência: não é registro de `evidenc
 no cálculo de nível. Relatório completo em
 [`reports/EVALUATION_nih-chestx-ray14_xrv-densenet121-pc__20260912T215742Z.md`](reports/EVALUATION_nih-chestx-ray14_xrv-densenet121-pc__20260912T215742Z.md).
 
-## Medições sob o protocolo (`evidence/measured/`, conferidas em 2026-11-27)
+## Medições sob o protocolo (`evidence/measured/`, atualizadas em 2026-12-16)
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **535 itens no plano, 224 registros medidos, 5 exclusões e 306 pendências**.
+O ledger contabiliza **536 itens no plano, 225 registros medidos, 5 exclusões e 306 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
 Tudo abaixo é medição retrospectiva de algoritmo isolado em dado público; **nada aqui é
 validação clínica**.
 
-**Aprovados no protocolo — nenhum é externo limpo:**
+### TBX11K com a sonda v2
+
+A sonda `xr-probe-tb-v2` foi treinada em Shenzhen e Montgomery e avaliada no TBX11K. O item da sonda original permanece pendente. O plano da v2 foi registrado após a inferência. A análise é retrospectiva e de pesquisa.
+
+Na metade de teste do protocolo, 400 de 4137 imagens eram positivas. O resultado foi AUROC 0,9148 (IC 95% de 0,8995 a 0,9301). O registro `evidence/measured/tbx11k/xr-probe-tb-v2/tuberculosis.json` recebeu o desfecho `aprovado`.
+A versão v2 permanece em nível D, fora da contagem de modelos distribuídos. O adaptador da versão anterior é incompatível com os novos pesos. A revisão exata do codificador ainda precisa ser confirmada.
+A deduplicação por imagem não exclui radiografias diferentes da mesma pessoa.
+
+### Outras sondas e modelos aprovados com limitações de referência, seleção ou treino
 
 | Condição / modelo | Dataset (tipo, vazamento) | Resultado | Por que não sustenta A |
 |---|---|---|---|

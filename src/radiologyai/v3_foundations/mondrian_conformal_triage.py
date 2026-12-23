@@ -9,28 +9,33 @@ Implements Roadmap Master v3.0 Sections 3.3 & 3.5:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Any
+
 import numpy as np
+import numpy.typing as npt
 
 
 @dataclass(frozen=True)
 class TriageDecision:
     regime: str
-    predicted_label: Optional[int]
-    prediction_set: Tuple[int, ...]
+    predicted_label: int | None
+    prediction_set: tuple[int, ...]
     confidence: float
     ui_action: str
     requires_blinded_audit: bool
 
 
 def compute_ece(
-    probs: np.ndarray,
-    labels: np.ndarray,
+    probs: npt.NDArray[Any],
+    labels: npt.NDArray[Any],
     n_bins: int = 10,
 ) -> float:
     p = np.asarray(probs, dtype=np.float64).ravel()
-    y = np.asarray(labels, dtype=np.int64).ravel()
+    y = np.asarray(labels).ravel()
+    if not np.all((p >= 0) & (p <= 1)) or not np.all(np.isin(y, [0, 1])) or n_bins < 1:
+        raise ValueError("Invalid probabilities, labels or bin count")
     if p.size == 0 or p.size != y.size:
         raise ValueError("probs and labels must be non-empty and equal length")
 
@@ -39,10 +44,7 @@ def compute_ece(
     n = float(p.size)
     for i in range(n_bins):
         lo, hi = bin_edges[i], bin_edges[i + 1]
-        if i == n_bins - 1:
-            mask = (p >= lo) & (p <= hi)
-        else:
-            mask = (p >= lo) & (p < hi)
+        mask = (p >= lo) & (p <= hi) if i == n_bins - 1 else (p >= lo) & (p < hi)
         count = int(np.sum(mask))
         if count > 0:
             acc = float(np.mean(y[mask]))
@@ -53,10 +55,9 @@ def compute_ece(
 
 def confidence_stratified_ui_policy(
     regime: str,
-    confidence: float,
     audit_rng_draw: float = 1.0,
     blinded_audit_rate: float = 0.05,
-) -> Tuple[str, bool]:
+) -> tuple[str, bool]:
     if regime == "abstain_defer":
         return "withhold_until_initial_impression_and_defer", False
     if regime == "intermediate_set":
@@ -80,38 +81,38 @@ class MondrianConformalCalibrator:
             raise ValueError("alpha must be in (0, 1)")
         self.alpha = alpha
         self.min_group_size = min_group_size
-        self.group_quantiles_: Dict[str, float] = {}
-        self.global_quantile_: Optional[float] = None
+        self.group_quantiles_: dict[str, float] = {}
+        self.global_quantile_: float | None = None
 
     @staticmethod
-    def _conformal_quantile(scores: np.ndarray, alpha: float) -> float:
+    def _conformal_quantile(scores: npt.NDArray[np.float64], alpha: float) -> float:
         n = scores.size
-        level = min(1.0, np.ceil((n + 1) * (1.0 - alpha)) / n)
-        return float(np.quantile(scores, level, method="higher"))
+        rank = int(np.ceil((n + 1) * (1 - alpha)))
+        return 1.0 if rank > n else float(np.partition(scores, rank - 1)[rank - 1])
 
     def fit(
         self,
-        probs: np.ndarray,
-        labels: np.ndarray,
+        probs: npt.NDArray[Any],
+        labels: npt.NDArray[Any],
         groups: Iterable[str],
-    ) -> "MondrianConformalCalibrator":
-        p = np.clip(np.asarray(probs, dtype=np.float64).ravel(), 1e-6, 1.0 - 1e-6)
-        y = np.asarray(labels, dtype=np.int64).ravel()
+    ) -> MondrianConformalCalibrator:
+        p = np.asarray(probs, dtype=np.float64).ravel()
+        y = np.asarray(labels).ravel()
         g = np.asarray(list(groups), dtype=object).ravel()
         if not (p.size == y.size == g.size) or p.size == 0:
             raise ValueError("probs, labels, and groups must be non-empty and equal length")
 
+        if not np.all((p >= 0) & (p <= 1)) or not np.all(np.isin(y, [0, 1])):
+            raise ValueError("Invalid calibration data")
         true_class_prob = np.where(y == 1, p, 1.0 - p)
-        scores = 1.0 - true_class_prob
+        scores = np.asarray(1.0 - true_class_prob, dtype=np.float64)
         self.global_quantile_ = self._conformal_quantile(scores, self.alpha)
 
         self.group_quantiles_ = {}
         for grp in np.unique(g):
             grp_scores = scores[g == grp]
             if grp_scores.size >= self.min_group_size:
-                self.group_quantiles_[str(grp)] = self._conformal_quantile(
-                    grp_scores, self.alpha
-                )
+                self.group_quantiles_[str(grp)] = self._conformal_quantile(grp_scores, self.alpha)
         return self
 
     def predict_triage(
@@ -124,11 +125,13 @@ class MondrianConformalCalibrator:
         if self.global_quantile_ is None:
             raise RuntimeError("Calibrator must be fitted before calling predict_triage")
 
-        p1 = float(np.clip(prob_pos, 1e-6, 1.0 - 1e-6))
+        if not 0 <= prob_pos <= 1:
+            raise ValueError("Invalid probability")
+        p1 = prob_pos
         p0 = 1.0 - p1
         q_hat = self.group_quantiles_.get(str(group), self.global_quantile_)
 
-        pred_set: List[int] = []
+        pred_set: list[int] = []
         if (1.0 - p0) <= q_hat:
             pred_set.append(0)
         if (1.0 - p1) <= q_hat:
@@ -137,9 +140,10 @@ class MondrianConformalCalibrator:
         conf = max(p1, p0)
         min_nonconf = 1.0 - conf
 
-        if len(pred_set) == 0 or min_nonconf >= abstain_threshold:
+        unseen = group not in self.group_quantiles_
+        if unseen or len(pred_set) == 0 or min_nonconf >= abstain_threshold:
             regime = "abstain_defer"
-            pred_label = None
+            pred_label: int | None = None
         elif len(pred_set) == 1:
             regime = "high_confidence"
             pred_label = pred_set[0]
@@ -149,7 +153,6 @@ class MondrianConformalCalibrator:
 
         ui_action, blinded = confidence_stratified_ui_policy(
             regime=regime,
-            confidence=conf,
             audit_rng_draw=audit_rng_draw,
         )
         return TriageDecision(
