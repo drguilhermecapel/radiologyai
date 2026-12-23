@@ -24,4 +24,4 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [CQ500](cq500.md) | TC crânio | CC BY-NC-SA 4.0 (texto **não conferido** na fonte) | avaliação externa pendente do `totalseg-cerebral-bleed` |
 | [CMMD](cmmd.md) | mamografia | CC BY 4.0 (TCIA, LICENSE no zip) | avaliação externa do mammoscreen (benigno x maligno) |
 | [CBIS-DDSM](cbis-ddsm.md) | mamografia | CC BY 3.0 (TCIA, LICENSE no zip) | pré-treino do mammoscreen — **não** é externo para ele; só portões de RX |
-| [CDD-CESM](cdd-cesm.md) | mamografia (CESM, baixa energia) | CC BY 4.0 (página da TCIA) | avaliação externa pendente do mammoscreen (câncer, densidade) e do MONAI (densidade); imagens não baixadas |
+| [CDD-CESM](cdd-cesm.md) | mamografia (CESM, baixa energia) | CC BY 4.0 (página da TCIA) | quatro medições reconciliadas. Densidade binária em A com Mammoscreen, MONAI limitado a D. Ambos os desfechos de malignidade reprovados |

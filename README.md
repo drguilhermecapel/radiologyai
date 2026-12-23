@@ -61,8 +61,9 @@ se divergir):
 | **Todas** | 3 | 0 | 2 | 25 | 18 |
 <!-- kpi-levels:fim -->
 
-Os registros medidos foram gerados a partir de um commit, sem código sujo. Resultado: **A** para
-cardiomegalia (`evidence/measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json`, AUROC
+Os registros medidos foram gerados a partir de um commit, sem código sujo. O nível **A** inclui
+densidade mamária binária (`evidence/measured/cdd-cesm/mammoscreen/density.json`, AUROC 0,856
+[0,792; 0,914]), cardiomegalia (`evidence/measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json`, AUROC
 0,813 [0,783; 0,839], rótulo NLP; limítrofe no NIH, 0,796 no teste oficial completo; confirmada no
 Open-i, `evidence/measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json`, 0,874 [0,840;
 0,905] — ver HONEST_STATUS) e opacidade pulmonar
