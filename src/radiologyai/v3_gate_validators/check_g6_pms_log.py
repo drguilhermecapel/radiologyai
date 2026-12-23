@@ -101,12 +101,10 @@ def audit_window(
     observed = compute_bbsd_mmd(x, y)
     pooled = np.concatenate((x, y))
     kernel = _rbf_kernel(pooled, pooled, 1.0)
-    rng = np.random.default_rng(seed)
+    from radiologyai.evaluation.metrics import permutation_contrasts
+
     hits = 0
-    for start in range(0, permutations, 32):
-        weights = np.full((min(32, permutations - start), n + m), -1.0 / m)
-        for row in weights:
-            row[rng.choice(n + m, size=n, replace=False)] = 1.0 / n
+    for weights in permutation_contrasts(n, m, permutations, seed=seed):
         simulated = np.sum((weights @ kernel) * weights, axis=1)
         hits += int(np.count_nonzero(simulated >= observed - 1e-12))
     p = (hits + 1) / (permutations + 1)
