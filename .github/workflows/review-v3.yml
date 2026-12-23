@@ -17,5 +17,14 @@ jobs:
       - run: uv run --no-project --with ruff ruff format --diff src/radiologyai/v3_* tests/v3_* || exit 1
       - if: always()
         run: |
-          uv lock --upgrade-package pypdf --upgrade-package pillow
+          python - <<'PY'
+          import json, urllib.request
+          for ver in ("13.0.0", "12.3.0", "12.2.0", "12.1.1"):
+              with urllib.request.urlopen(f"https://pypi.org/pypi/pillow/{ver}/json") as resp:
+                  data=json.load(resp)
+              print(ver, [(v["id"],v["fixed_in"]) for v in data["vulnerabilities"]])
+          PY
+      - if: always()
+        run: |
+          uv lock --upgrade-package 'pillow<13'
           git diff -- uv.lock

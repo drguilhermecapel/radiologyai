@@ -97,9 +97,7 @@ def audit_clean_room_manifest(
     assets: Sequence[ModelAsset],
     known_registry: dict[str, str] | None = None,
 ) -> LicenseAuditResult:
-    registry = {
-        k.lower(): v for k, v in (known_registry or DEFAULT_KNOWN_MODEL_LICENSES).items()
-    }
+    registry = {k.lower(): v for k, v in (known_registry or DEFAULT_KNOWN_MODEL_LICENSES).items()}
     blocked: list[dict[str, str]] = []
     legal_review: list[dict[str, str]] = []
     approved: list[str] = []

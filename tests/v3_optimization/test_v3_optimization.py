@@ -57,9 +57,7 @@ def test_shortkit_audit_and_us_border_masking() -> None:
     assert any("SHORTCUT_CORRELATION" in a for a in rep.alerts)
 
     img = np.ones((100, 100), dtype=np.uint8) * 255
-    masked = mask_ultrasound_burned_in_borders(
-        img, top_frac=0.10, bottom_frac=0.10, side_frac=0.05
-    )
+    masked = mask_ultrasound_burned_in_borders(img, top_frac=0.10, bottom_frac=0.10, side_frac=0.05)
     assert int(masked[0, 50]) == 0
     assert int(masked[99, 50]) == 0
     assert int(masked[50, 0]) == 0

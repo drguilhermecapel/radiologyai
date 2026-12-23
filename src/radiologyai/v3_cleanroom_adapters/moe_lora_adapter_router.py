@@ -92,9 +92,7 @@ class MoELoRAAdapterRouter:
         ]
         if requested_conditions:
             req_set = set(requested_conditions)
-            candidates = [
-                a for a in candidates if req_set.intersection(a.target_conditions)
-            ]
+            candidates = [a for a in candidates if req_set.intersection(a.target_conditions)]
         if not candidates:
             msg = f"No isolated LoRA adapters registered for {modality}/{physical_family.value}."
             raise LookupError(msg)
