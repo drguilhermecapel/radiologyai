@@ -155,7 +155,9 @@ def write_provenance(dest: Path, info: dict[str, Any]) -> None:
         secret = os.environ.get(var)
         if secret and secret in text:
             raise SystemExit("ERRO: proveniência conteria um segredo; nada gravado")
-    (dest / "DOWNLOAD.json").write_text(text + "\n", encoding="utf-8")
+    pending = dest / "DOWNLOAD.pending.json"
+    pending.write_text(text + "\n", encoding="utf-8")
+    pending.replace(dest / "DOWNLOAD.json")
 
 
 # --------------------------------------------------------------------------- #
@@ -165,33 +167,30 @@ def _physionet_sums(run: Runner, user: str, dest: Path, base: str) -> dict[str, 
         return None
     sums_path = dest / "SHA256SUMS.txt"
     if rc != 0 or not sums_path.is_file():
-        print("AVISO: SHA256SUMS.txt não obtido; será gravado SHA256SUMS.local", file=sys.stderr)
-        return None
+        raise SystemExit("ERRO: não foi possível obter SHA256SUMS.txt da PhysioNet")
     return credlib.parse_sha256sums(sums_path.read_text(encoding="utf-8"))
 
 
 def _finish_physionet(
     dest: Path, name: str, base: str, sums: dict[str, str] | None, wanted: list[str]
 ) -> int:
-    if sums is not None:
-        res = credlib.verify_sha256sums(dest, sums, wanted)
-        print(f"SHA256: {len(res['ok'])} ok, {len(res['mismatch'])} divergentes, "
-              f"{len(res['missing'])} ausentes")  # fmt: skip
-        verification: dict[str, Any] = {
-            "published_sha256sums": True,
-            "ok": len(res["ok"]),
-            "mismatch": res["mismatch"],
-            "missing": res["missing"],
-        }
-        failed = bool(res["mismatch"] or res["missing"])
-    else:
-        n = credlib.write_local_sha256sums(
-            dest, [dest / w for w in wanted if (dest / w).is_file()], dest / "SHA256SUMS.local"
-        )
-        verification = {"published_sha256sums": False, "local_sha256sums": n}
-        failed = False
+    if not wanted or not sums:
+        raise SystemExit("ERRO: lista de arquivos ou manifesto vazio")
+    res = credlib.verify_sha256sums(dest, sums, wanted)
+    print(
+        f"SHA256: {len(res['ok'])} ok, {len(res['mismatch'])} divergentes, "
+        f"{len(res['missing'])} ausentes"
+    )
+    if res["mismatch"] or res["missing"]:
+        return 1
+    verification = {
+        "published_sha256sums": True,
+        "ok": len(res["ok"]),
+        "mismatch": [],
+        "missing": [],
+    }
     write_provenance(dest, {"dataset": name, "source": base, "verification": verification})
-    return 1 if failed else 0
+    return 0
 
 
 def download_vindr(args: argparse.Namespace, run: Runner, dest: Path) -> int:
@@ -207,10 +206,12 @@ def download_vindr(args: argparse.Namespace, run: Runner, dest: Path) -> int:
             return 0
         raise SystemExit("ERRO: sem SHA256SUMS.txt não há lista confiável de arquivos do teste")
     wanted = sorted(n for n in sums if n.lower().startswith(tuple(cfg["prefixes"])))
+    if not all(any(n.lower().startswith(p) for n in wanted) for p in cfg["prefixes"]):
+        raise SystemExit("ERRO: lista VinDr sem anotações ou imagens de teste")
     list_file = dest / "_download_list.txt"
     list_file.write_text("\n".join(wanted) + "\n", encoding="utf-8")
     if run([*wget_cmd(user, dest, base, list_file=list_file)]) != 0:
-        print("AVISO: wget terminou com erro; conferindo o que chegou", file=sys.stderr)
+        return 1
     if run.dry_run:
         return 0
     return _finish_physionet(dest, "vindr-cxr", base, sums, wanted)
@@ -233,15 +234,19 @@ def download_mimic(args: argparse.Namespace, run: Runner, dest: Path) -> int:
     list_file = dest / "_download_tables.txt"
     if not run.dry_run:
         list_file.write_text("\n".join(tables) + "\n", encoding="utf-8")
-    run([*wget_cmd(user, dest, base, list_file=list_file)])
+    if run([*wget_cmd(user, dest, base, list_file=list_file)]) != 0:
+        return 1
     if run.dry_run:
         print("(dry-run) depois: imagens frontais do split 'test' (split + metadata)")
         return 0
     images = mimic_test_image_list(dest)
+    if not images:
+        raise SystemExit("ERRO: teste MIMIC sem imagens frontais")
     img_list = dest / "_download_test_images.txt"
     img_list.write_text("\n".join(images) + "\n", encoding="utf-8")
     print(f"{len(images)} imagens frontais do teste a baixar")
-    run([*wget_cmd(user, dest, base, list_file=img_list)])
+    if run([*wget_cmd(user, dest, base, list_file=img_list)]) != 0:
+        return 1
     return _finish_physionet(dest, "mimic-cxr-jpg", base, sums, tables + images)
 
 
@@ -258,8 +263,10 @@ def _sas_url(var: str) -> str:
 def _local_sums(dest: Path, name: str, source: str, extra: dict[str, Any] | None = None) -> int:
     files = [
         p for p in dest.rglob("*")
-        if p.is_file() and p.name not in ("DOWNLOAD.json", "SHA256SUMS.local")
+        if p.is_file() and p.name != "SHA256SUMS.local" and not p.name.startswith("DOWNLOAD.")
     ]  # fmt: skip
+    if not any(p.suffix.lower() in {".jpg", ".jpeg", ".dcm"} and p.stat().st_size for p in files):
+        raise SystemExit("ERRO: nenhuma imagem recebida")
     n = credlib.write_local_sha256sums(dest, files, dest / "SHA256SUMS.local")
     write_provenance(
         dest,
@@ -280,10 +287,13 @@ def download_chexpert(run: Runner, dest: Path, *, test: bool) -> int:
     var = "CHEXPERT_TEST_SAS_URL" if test else "CHEXPERT_SAS_URL"
     url = _sas_url(var) if not run.dry_run else "https://<link-pessoal>?<sas>"
     rc = run(["azcopy", "copy", url, str(dest), "--recursive"])
+    if rc != 0:
+        return rc
     extra: dict[str, Any] = {}
     if test:
         gt = dest / "groundtruth.csv"
-        run(["curl", "-fsSL", "-o", str(gt), CHEXPERT_TEST_GT_URL])
+        if run(["curl", "-fsSL", "-o", str(gt), CHEXPERT_TEST_GT_URL]) != 0:
+            return 1
         if not run.dry_run:
             got = credlib.sha256_file(gt)
             if got != CHEXPERT_TEST_GT_SHA256:
@@ -291,8 +301,6 @@ def download_chexpert(run: Runner, dest: Path, *, test: bool) -> int:
         extra = {"groundtruth": {"url": CHEXPERT_TEST_GT_URL, "sha256": CHEXPERT_TEST_GT_SHA256}}
     if run.dry_run:
         return 0
-    if rc != 0:
-        print("AVISO: azcopy terminou com erro; conferindo o que chegou", file=sys.stderr)
     source = "Stanford AIMI (link pessoal; omitido)"
     return _local_sums(dest, "chexpert-test" if test else "chexpert", source, extra)
 
@@ -302,7 +310,7 @@ def _kaggle(run: Runner, comp: str, dest: Path, file: str | None = None) -> int:
     if file:
         cmd += ["-f", file]
     rc = run(cmd)
-    if not run.dry_run:
+    if rc == 0 and not run.dry_run:
         for z in sorted(dest.glob("*.zip")):
             safe_extract(z, dest)
             z.unlink()
@@ -340,10 +348,13 @@ def download_rsna_mammo(_args: argparse.Namespace, run: Runner, dest: Path) -> i
     sel.to_csv(dest / "selection_density.csv", index=False)
     for rel in sel["paths"]:
         target = dest / rel
-        if target.is_file():
+        if target.is_file() and target.stat().st_size:
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        _kaggle(run, comp, target.parent, rel)
+        if _kaggle(run, comp, target.parent, rel) != 0:
+            return 1
+        if not target.is_file() or not target.stat().st_size:
+            return 1
     return _local_sums(dest, "rsna-screening-mammo", f"kaggle competitions download -c {comp}")
 
 
@@ -365,6 +376,13 @@ def main(argv: list[str] | None = None) -> int:
     dest: Path = args.dest or credlib.DATASETS_ROOT / DEST_NAME[args.dataset]
     if not args.dry_run:
         dest.mkdir(parents=True, exist_ok=True)
+        # Um recibo anterior não comprova que a nova tentativa terminou.
+        receipt = dest / "DOWNLOAD.json"
+        if receipt.is_file():
+            previous = dest / "DOWNLOAD.previous.json"
+            if previous.exists():
+                previous = dest / f"DOWNLOAD.previous.{datetime.now(UTC):%Y%m%d%H%M%S%f}.json"
+            receipt.rename(previous)
     run = Runner(args.dry_run)
     if args.dataset == "chexpert-valid":
         return download_chexpert(run, dest, test=False)
