@@ -32,13 +32,14 @@ def _write_export_csv(path: Path, *, include_pre: bool = True) -> str:
         "r01,c01,1,0,assisted,pre,true,91,1250",
         "r01,c01,1,0,assisted,final,true,94,820",
         "r01,c02,1,1,control,final,false,80,1410",
+        "r01,c01,2,1,control,final,1,91,1250",
         "r01,c02,2,0,assisted,pre,false,75,1100",
         "r01,c02,2,0,assisted,final,false,82,640",
     ]
     if not include_pre:
         rows = [row for row in rows if ",pre," not in row]
     content = "\n".join(rows) + "\n"
-    path.write_text(content, encoding="utf-8")
+    path.write_bytes(content.encode("utf-8"))
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 

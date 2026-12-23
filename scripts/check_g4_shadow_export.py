@@ -97,9 +97,10 @@ def check_shadow_export(
     studies: set[str] = set()
     analyses: set[str] = set()
 
+    targets: set[str] = set()
     for idx, row in enumerate(rows, start=2):
-        if None in row:
-            violations.append(f"linha {idx}: colunas extras inesperadas")
+        if None in row or None in row.values():
+            violations.append(f"linha {idx}: número de colunas incorreto")
             continue
 
         study_id = (row["study_id"] or "").strip()
@@ -121,6 +122,21 @@ def check_shadow_export(
             if val and not SHA256_RE.match(val):
                 violations.append(f"linha {idx}: {sha_field} não é SHA-256 válido ({val!r})")
 
+        if (
+            row["result_status"] in {"completed", "partial"}
+            and SHA256_RE.fullmatch(row["result_sha256"].lower())
+            and all((row[k] or "").strip() for k in ("model_id", "condition_id", "manifest_sha256"))
+        ):
+            targets.add(
+                _canonical_digest(
+                    {
+                        "model_id": row["model_id"],
+                        "condition_id": row["condition_id"],
+                        "manifest_sha256": row["manifest_sha256"],
+                    }
+                )
+            )
+
         for col, cell in row.items():
             value = (cell or "").strip()
             if not value:
@@ -139,6 +155,7 @@ def check_shadow_export(
         "format": FORMAT,
         "checked_at_utc": timestamp,
         "passed": not violations,
+        "target_digests": sorted(targets),
         "export_csv_sha256": actual_sha256,
         "rows": len(rows),
         "studies": len(studies),

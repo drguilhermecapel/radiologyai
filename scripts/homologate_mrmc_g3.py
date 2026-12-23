@@ -124,9 +124,14 @@ def _validate_export_csv(
     cases: set[str] = set()
     arms: set[str] = set()
     periods: set[str] = set()
-    assisted_phases: set[str] = set()
+    phases: dict[tuple[str, str, str], set[str]] = {}
+    assignments: dict[tuple[str, str, str], tuple[str, str]] = {}
+    positions: dict[tuple[str, str, str], str] = {}
 
     for idx, row in enumerate(rows, start=2):
+        if None in row or None in row.values():
+            failures.append(f"linha {idx}: número de colunas incorreto")
+            continue
         reader_code = (row["reader_code"] or "").strip()
         case_code = (row["case_code"] or "").strip()
         period = (row["period"] or "").strip()
@@ -145,9 +150,21 @@ def _validate_export_csv(
         arms.add(arm)
         if phase not in {"pre", "final"}:
             failures.append(f"linha {idx}: phase inválida ({phase!r})")
-        if arm == "assisted":
-            assisted_phases.add(phase)
-        if positive not in {"true", "false"}:
+        key = (reader_code, case_code, period)
+        position = row["position"].strip()
+        if not position.isascii() or not position.isdecimal() or len(position) > 9:
+            failures.append(f"linha {idx}: posição inválida")
+        else:
+            position = str(int(position))
+        if positions.setdefault((reader_code, period, position), case_code) != case_code:
+            failures.append(f"linha {idx}: posição reutilizada")
+        if assignments.setdefault(key, (arm, position)) != (arm, position):
+            failures.append(f"linha {idx}: braço ou posição divergente")
+        observed = phases.setdefault(key, set())
+        if phase in observed:
+            failures.append(f"linha {idx}: fase duplicada")
+        observed.add(phase)
+        if positive not in {"true", "false", "0", "1"}:
             failures.append(f"linha {idx}: positive inválido ({row['positive']!r})")
         try:
             confidence = int(row["confidence"])
@@ -164,8 +181,18 @@ def _validate_export_csv(
 
     if rows and arms != {"assisted", "control"}:
         failures.append("exportação deve conter ambos os braços ('assisted' e 'control')")
-    if rows and assistance == "sequential" and assisted_phases != {"pre", "final"}:
-        failures.append("desenho sequencial exige fases 'pre' e 'final' no braço assistido")
+    if len(cases) < 2 or len(assignments) != 2 * len(readers) * len(cases):
+        failures.append("matriz leitor/caso incompleta nos dois períodos")
+    for (reader_id, case_id, period_id), (arm, _) in assignments.items():
+        opposite = "2" if period_id == "1" else "1"
+        if assignments.get((reader_id, case_id, opposite), (None,))[0] == arm:
+            failures.append("braço repetido no cruzamento de períodos")
+            break
+    for key, observed in phases.items():
+        sequential = assistance == "sequential" and assignments[key][0] == "assisted"
+        if observed != ({"pre", "final"} if sequential else {"final"}):
+            failures.append("fases incompletas ou incompatíveis por leitor, caso e período")
+            break
 
     stats = {
         "rows": len(rows),
@@ -193,9 +220,7 @@ def homologate(
 
     clean_level = evidence_level.strip().upper()
     if clean_level != "A":
-        failures.append(
-            f"nível de evidência insuficiente ({clean_level!r}); G3 exige nível A"
-        )
+        failures.append(f"nível de evidência insuficiente ({clean_level!r}); G3 exige nível A")
     if shadow_mode:
         failures.append("modo silencioso ativo; REQ-202 exige shadow_mode desligado")
 
@@ -219,6 +244,7 @@ def homologate(
         "seed": design["seed"],
         "git_sha": design["git_sha"],
         "manifest_sha256": design["manifest_sha256"],
+        "weights_sha256": design["weights_sha256"],
         "shadow_mode": shadow_mode,
         "export_summary": stats,
         "failures": failures,
