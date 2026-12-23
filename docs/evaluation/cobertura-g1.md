@@ -10,10 +10,10 @@ Saídas em D têm visibilidade de pesquisa.
 | RX | 23 | 23 | 23 | 2 | 0 | 2 | 19 | 16 |
 | TC | 15 | 13 | 1 | 0 | 0 | 0 | 1 | 1 |
 | RM | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Mamografia | 2 | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
+| Mamografia | 2 | 2 | 2 | 1 | 0 | 0 | 1 | 1 |
 | Ultrassom | 3 | 3 | 3 | 0 | 0 | 0 | 3 | 0 |
 | Ecocardiografia | 17 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | **63** | **42** | **30** | 2 | 0 | 2 | 26 | 18 |
+| **Total** | **63** | **42** | **30** | 3 | 0 | 2 | 25 | 18 |
 
 ¹ Número de condições com ao menos um modelo distribuído no catálogo.
 
@@ -32,10 +32,9 @@ das predições, da referência e do protocolo.
 | `chexpert-valid` | 8 | 29 | 59 |
 | `mimic-cxr` | 8 | 21 | 59 |
 | `mimic-cxr-test-radiologist` | 8 | 21 | 59 |
-| `cdd-cesm` | 2 | 2 | 4 |
 | `rsna-pneumonia` | 1 | 4 | 6 |
 | `tbx11k` | 1 | 1 | 1 |
-| `rsna-screening-mammo` | 1 | 1 | 1 |
+| `rsna-screening-mammo` | 0 | 0 | 1 |
 
 ## Condições e saídas do modelo
 
@@ -68,8 +67,8 @@ Saídas planejadas aparecem como candidatas para a próxima onda.
 | `ct.focal_liver_lesion` | [`totalseg-liver-lesions`](../../src/radiologyai/analysis/manifests/totalseg-liver-lesions.yaml) · Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator) → `liver_lesion` (D)<br>[`totalseg-liver-vessels`](../../src/radiologyai/analysis/manifests/totalseg-liver-vessels.yaml) · Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator) → `liver_tumor` (D) | A mapear |
 | `mr.glioma_segmentation` | Planejado · [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `ET`<br>Planejado · [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `TC`<br>Planejado · [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `WT` | A mapear |
 | `mr.white_matter_lesions` | Planejado · [`lst-ai`](../../src/radiologyai/analysis/manifests/lst-ai.yaml) · distribuídos com o pacote (licença MIT do repositório) → `lesion` | A mapear |
-| `mg.breast_cancer` | [`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `malignancy_left` (D)<br>[`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `malignancy_right` (D) | `cdd-cesm` · `other` (pendente)<br>`cmmd` · `histopathology` |
-| `mg.breast_density` | [`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `density_left` (D)<br>[`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `density_right` (D)<br>[`monai-breast-density`](../../src/radiologyai/analysis/manifests/monai-breast-density.yaml) · Apache-2.0 (bundle MONAI model-zoo) → `density` (D) | `cbis-ddsm` · `radiologist_single_read`<br>`cdd-cesm` · `other` (pendente)<br>`rsna-screening-mammo` · `other` (pendente) |
+| `mg.breast_cancer` | [`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `malignancy_left` (D)<br>[`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `malignancy_right` (D) | `cdd-cesm` · `other`<br>`cmmd` · `histopathology` |
+| `mg.breast_density` | [`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `density_left` (D)<br>[`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `density_right` (D)<br>[`monai-breast-density`](../../src/radiologyai/analysis/manifests/monai-breast-density.yaml) · Apache-2.0 (bundle MONAI model-zoo) → `density` (D) | `cbis-ddsm` · `radiologist_single_read`<br>`cdd-cesm` · `other`<br>`rsna-screening-mammo` · `other` (pendente) |
 | `cxr.tuberculosis` | [`chexzero`](../../src/radiologyai/analysis/manifests/chexzero.yaml) · sem licença própria declarada para os checkpoints → `tuberculosis` (D)<br>[`xr-probe-tb`](../../src/radiologyai/analysis/manifests/xr-probe-tb.yaml) · RAD-DINO: MIT; cartão: 'shared for research purposes only ... not meant to be used for clinical practice'; sonda: este projeto → `tuberculosis` (C)<br>Planejado · [`xr-probe-tb-v2`](../../src/radiologyai/analysis/manifests/xr-probe-tb-v2.yaml) · RAD-DINO e sonda v2 para pesquisa. Revisão exata do codificador não documentada nos artefatos. → `tuberculosis` | `tbx11k` · `other` (pendente) |
 | `ct.osteoporosis_l1` | [`ct-biomarkers`](../../src/radiologyai/analysis/manifests/ct-biomarkers.yaml) · sem pesos (algoritmo) → `osteoporosis_l1` (D) | A mapear |
 | `ct.hepatic_steatosis` | [`ct-biomarkers`](../../src/radiologyai/analysis/manifests/ct-biomarkers.yaml) · sem pesos (algoritmo) → `steatosis_liver_spleen` (D)<br>[`ct-biomarkers`](../../src/radiologyai/analysis/manifests/ct-biomarkers.yaml) · sem pesos (algoritmo) → `steatosis_portal_venous` (D)<br>[`ct-biomarkers`](../../src/radiologyai/analysis/manifests/ct-biomarkers.yaml) · sem pesos (algoritmo) → `steatosis_unenhanced` (D) | A mapear |

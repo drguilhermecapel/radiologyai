@@ -7311,73 +7311,65 @@ entries:
     medir nele seria vazamento ''known'' sem valor de validação externa, e o teste rotulado da competição
     não foi liberado'
 - job: mammoscreen@cdd-cesm#cancer
-  outcome: pendente
+  outcome: reprovado
   model_id: mammoscreen
   dataset_id: cdd-cesm
   label: malignancy
   condition_id: mg.breast_cancer
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/cdd-cesm/mammoscreen/malignancy.json
+  kind: measured_external
+  leakage: none
+  n_total: 205
+  n_positive: 69
   reasons:
-  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
-    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
-    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+  - AUROC 0.7994 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.7356 < auroc_ci_low_min 0.75
 - job: mammoscreen@cdd-cesm#malignant_vs_benign
-  outcome: pendente
+  outcome: reprovado
   model_id: mammoscreen
   dataset_id: cdd-cesm
   label: malignancy_vs_benign
   condition_id: mg.breast_cancer
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/cdd-cesm/mammoscreen/malignancy_vs_benign.json
+  kind: measured_external
+  leakage: none
+  n_total: 129
+  n_positive: 69
   reasons:
-  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
-    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
-    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+  - AUROC 0.7251 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6393 < auroc_ci_low_min 0.75
 - job: mammoscreen@cdd-cesm#dense
-  outcome: pendente
+  outcome: aprovado
   model_id: mammoscreen
   dataset_id: cdd-cesm
   label: density
   condition_id: mg.breast_density
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
-    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
-    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+  record: measured/cdd-cesm/mammoscreen/density.json
+  kind: measured_external
+  leakage: none
+  n_total: 208
+  n_positive: 131
+  reasons: []
 - job: monai-breast-density@cdd-cesm#dense
-  outcome: pendente
+  outcome: aprovado
   model_id: monai-breast-density
   dataset_id: cdd-cesm
   label: density
   condition_id: mg.breast_density
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta está
-    bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e nenhuma
-    predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+  record: measured/cdd-cesm/monai-breast-density/density.json
+  kind: measured_external
+  leakage: none
+  n_total: 208
+  n_positive: 131
+  reasons: []
 - job: xrv-densenet121-res224-pc@chestx-det#atelectasis
   outcome: nao_elegivel
   model_id: xrv-densenet121-res224-pc
