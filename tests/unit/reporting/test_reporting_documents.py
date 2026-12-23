@@ -346,3 +346,49 @@ class TestStructuredOutputs:
                 labels={1: ("x", "x")},
                 source_images=[cr_dataset],
             )
+
+
+def test_research_air_round_trip_and_locks(cr_dataset):
+    import pydicom
+
+    from radiologyai.io.deident import DeidentificationProfile, deidentify
+    from radiologyai.reporting.dicom_sr import ReportFormatError, build_sr
+    from radiologyai.reporting.pdf import SignOff
+
+    cr_dataset, pseudo = deidentify(cr_dataset, DeidentificationProfile(key=b"synthetic"))
+    partial = content_for(result(finding("a", "B")))
+    sign = SignOff(report_id="air1", report_sha256="e" * 64)
+    uid = str(cr_dataset.StudyInstanceUID)
+    complete = partial.model_copy(
+        update={
+            "study_uid": uid,
+            "patient_pseudo_id": pseudo,
+            "runs": partial.runs[:1],
+            "completed_models": 1,
+            "runs_statement": None,
+        }
+    )
+    refs = {0: (str(cr_dataset.SOPClassUID), str(cr_dataset.SOPInstanceUID))}
+    data = build_sr(complete, sign, [cr_dataset], refs, research_air=True)
+    sr = pydicom.dcmread(io.BytesIO(data))
+    regular = pydicom.dcmread(io.BytesIO(build_sr(complete, sign, [cr_dataset], refs)))
+    assert sr.CompletionFlag == "COMPLETE"
+    assert sr.VerificationFlag == "UNVERIFIED"
+    assert sr.PreliminaryFlag == "PRELIMINARY"
+    assert sr.StudyInstanceUID == uid
+    assert sr.ContentTemplateSequence[0].TemplateIdentifier == "1500"
+    assert regular.CompletionFlag == "PARTIAL"
+    assert regular.SOPInstanceUID != sr.SOPInstanceUID
+    with pytest.raises(ReportFormatError, match="integral"):
+        build_sr(partial, sign, [cr_dataset], refs, research_air=True)
+    identifiable = complete.model_copy(update={"patient_pseudo_id": "direct"})
+    with pytest.raises(ReportFormatError, match="desidentificada"):
+        build_sr(identifiable, sign, [cr_dataset], refs, research_air=True)
+    other = complete.model_copy(update={"study_uid": "1.2.3.456789"})
+    with pytest.raises(ReportFormatError, match="mesmo estudo"):
+        build_sr(other, sign, [cr_dataset], refs, research_air=True)
+    signed = SignOff(report_id="r", report_sha256="e" * 64, signer_name="Teste")
+    with pytest.raises(ReportFormatError, match="assinatura"):
+        build_sr(complete, signed, [cr_dataset], refs, research_air=True)
+    with pytest.raises(ReportFormatError, match="imagens referenciadas"):
+        build_sr(complete, sign, [cr_dataset], {0: ("1.2", "1.3")}, research_air=True)
