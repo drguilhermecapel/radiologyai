@@ -19,6 +19,7 @@ from cache_paths import MEDAI_CACHE
 from radiologyai.catalog import load_protocol
 from radiologyai.errors import EvidenceError
 from radiologyai.evidence.leakage import assess_leakage
+from radiologyai.evidence.measure import MeasuredEvidence, rejudge
 from radiologyai.evidence.plan import (
     Ledger,
     Plan,
@@ -309,6 +310,25 @@ class TestExecuteJob:
         env = json.loads((root / entry.record).read_text(encoding="utf-8"))
         assert env["inputs"]["plan_job"] == "j1"
         assert len(env["operating_points"]) == 2
+
+    @pytest.mark.requirement("REQ-115")
+    def test_image_proxy_results_cannot_set_operating_points(self, tmp_path, protocol):
+        w = tmp_path / "w.pt"
+        w.write_bytes(b"pesos")
+        _binary_parquet(tmp_path / "preds" / "m1" / "chestx-det" / "tuberculosis.parquet")
+        job = _job(
+            weights={"w": str(w)},
+            dataset_id="chestx-det",
+            predictions="m1/chestx-det/tuberculosis.parquet",
+        )
+        entry = _run(_plan(tmp_path, job), job, protocol, tmp_path, known={"cxr.tuberculosis"})
+        assert entry.outcome == "nao_elegivel"
+        assert entry.record
+        envelope = json.loads((tmp_path / entry.record).read_text(encoding="utf-8"))
+        assert rejudge(MeasuredEvidence.model_validate(envelope), protocol) == []
+        assert envelope["report"]["auroc"] is not None
+        assert "bootstrap por imagem" in envelope["inputs"]["catalog_limit"]
+        assert envelope["operating_points"] == []
 
     @pytest.mark.requirement("REQ-115")
     def test_detection_measures_fixed_rule_decisions(self, tmp_path, protocol):

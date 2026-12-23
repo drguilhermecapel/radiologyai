@@ -37,6 +37,7 @@ from radiologyai.evaluation.segmentation import SegmentationReport, evaluate_dic
 from radiologyai.evidence.leakage import (
     assess_leakage,
     assess_training_leakage,
+    catalog_limit,
     selection_overlap,
 )
 
@@ -433,6 +434,11 @@ def _envelope(
     operating_points: Sequence[OperatingPoint] = (),
     inputs: dict[str, Any] | None = None,
 ) -> MeasuredEvidence:
+    # Preserve o relatório bruto para o rejulgamento, sem publicar limiares
+    # reutilizáveis para coortes restritas à análise exploratória.
+    if (limit := catalog_limit(record.dataset)) is not None:
+        operating_points = ()
+        inputs = {**(inputs or {}), "catalog_limit": limit}
     return MeasuredEvidence(
         record=record,
         report=report.model_dump(mode="json"),
