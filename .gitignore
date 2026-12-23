@@ -172,6 +172,10 @@ dist/
 
 # Bancos locais (o .gitignore anterior só cobria db.sqlite3)
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
+.aider.tags.cache*/
 *.sqlite
 *.sqlite3
 

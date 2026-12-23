@@ -587,7 +587,7 @@ corretamente). Para que esses resultados contem, a execução precisa ser refeit
 ## Pendências que ainda não foram resolvidas
 
 - **Resíduos do histórico em referências de PR.** O expurgo de branches e tags foi verificado
-  em clone novo. Na inspeção de 2 de dezembro de 2026, 49 referências de PR ainda alcançavam o
+  em clone novo. Na inspeção de 23/12/2026, 49 das 76 referências de PR ainda alcançavam o
   objeto histórico. O GitHub Support precisa tratar essas referências e o mantenedor confirmar a
   rotação dos segredos legados. [Estado de G0](ROADMAP.md#4-portões-de-evidência-g0g6)
 - **Licença de um dos dados de treino não conferida.** A sonda de lesão mamária em US foi ajustada
