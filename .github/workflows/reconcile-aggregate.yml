@@ -1,0 +1,21 @@
+name: Reconcile CDD aggregates
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    if: github.head_ref == 'codex/cdd-evidence-reconciliation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - run: |
+          uv sync --frozen --extra eval --extra dev --python 3.12
+          uv run --no-sync python scripts/evidence_check_ledger.py --write
+          uv run --no-sync python scripts/evidence_build_levels.py
+          uv run --no-sync python scripts/evidence_coverage.py
+          git diff -- evidence/measured/ledger.yaml src/radiologyai/catalog/levels.json docs/evaluation/cobertura-g1.md
+          uv run --no-sync pytest tests/unit/test_status_docs_levels.py -q --tb=short
