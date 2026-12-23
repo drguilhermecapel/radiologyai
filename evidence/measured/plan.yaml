@@ -14413,11 +14413,7 @@ jobs:
   # baixada e de qualquer predição no CDD-CESM. Passa a 'measure' só com as predições completas;
   # nada abaixo muda depois de ver resultados (só status/reason).
   - id: mammoscreen@cdd-cesm#cancer
-    status: pending
-    reason: &cdd_reason >-
-      imagens do CDD-CESM só são distribuídas pela TCIA via IBM Aspera (FASP, TCP/UDP 33001); a porta
-      está bloqueada no ambiente de execução (só HTTPS via proxy), então nenhuma imagem foi baixada e
-      nenhuma predição existe (planilha de anotações baixada por HTTPS; seleção já gravada)
+    status: measure
     endpoint: discrimination
     model_id: mammoscreen
     dataset_id: cdd-cesm
@@ -14453,8 +14449,7 @@ jobs:
       - "Vazamento esperado: none (cdd-cesm não deriva de cbis-ddsm nem de rsna-screening-mammo; centro e período distintos)."
       - "Termos: dataset CC BY 4.0 + política de uso da TCIA (uso comercial permitido com atribuição); uso comercial do mammoscreen 'unclear' (termos da competição RSNA não lidos)."
   - id: mammoscreen@cdd-cesm#malignant_vs_benign
-    status: pending
-    reason: *cdd_reason
+    status: measure
     endpoint: discrimination
     model_id: mammoscreen
     dataset_id: cdd-cesm
@@ -14473,8 +14468,7 @@ jobs:
       - "Benigno por patologia ou por seguimento (artigo); proporção de cada um não conferida."
       - "Demais ressalvas como em mammoscreen@cdd-cesm#cancer (população diagnóstica, baixa energia da CESM, JPEG, lateralidade do nome do arquivo)."
   - id: mammoscreen@cdd-cesm#dense
-    status: pending
-    reason: *cdd_reason
+    status: measure
     endpoint: discrimination
     model_id: mammoscreen
     dataset_id: cdd-cesm
@@ -14494,8 +14488,7 @@ jobs:
       - "Densidade A rara (4 mamas): o corte C/D vs A/B é dominado por B vs C."
       - "Demais ressalvas como em mammoscreen@cdd-cesm#cancer."
   - id: monai-breast-density@cdd-cesm#dense
-    status: pending
-    reason: *cdd_reason
+    status: measure
     endpoint: discrimination
     model_id: monai-breast-density
     dataset_id: cdd-cesm

@@ -12,13 +12,14 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **225 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **229 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
   têm artefato** e não contam. Nenhuma métrica deve ser lida neste repositório sem o caminho do
   artefato que a sustenta.
-- **Duas condições têm nível A, ambas em RX de tórax e com modelos de terceiros:** cardiomegalia
+- **Três condições têm nível A com modelos de terceiros.** Uma é a densidade mamária
+  binária (Mammoscreen no CDD-CESM). As outras duas são de RX de tórax, cardiomegalia
   (`xrv-densenet121-res224-pc`, teste oficial do NIH, rótulo NLP, AUROC 0,813 [0,783; 0,839] — `evidence/measured/nih-cxr14/xrv-densenet121-res224-pc/cardiomegaly.json`)
   e opacidade pulmonar (`xrv-densenet121-res224-chex`, subconjunto do NIH adjudicado por
   radiologistas, AUROC 0,872 [0,848; 0,894] — `evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json`). Nível A aqui significa só *validação externa
@@ -102,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **536 itens no plano, 225 registros medidos, 5 exclusões e 306 pendências**.
+O ledger contabiliza **536 itens no plano, 229 registros medidos, 5 exclusões e 302 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -460,6 +461,20 @@ Os 54 registros exploratórios preservam as estimativas e a comparação histór
 | `xrv-densenet121-res224-nih` | `pleural_thickening` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pleural_thickening.json` |
 | `xrv-densenet121-res224-nih` | `pneumothorax` | abaixo | `evidence/measured/chestx-det/xrv-densenet121-res224-nih/pneumothorax.json` |
 
+**CDD-CESM — reconciliação dos quatro itens pré-especificados.** A unidade de análise é a mama.
+Os resultados abaixo usam apenas imagens de baixa energia na população diagnóstica do
+[CDD-CESM](docs/datasheets/cdd-cesm.md). O nível A da densidade vale para o escore binário
+agregado. Não se transfere à detecção de câncer, à classificação em quatro categorias
+ou às saídas individuais por lado. A revisão reavaliou os envelopes agregados com o
+protocolo 2026-11-v1, sem repetir a inferência.
+
+| Modelo e tarefa | n | AUROC [IC 95%] | Resultado | Registro |
+|---|---:|---|---|---|
+| Mammoscreen, densidade | 208 | 0,856 [0,792–0,914] | A | `evidence/measured/cdd-cesm/mammoscreen/density.json` |
+| MONAI, densidade | 208 | 0,840 [0,780–0,895] | Passa, limitado a D por termo de uso | `evidence/measured/cdd-cesm/monai-breast-density/density.json` |
+| Mammoscreen, câncer | 205 | 0,799 [0,736–0,859] | Reprovado | `evidence/measured/cdd-cesm/mammoscreen/malignancy.json` |
+| Mammoscreen, maligno versus benigno | 129 | 0,725 [0,639–0,807] | Reprovado | `evidence/measured/cdd-cesm/mammoscreen/malignancy_vs_benign.json` |
+
 **Pendentes:** itens `pending` do plano não têm métrica nenhuma (nada é extrapolado de conjunto
 incompleto). Itens excluídos do plano (provas de caminho, calibração de portões, execuções de
 fumaça, `mammoscreen@rsna-screening-mammo` por ter sido treinado no próprio conjunto) e o motivo de
@@ -473,12 +488,7 @@ cada um estão no ledger.
   confirmou em 2026-12-14); os arquivos institucionais fora do Kaggle não substituem
   o split/rótulos. `nih`/`all`: vazamento `known` por linhagem NIH; os outros quatro:
   `none` apenas pela linhagem declarada. Todos permanecem pendentes, sem métricas.
-- **Aguardam download das imagens do CDD-CESM** (TCIA, só via IBM Aspera, porta bloqueada no
-  ambiente de execução): 4 itens pré-especificados em 2026-11-29 por `scripts/predict_mg_cddcesm.py`,
-  antes de qualquer imagem ou predição — `mammoscreen@cdd-cesm#cancer`,
-  `mammoscreen@cdd-cesm#malignant_vs_benign`, `mammoscreen@cdd-cesm#dense` e
-  `monai-breast-density@cdd-cesm#dense` (este só de pesquisa, limitado a D). Ver
-  [docs/datasheets/cdd-cesm.md](docs/datasheets/cdd-cesm.md).
+
 
 <details>
 <summary>Ids pendentes por credenciamento (301)</summary>
@@ -509,10 +519,10 @@ manifesto que cobre os pesos medidos):
 | `ct` | 0 | 0 | 0 | 1 | 1 |
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
-| `mg` | 0 | 0 | 0 | 2 | 1 |
+| `mg` | 1 | 0 | 0 | 1 | 1 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 2 | 0 | 2 | 26 | 18 |
+| **Todas** | 3 | 0 | 2 | 25 | 18 |
 <!-- kpi-levels:fim -->
 
 O catálogo tem 63 condições; 30 têm entrada de modelo distribuído em `levels.json`. Os ids de

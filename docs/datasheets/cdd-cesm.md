@@ -2,12 +2,12 @@
 
 > Escrito à mão em 2026-11-29 a partir da página oficial da coleção na TCIA, do artigo dos autores
 > (Sci Data 2022, acesso aberto), da planilha `Radiology-manual-annotations.xlsx` baixada da TCIA e
-> lida por `scripts/predict_mg_cddcesm.py`, e do pacote Aspera listado (não baixado). Nenhum pixel
-> foi baixado nem é versionado. O que não pôde ser conferido está marcado **não conferido**.
+> lida por `scripts/predict_mg_cddcesm.py`, e do pacote Aspera listado (não baixado). Na elaboração inicial,
+> nenhum pixel foi baixado. As imagens permanecem fora do Git. O que não pôde ser conferido está marcado **não conferido**.
 
 ## Uso no projeto
 
-Avaliação externa pré-especificada (itens `pending` em `evidence/measured/plan.yaml`):
+Avaliação externa pré-especificada (quatro itens `measure` em `evidence/measured/plan.yaml`):
 
 | Item | Desfecho | Observação |
 |---|---|---|
@@ -19,7 +19,16 @@ Avaliação externa pré-especificada (itens `pending` em `evidence/measured/pla
 Só as imagens de **baixa energia** (`*_DM_*`) entram; as subtraídas (`*_CM_*`) não são mamografia
 convencional e nenhum modelo do catálogo as aceita.
 
-## Bloqueio atual
+## Resultado da reconciliação
+
+O [ledger](../../evidence/measured/ledger.yaml) incorporou os quatro registros agregados
+do protocolo 2026-11-v1. O algoritmo Mammoscreen atingiu o critério para densidade binária
+(AUROC 0,856 em 208 mamas, `evidence/measured/cdd-cesm/mammoscreen/density.json`). Os dois desfechos de malignidade foram reprovados.
+A medição de densidade do MONAI passou no protocolo e permanece restrita à pesquisa.
+Os [resultados e intervalos](../../HONEST_STATUS.md) refletem a população diagnóstica
+e as imagens de baixa energia. Não houve repetição da inferência na reconciliação.
+
+## Histórico de acesso no ambiente inicial
 
 As imagens só são distribuídas pela TCIA como pacote IBM Aspera Faspex (link público na página da
 coleção). A API do Faspex responde por HTTPS (o pacote foi listado com `ascli` 4.30.0:
@@ -36,7 +45,7 @@ reproduziu 401 mamas de 234 pacientes, com 125 referências benignas, 136 malign
 A seleção usa somente incidências de baixa energia. O cliente portátil oficial IBM Aspera 4.30.0
 listou a pasta de baixa energia e o arquivo de checksums da TCIA. Na máquina de trabalho,
 o `ascp` registrou falha de conexão TCP para SSH. Dois executores efêmeros do GitHub
-também expiraram ao tentar receber o arquivo de checksums. Nenhuma imagem foi processada.
+também expiraram ao tentar receber o arquivo de checksums. Nenhuma imagem foi processada nessas tentativas.
 [Execução no GitHub Actions](https://github.com/drguilhermecapel/radiologyai/actions/runs/46945771211) · [Página de acesso da TCIA](https://wiki.cancerimagingarchive.net/pages/viewpage.action?pageId=109379611)
 
 ## Fonte e licença
