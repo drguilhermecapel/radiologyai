@@ -180,7 +180,11 @@ class Registry:
         return self.weights_dir / model_id
 
     def _hash(self, path: Path) -> str:
-        # ``st_ctime_ns`` muda em QUALQUER escrita ou troca de metadados e não pode
+        # No Windows, ctime pode ser a data de criação. Mesmo tamanho e mtime
+        # não garantem que o conteúdo continue igual entre duas leituras.
+        if os.name == "nt":
+            return sha256_file(path)
+        # Em sistemas POSIX, ctime registra mudanças e não pode
         # ser restaurado por ``utime`` (ao contrário de ``mtime``); ``st_ino`` pega a
         # troca do arquivo por outro. Sobrescrever com o mesmo tamanho e o mtime
         # antigo invalida o cache.
