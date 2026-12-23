@@ -159,8 +159,8 @@ def build_sr(
                 raise ReportFormatError(
                     "AIR exige evidência desidentificada e pseudônimo compatível"
                 )
-        sources = {(str(ds.SOPClassUID), str(ds.SOPInstanceUID)) for ds in evidence}
-        if not set(image_sop.values()).issubset(sources):
+        source_uids = {(str(ds.SOPClassUID), str(ds.SOPInstanceUID)) for ds in evidence}
+        if not set(image_sop.values()).issubset(source_uids):
             raise ReportFormatError("AIR exige imagens referenciadas na evidência")
 
     device = ObserverContext(
