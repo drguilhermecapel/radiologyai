@@ -169,8 +169,7 @@ uv run python scripts/credentialed/cred_download.py mimic-cxr-jpg --user SEU_USU
 Integridade: a PhysioNet publica `SHA256SUMS.txt` na raiz de cada versão (conferido no projeto
 aberto `mitdb`; nos projetos credenciados a lista só aparece após login — **não conferido**).
 O script baixa o arquivo e confere cada arquivo baixado; divergência ou ausência sai com código
-1. Sem `SHA256SUMS.txt`, o VinDr para (não há lista confiável) e o MIMIC grava
-`SHA256SUMS.local`. O comando oficial do MIMIC-CXR-JPG (conferido) é
+1. Sem `SHA256SUMS.txt`, tanto o VinDr quanto o MIMIC interrompem a transferência. O comando oficial do MIMIC-CXR-JPG (conferido) é
 `wget -r -N -c -np -nH --cut-dirs=1 --user USUARIO --ask-password -i ARQUIVOS --base=https://physionet.org/files/mimic-cxr-jpg/2.1.0/`;
 o script usa a mesma forma com `--cut-dirs=3` para gravar direto em
 `$MEDAI_CACHE/datasets/mimic-cxr-jpg/`.
@@ -433,3 +432,10 @@ nem nada de `$MEDAI_CACHE/datasets/`. Se publicar, cite cada dataset como pedem 
   `all` no MIMIC-CXR; `nih` e `all` no NIH (de onde vêm as imagens do RSNA Pneumonia) →
   `known`, nunca nível A. VinDr-CXR é externo para os seis densenet121 (o `all` não lista
   VinDr); o `xrv-resnet50-res512-all` foi treinado no VinDr e não está no plano.
+
+
+## Como retomar uma transferência interrompida
+
+Antes de tentar novamente, confirme o acesso pessoal à fonte. Use o mesmo diretório para aproveitar os arquivos já recebidos. O script preserva o recibo anterior como `DOWNLOAD.previous.json`, com sufixo de data quando necessário. A opção `--dry-run` não altera os recibos.
+
+Só avance após o comando retornar zero e gerar um novo `DOWNLOAD.json`. Arquivos parciais, recibos anteriores e a lista de hashes locais isolada não comprovam conclusão. Para a PhysioNet, confira a lista oficial. Para Stanford e Kaggle, confira também se o leitor encontra as imagens de todos os casos previstos. A integridade dos arquivos não comprova autorização de uso ou validade clínica.

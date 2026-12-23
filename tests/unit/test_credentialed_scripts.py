@@ -489,6 +489,51 @@ class TestPlanItems:
 
 # --------------------------------------------------------------------------- download
 class TestDownload:
+    @pytest.mark.parametrize("source", ["vindr-cxr", "mimic-cxr-jpg"])
+    def test_missing_official_manifest_is_blocked(self, cd, tmp_path, monkeypatch, source):
+        monkeypatch.setattr(cd, "_need", lambda _tool: None)
+        monkeypatch.setattr(cd.Runner, "__call__", lambda *_a, **_kw: 1)
+        with pytest.raises(SystemExit, match="SHA256SUMS"):
+            cd.main([source, "--dest", str(tmp_path), "--user", "test"])
+        assert not (tmp_path / "DOWNLOAD.json").exists()
+
+    @pytest.mark.parametrize("failed_tool", ["azcopy", "curl"])
+    def test_failed_transfer_does_not_publish_a_previous_receipt_as_current(
+        self, cd, tmp_path, monkeypatch, failed_tool
+    ):
+        monkeypatch.setattr(cd, "_need", lambda _tool: None)
+        monkeypatch.setenv("CHEXPERT_TEST_SAS_URL", "https://example.invalid/test")
+        monkeypatch.setattr(cd.Runner, "__call__", lambda _self, cmd: int(cmd[0] == failed_tool))
+        receipt = tmp_path / "DOWNLOAD.json"
+        receipt.write_text("{}", encoding="utf-8")
+        (tmp_path / "previous.jpg").write_bytes(b"synthetic")
+        assert cd.main(["chexpert-test", "--dest", str(tmp_path)]) != 0
+        assert not receipt.exists()
+        assert (tmp_path / "DOWNLOAD.previous.json").read_text(encoding="utf-8") == "{}"
+
+    def test_no_images_no_receipt(self, cd, tmp_path):
+        (tmp_path / "empty.dcm").touch()
+        with pytest.raises(SystemExit, match="nenhuma imagem"):
+            cd._local_sums(tmp_path, "synthetic", "local")
+        assert not (tmp_path / "DOWNLOAD.json").exists()
+
+    def test_failed_kaggle_preserves_archive(self, cd, tmp_path, monkeypatch):
+        archive = tmp_path / "partial.zip"
+        archive.write_bytes(b"unfinished")
+        monkeypatch.setattr(cd.Runner, "__call__", lambda *_a: 1)
+        assert cd._kaggle(cd.Runner(False), "synthetic", tmp_path) == 1
+        assert archive.read_bytes() == b"unfinished"
+
+    def test_mammo_requires_each_selected_image(self, cd, tmp_path, monkeypatch):
+        monkeypatch.setattr(cd, "_need", lambda _tool: None)
+        monkeypatch.setattr(cd, "_kaggle", lambda *_a: 0)
+        rows = pd.DataFrame({"paths": ["train_images/a.dcm", "train_images/b.dcm"]})
+        monkeypatch.setattr(cd.credlib, "select_rsna_mammo", lambda _p: rows)
+        (tmp_path / "train_images").mkdir()
+        (tmp_path / "train_images/a.dcm").write_bytes(b"synthetic")
+        assert cd.main(["rsna-mammo", "--dest", str(tmp_path)]) == 1
+        assert not (tmp_path / "DOWNLOAD.json").exists()
+
     def test_wget_never_carries_password(self, cd, tmp_path):
         cmd = cd.wget_cmd("usuario", tmp_path, "https://physionet.org/files/vindr-cxr/1.0.0/")
         assert "--ask-password" in cmd
