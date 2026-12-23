@@ -68,6 +68,8 @@ class CleanRoomBackboneRegistry:
     def validate_commercial_bundle(self, model_ids: list[str]) -> tuple[bool, list[str]]:
         """Validate that every model_id in a release bundle is commercial-safe."""
         violations: list[str] = []
+        if not model_ids:
+            violations.append("empty_bundle")
         for mid in model_ids:
             entry = self._entries.get(mid)
             if entry is None:

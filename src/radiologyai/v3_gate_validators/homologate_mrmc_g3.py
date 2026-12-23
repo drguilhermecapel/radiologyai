@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-VALID_DESIGNS = frozenset({"fully_crossed", "split_plot_2_block"})
+VALID_DESIGNS = frozenset({"fully_crossed", "split_plot_2_block", "split_plot_2block"})
 
 
 @dataclass(frozen=True)

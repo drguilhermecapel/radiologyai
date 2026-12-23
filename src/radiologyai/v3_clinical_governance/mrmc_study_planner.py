@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-ALLOWED_MRMC_DESIGNS = frozenset({"fully_crossed", "split_plot_2block"})
+ALLOWED_MRMC_DESIGNS = frozenset({"fully_crossed", "split_plot_2block", "split_plot_2_block"})
 ALLOWED_READING_MODES = frozenset({"concurrent_read", "second_reader_sequential"})
 
 
@@ -48,9 +48,9 @@ def validate_mrmc_protocol(spec: MRMCProtocolSpec) -> MRMCValidationResult:
     if not spec.uses_confidence_stratified_ui:
         violations.append("AUTOMATION_BIAS_RISK: confidence-stratified UI required in G3")
 
-    if spec.design == "split_plot_2block":
-        cases_per_reader = spec.num_cases // 2
-        reduction = 50.0
+    if spec.design in {"split_plot_2block", "split_plot_2_block"}:
+        cases_per_reader = (spec.num_cases + 1) // 2
+        reduction = 100 * (1 - cases_per_reader / spec.num_cases) if spec.num_cases > 0 else 0.0
     else:
         cases_per_reader = spec.num_cases
         reduction = 0.0

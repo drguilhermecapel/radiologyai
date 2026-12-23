@@ -31,6 +31,15 @@ def validate_dual_stack_and_hl7_fhir(
     """Validate hospital PACS dual-stack transport and HL7/DICOM/FHIR identifier invariants."""
     violations: list[str] = []
 
+    identifiers = (
+        hl7_orm_accession,
+        dicom_header_accession,
+        fhir_imaging_study_accession,
+        hl7_patient_hash,
+        fhir_patient_hash,
+    )
+    if not all(value.strip() for value in identifiers):
+        violations.append("Missing correlation identifiers")
     if not (pacs.supports_dicomweb or pacs.supports_dimse):
         violations.append("TRANSPORT_MISSING: Must support DICOMweb and/or legacy DIMSE")
     if pacs.supports_dimse and not (1 <= len(pacs.ae_title.strip()) <= 16):
