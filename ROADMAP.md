@@ -232,7 +232,7 @@ sem protocolo).
 | Componente | Modelo / licença | O que calcula | Caminho de nível | Estado |
 |---|---|---|---|---|
 | Escore de câncer | `ianpan/mammoscreen` + recorte `ianpan/mammo-crop` (código e pesos Apache-2.0; `commercial_use: unclear` porque os termos dos dados de treino não foram lidos); código vendorizado sem execução remota (REQ-142); exige VOI LUT completa (REQ-140) | escore por mama (CC + MLO) | **D**: o cartão do modelo relata só hold-out interno, sem IC; CBIS-DDSM foi usado no pré-treino e **não** é externo; CMMD (CC BY 4.0) é externo, mas só tem doença biopsiada (benigno vs maligno), não rastreamento | adaptador disponível; **refutado** no CMMD: AUROC 0,790 [0,715; 0,859], n=156 mamas de teste (`evidence/measured/cmmd/mammoscreen/malignancy.json`) |
-| Densidade mamária | cabeça de densidade do mammoscreen; bundle MONAI `breast_density_classification` (Apache-2.0, "not to be used for diagnostic purposes") | categoria A–D | **A** somente para discriminação binária de densidade pelo Mammoscreen no CDD-CESM (AUROC 0,856). MONAI permanece D | adaptadores disponíveis |
+| Densidade mamária | cabeça de densidade do mammoscreen; bundle MONAI `breast_density_classification` (Apache-2.0, "not to be used for diagnostic purposes") | categoria A–D | **A** somente para discriminação binária de densidade pelo Mammoscreen no CDD-CESM (AUROC 0,856, `evidence/measured/cdd-cesm/mammoscreen/density.json`). MONAI permanece D | adaptadores disponíveis |
 | Risco em 5 anos | Mirai (MIT; "not intended ... for any other clinical use") | risco futuro, **não** detecção | nenhum dado disponível tem seguimento para medir | **planejado**: *snapshots* em pickle legado do pacote `onconet`, sem dado para verificar |
 
 ### 5.5 Ultrassonografia

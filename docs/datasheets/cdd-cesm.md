@@ -23,7 +23,7 @@ convencional e nenhum modelo do catálogo as aceita.
 
 O [ledger](../../evidence/measured/ledger.yaml) incorporou os quatro registros agregados
 do protocolo 2026-11-v1. O algoritmo Mammoscreen atingiu o critério para densidade binária
-(AUROC 0,856 em 208 mamas). Os dois desfechos de malignidade foram reprovados.
+(AUROC 0,856 em 208 mamas, `evidence/measured/cdd-cesm/mammoscreen/density.json`). Os dois desfechos de malignidade foram reprovados.
 A medição de densidade do MONAI passou no protocolo e permanece restrita à pesquisa.
 Os [resultados e intervalos](../../HONEST_STATUS.md) refletem a população diagnóstica
 e as imagens de baixa energia. Não houve repetição da inferência na reconciliação.
