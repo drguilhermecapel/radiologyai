@@ -5,7 +5,7 @@ O legado tinha 164 chamadas a ``np.random`` em ``src/``, incluindo
 ``medai_advanced_clinical_validation.py:357``: cross-validation **sintetizada**.
 
 Aqui não há nenhuma fonte de aleatoriedade exceto os reamostradores de
-bootstrap, que recebem seed explícita e são usados para estimar incerteza sobre
+bootstrap e permutação, que recebem seed explícita e operam sobre
 dados reais. Um verificador de CI (``scripts/check_honesty.py``) impede a
 reintrodução de ``np.random`` fora deste arquivo — por isso **todo** gerador
 aleatório do pacote de avaliação vive aqui, e os demais módulos estatísticos
@@ -568,3 +568,18 @@ def bootstrap_method(n_bootstrap: int, seed: int, ci_level: float = 0.95) -> str
         f"IC{round(ci_level * 100)}% bootstrap percentílico por paciente (cluster), "
         f"estratificado por presença de positivo; B={n_bootstrap}, seed={seed}"
     )
+
+
+def permutation_contrasts(n: int, m: int, count: int, *, seed: int) -> Iterator[FloatArray]:
+    """Permuta os grupos sem reposição, preservando os tamanhos de ambas as janelas."""
+    import numpy as np
+
+    if min(n, m, count) < 1:
+        raise ValueError("Positive group sizes and permutation count required")
+    rng = np.random.default_rng(seed)
+    for start in range(0, count, BOOTSTRAP_CHUNK):
+        size = min(BOOTSTRAP_CHUNK, count - start)
+        weights = np.full((size, n + m), -1.0 / m)
+        for row in weights:
+            row[rng.choice(n + m, size=n, replace=False)] = 1.0 / n
+        yield weights

@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Any
+
+import numpy as np
+import numpy.typing as npt
+
+from radiologyai.v3_foundations.drift_spc_monitor import _rbf_kernel, compute_bbsd_mmd
 
 
 @dataclass(frozen=True)
@@ -50,3 +56,73 @@ def check_g6_pms_log(record: G6PmsLogRecord, alpha: float = 0.01) -> G6PmsAuditR
         drift_escalation_required=drift_escalation,
         reasons=tuple(reasons),
     )
+
+
+@dataclass(frozen=True)
+class WindowAudit:
+    """Aggregate only. One row per independent study, same class order in both windows."""
+
+    reference_count: int
+    current_count: int
+    mmd_squared: float | None
+    p_value: float | None
+    permutations: int
+    seed: int
+    escalation_required: bool
+    reasons: tuple[str, ...]
+
+
+def audit_window(
+    reference: npt.NDArray[Any],
+    current: npt.NDArray[Any],
+    *,
+    permutations: int = 999,
+    seed: int = 0,
+    alpha: float = 0.01,
+) -> WindowAudit:
+    """Monte Carlo permutation test of the biased RBF MMD, gamma fixed before analysis.
+
+    Rows must be exchangeable under the null. Do not mix repeated observations
+    from one patient or use overlapping windows as independent tests.
+    """
+    x = np.asarray(reference, dtype=np.float64)
+    y = np.asarray(current, dtype=np.float64)
+    if x.ndim != 2 or y.ndim != 2 or x.shape[1] != y.shape[1] or not x.shape[1]:
+        raise ValueError("Expected matrices with matching class dimensions")
+    n, m = len(x), len(y)
+    if not 0 < alpha < 1 or not 1 <= permutations <= 9999 or 1 / (permutations + 1) >= alpha:
+        raise ValueError("Invalid or insufficient permutation budget for strict threshold")
+    if n + m > 2048:
+        raise ValueError("Use a prespecified independent sample of at most 2048 total studies")
+    if min(n, m) < 2:
+        reason = "No studies routed" if not m else "Insufficient independent studies"
+        return WindowAudit(n, m, None, None, 0, seed, True, (reason,))
+
+    observed = compute_bbsd_mmd(x, y)
+    pooled = np.concatenate((x, y))
+    kernel = _rbf_kernel(pooled, pooled, 1.0)
+    from radiologyai.evaluation.metrics import permutation_contrasts
+
+    hits = 0
+    for weights in permutation_contrasts(n, m, permutations, seed=seed):
+        simulated = np.sum((weights @ kernel) * weights, axis=1)
+        hits += int(np.count_nonzero(simulated >= observed - 1e-12))
+    p = (hits + 1) / (permutations + 1)
+    alert = p < alpha
+    reasons = ("Distribution shift requires review",) if alert else ()
+    return WindowAudit(n, m, observed, p, permutations, seed, alert, reasons)
+
+
+def audit_monitored_pms(
+    record: G6PmsLogRecord,
+    reference: npt.NDArray[Any],
+    current: npt.NDArray[Any],
+    *,
+    seed: int = 0,
+) -> tuple[WindowAudit, G6PmsAuditResult]:
+    """Use computed evidence in place of the caller's declared p-value."""
+    window = audit_window(reference, current, seed=seed)
+    if window.p_value is None:
+        return window, G6PmsAuditResult(False, True, window.reasons)
+    measured = replace(record, label_free_bbsd_mmd_p_value=window.p_value)
+    return window, check_g6_pms_log(measured)

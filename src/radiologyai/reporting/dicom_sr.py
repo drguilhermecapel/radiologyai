@@ -87,10 +87,13 @@ def build_sr(
     sign: SignOff,
     evidence: list[Any],
     image_sop: dict[int, tuple[str, str]],
+    *,
+    research_air: bool = False,
 ) -> bytes:
     """SR TID 1500 com um grupo de medidas/avaliações por achado do laudo (níveis A-C).
 
     Args:
+        research_air: perfil experimental completo, preliminar e sem assinatura.
         evidence: cabeçalhos DICOM (des-identificados) das imagens de origem.
         image_sop: índice da imagem no exame -> (SOPClassUID, SOPInstanceUID).
 
@@ -118,6 +121,47 @@ def build_sr(
 
     if not evidence:
         raise ReportFormatError("DICOM SR exige estudo DICOM (imagens de origem como evidência)")
+
+    if research_air:
+        if any(
+            value is not None
+            for value in (
+                sign.signed_at,
+                sign.signer_name,
+                sign.signer_username,
+                sign.professional_id,
+                sign.signature_sha256,
+            )
+        ):
+            raise ReportFormatError("AIR de pesquisa não aceita assinatura")
+        if (
+            content.result_status != "completed"
+            or not content.runs
+            or any(run.status != "completed" for run in content.runs)
+            or content.runs_statement
+        ):
+            raise ReportFormatError("AIR exige execução integral dos modelos")
+        if not content.study_uid or any(
+            str(getattr(ds, "StudyInstanceUID", "")) != content.study_uid for ds in evidence
+        ):
+            raise ReportFormatError("AIR exige evidência do mesmo estudo")
+        for ds in evidence:
+            if (
+                getattr(ds, "PatientIdentityRemoved", "") != "YES"
+                or not content.patient_pseudo_id
+                or not content.patient_pseudo_id.startswith("ANON-")
+                or getattr(ds, "PatientID", "") != content.patient_pseudo_id
+                or any(
+                    getattr(ds, tag, "")
+                    for tag in ("PatientName", "PatientBirthDate", "AccessionNumber")
+                )
+            ):
+                raise ReportFormatError(
+                    "AIR exige evidência desidentificada e pseudônimo compatível"
+                )
+        source_uids = {(str(ds.SOPClassUID), str(ds.SOPInstanceUID)) for ds in evidence}
+        if not set(image_sop.values()).issubset(source_uids):
+            raise ReportFormatError("AIR exige imagens referenciadas na evidência")
 
     device = ObserverContext(
         observer_type=codes.DCM.Device,
@@ -278,12 +322,14 @@ def build_sr(
     sr = Comprehensive3DSR(
         evidence=evidence,
         content=report[0],
-        series_instance_uid=_uid(sign.report_id, "sr-series"),
+        series_instance_uid=_uid(sign.report_id, "air-series" if research_air else "sr-series"),
         series_number=9001,
-        sop_instance_uid=_uid(sign.report_id, "sr", sign.signature_sha256 or "unsigned"),
+        sop_instance_uid=_uid(
+            sign.report_id, "air" if research_air else "sr", sign.signature_sha256 or "unsigned"
+        ),
         instance_number=1,
         manufacturer=MANUFACTURER,
-        is_complete=False,
+        is_complete=research_air,
         is_final=False,
         is_verified=signed,
         verifying_observer_name=(sign.signer_name or "").replace(" ", "^", 1) if signed else None,
