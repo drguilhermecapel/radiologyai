@@ -58,7 +58,72 @@ def _canonical_digest(payload: dict[str, Any]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _is_sha(value: Any) -> bool:
+    return isinstance(value, str) and re.fullmatch("[a-f0-9]{64}", value) is not None
+
+
+def _valid_evidence(gate: str, data: dict[str, Any]) -> bool:
+    field = {
+        "g2_freeze": "freeze_digest",
+        "g3_homologation": "homologation_digest",
+        "g4_shadow_check": "check_digest",
+    }[gate]
+    if data.get(field) != _canonical_digest({k: v for k, v in data.items() if k != field}):
+        return False
+    if gate == "g2_freeze":
+        artifacts = data.get("artifacts")
+        if not isinstance(artifacts, dict) or not all(
+            isinstance(artifacts.get(k), dict) and _is_sha(artifacts[k].get("sha256"))
+            for k in ("weights", "thresholds", "analysis_plan", "cohort_commitment")
+        ):
+            return False
+        cohort = artifacts["cohort_commitment"]
+        conditions = cohort.get("eligible_conditions")
+        return (
+            _is_sha(cohort.get("cohort_manifest_digest"))
+            and isinstance(conditions, list)
+            and bool(conditions)
+            and all(isinstance(v, str) and v.strip() for v in conditions)
+            and all(
+                isinstance(data.get(k), str) and data[k].strip()
+                for k in ("model_id", "protocol_id", "custodian", "preprocessing_version")
+            )
+        )
+    if gate == "g3_homologation":
+        summary = data.get("export_summary")
+        weights = data.get("weights_sha256")
+        return (
+            data.get("failures") == []
+            and data.get("shadow_mode") is False
+            and data.get("evidence_level") == "A"
+            and _is_sha(data.get("manifest_sha256"))
+            and isinstance(summary, dict)
+            and _is_sha(summary.get("export_csv_sha256"))
+            and summary.get("arms") == ["assisted", "control"]
+            and all(
+                type(summary.get(k)) is int and summary[k] > 0 for k in ("rows", "readers", "cases")
+            )
+            and isinstance(weights, dict)
+            and bool(weights)
+            and all(_is_sha(v) for v in weights.values())
+            and all(
+                isinstance(data.get(k), str) and data[k].strip()
+                for k in ("model_id", "condition_id")
+            )
+        )
+    targets = data.get("target_digests")
+    return (
+        data.get("violations") == []
+        and _is_sha(data.get("export_csv_sha256"))
+        and isinstance(targets, list)
+        and bool(targets)
+        and all(_is_sha(t) for t in targets)
+        and all(type(data.get(k)) is int and data[k] > 0 for k in ("rows", "studies", "analyses"))
+    )
+
+
 def _check_gate_artifact(
+    evidence: dict[str, dict[str, Any]],
     gate_name: str,
     path: Path | None,
 ) -> tuple[dict[str, Any], str | None]:
@@ -82,6 +147,12 @@ def _check_gate_artifact(
             {"present": True, "valid": False, "sha256": _sha256_bytes(raw)},
             f"{gate_name}: campo {bool_field} não está aprovado",
         )
+    if not _valid_evidence(gate_name, data):
+        return (
+            {"present": True, "valid": False, "sha256": _sha256_bytes(raw)},
+            f"{gate_name}: evidência incompleta ou digest divergente",
+        )
+    evidence[gate_name] = data
     return {"present": True, "valid": True, "sha256": _sha256_bytes(raw)}, None
 
 
@@ -125,6 +196,7 @@ def audit_g5_dossier(
             )
         sections[section_name] = entries
 
+    evidence: dict[str, dict[str, Any]] = {}
     gates: dict[str, dict[str, Any]] = {}
     gate_blockers: list[str] = []
     for gate_name, gate_path in (
@@ -132,11 +204,27 @@ def audit_g5_dossier(
         ("g3_homologation", g3_homologation_path),
         ("g4_shadow_check", g4_shadow_check_path),
     ):
-        info, blocker = _check_gate_artifact(gate_name, gate_path)
+        info, blocker = _check_gate_artifact(evidence, gate_name, gate_path)
         gates[gate_name] = info
         if blocker is not None:
             gate_blockers.append(blocker)
 
+    if not gate_blockers:
+        freeze, study = evidence["g2_freeze"], evidence["g3_homologation"]
+        artifacts = freeze["artifacts"]
+        if (
+            study["model_id"] != freeze["model_id"]
+            or study["condition_id"] not in artifacts["cohort_commitment"]["eligible_conditions"]
+            or artifacts["weights"]["sha256"] not in study["weights_sha256"].values()
+        ):
+            gate_blockers.append("G2/G3: modelo, condição ou pesos incompatíveis")
+        target = _canonical_digest(
+            {k: study[k] for k in ("model_id", "condition_id", "manifest_sha256")}
+        )
+        if target not in evidence["g4_shadow_check"]["target_digests"]:
+            gate_blockers.append("G3/G4: modelo, condição ou manifesto ausente no piloto")
+    if any(item.get("placeholders") for entries in sections.values() for item in entries):
+        gate_blockers.append("G5: há campos pendentes nos documentos")
     dossier_index_complete = not missing_files and not empty_files
     submission_ready = dossier_index_complete and not gate_blockers
     timestamp = audited_at_utc or datetime.now(UTC).replace(microsecond=0).isoformat()
@@ -145,6 +233,8 @@ def audit_g5_dossier(
         "format": FORMAT,
         "audited_at_utc": timestamp,
         "dossier_index_complete": dossier_index_complete,
+        "research_only": True,
+        "clinical_release": False,
         "submission_ready": submission_ready,
         "missing_files": missing_files,
         "empty_files": empty_files,

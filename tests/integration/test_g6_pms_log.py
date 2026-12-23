@@ -117,8 +117,8 @@ def test_g6_pms_log_validates_complete_log_and_g5_gate(tmp_path):
         text=True,
         check=False,
     )
-    assert ready.returncode == 0, ready.stderr
-    assert json.loads(ready.stdout)["pms_operation_ready"] is True
+    assert ready.returncode == 3, ready.stderr
+    assert json.loads(ready.stdout)["pms_operation_ready"] is False
 
 
 def test_g6_pms_log_blocks_pii_and_unlinked_harm_incident(tmp_path):

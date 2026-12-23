@@ -62,8 +62,9 @@ def test_g5_dossier_requires_valid_g2_g3_g4_for_submission_ready(tmp_path):
         text=True,
         check=False,
     )
-    assert ready.returncode == 0, ready.stderr
-    assert json.loads(ready.stdout)["submission_ready"] is True
+    assert ready.returncode == 3, ready.stderr
+    assert json.loads(ready.stdout)["submission_ready"] is False
+    assert len(json.loads(ready.stdout)["gate_blockers"]) == 3
 
     g3_fail = _write_json(
         tmp_path / "g3_fail.json",

@@ -22,9 +22,7 @@ FORMAT = "radiologyai.g6-pms-log/v1"
 
 ALLOWED_AIRA_DECISIONS = frozenset({"accept", "edit", "reject"})
 ALLOWED_SEVERITIES = frozenset({"critical", "high", "moderate", "low"})
-ALLOWED_INCIDENT_STATUSES = frozenset(
-    {"open", "triaged", "investigating", "mitigated", "closed"}
-)
+ALLOWED_INCIDENT_STATUSES = frozenset({"open", "triaged", "investigating", "mitigated", "closed"})
 ALLOWED_CAPA_STATUSES = frozenset({"open", "in_progress", "verified", "closed"})
 
 FORBIDDEN_PII_KEYS = frozenset(
@@ -115,7 +113,7 @@ def _check_g5_gate(g5_dossier_path: Path | None) -> list[str]:
         return [f"g5_dossier: arquivo não encontrado ({g5_dossier_path})"]
     try:
         data = json.loads(g5_dossier_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         return [f"g5_dossier: JSON inválido ({exc})"]
     if not isinstance(data, dict):
         return ["g5_dossier: raiz do JSON deve ser um objeto"]
@@ -124,6 +122,29 @@ def _check_g5_gate(g5_dossier_path: Path | None) -> list[str]:
             "g5_dossier: formato inesperado "
             f"({data.get('format')!r}, esperado 'radiologyai.g5-dossier/v1')"
         ]
+    digest = data.pop("dossier_digest", None)
+    gates = data.get("gates")
+    if (
+        digest != _canonical_digest(data)
+        or data.get("gate_blockers") != []
+        or data.get("dossier_index_complete") is not True
+        or data.get("missing_files") != []
+        or data.get("empty_files") != []
+        or not isinstance(data.get("sections"), dict)
+        or not data["sections"]
+        or data.get("research_only") is not True
+        or data.get("clinical_release") is not False
+        or not isinstance(gates, dict)
+        or not all(
+            isinstance(gates.get(k), dict)
+            and gates[k].get("present") is True
+            and gates[k].get("valid") is True
+            and isinstance(gates[k].get("sha256"), str)
+            and SHA256_RE.fullmatch(gates[k]["sha256"])
+            for k in ("g2_freeze", "g3_homologation", "g4_shadow_check")
+        )
+    ):
+        return ["g5_dossier: evidência incompleta ou digest divergente"]
     if data.get("submission_ready") is not True:
         return ["g5_dossier: dossiê G5 ainda não está pronto para submissão"]
     return []
@@ -187,12 +208,8 @@ def audit_g6_pms_log(
             )
         else:
             aira_summary[decision] += 1
-            if decision in {"edit", "reject"} and not _is_non_empty_str(
-                entry.get("reason")
-            ):
-                schema_errors.append(
-                    f"{prefix}: reason obrigatório quando decision='{decision}'"
-                )
+            if decision in {"edit", "reject"} and not _is_non_empty_str(entry.get("reason")):
+                schema_errors.append(f"{prefix}: reason obrigatório quando decision='{decision}'")
 
     incident_by_id: dict[str, dict[str, Any]] = {}
     harm_incident_ids: set[str] = set()
@@ -206,18 +223,14 @@ def audit_g6_pms_log(
         for field in REQUIRED_INCIDENT_FIELDS:
             if field == "harm_potential":
                 if not isinstance(inc.get(field), bool):
-                    schema_errors.append(
-                        f"{prefix}: harm_potential deve ser booleano"
-                    )
+                    schema_errors.append(f"{prefix}: harm_potential deve ser booleano")
             elif not _is_non_empty_str(inc.get(field)):
                 schema_errors.append(f"{prefix}: campo obrigatório ausente ({field})")
 
         inc_id = inc.get("incident_id")
         if _is_non_empty_str(inc_id):
             if inc_id in incident_by_id:
-                traceability_errors.append(
-                    f"{prefix}: incident_id duplicado ({inc_id})"
-                )
+                traceability_errors.append(f"{prefix}: incident_id duplicado ({inc_id})")
             else:
                 incident_by_id[inc_id] = inc
 
@@ -228,8 +241,7 @@ def audit_g6_pms_log(
         weights_sha = inc.get("weights_sha256")
         if _is_non_empty_str(weights_sha) and not SHA256_RE.match(weights_sha):
             schema_errors.append(
-                f"{prefix}: weights_sha256 deve ser SHA-256 "
-                "hexadecimal de 64 caracteres"
+                f"{prefix}: weights_sha256 deve ser SHA-256 hexadecimal de 64 caracteres"
             )
 
         severity = inc.get("severity")
@@ -318,12 +330,20 @@ def audit_g6_pms_log(
                 )
 
     gate_blockers = _check_g5_gate(g5_dossier_path)
+    if any(
+        inc.get("severity") == "critical" and inc.get("status") != "closed"
+        for inc in incident_by_id.values()
+    ):
+        gate_blockers.append("G6: incidente crítico sem encerramento")
+    if not (feedback_list or incidents_list or capa_list):
+        gate_blockers.append("G6: registro vazio")
     log_valid = not (schema_errors or traceability_errors or pii_violations)
     pms_operation_ready = log_valid and not gate_blockers
 
     body: dict[str, Any] = {
         "format": FORMAT,
         "research_only": True,
+        "clinical_release": False,
         "pms_log_path": str(pms_log_path),
         "counts": {
             "clinician_feedback": len(feedback_list),
