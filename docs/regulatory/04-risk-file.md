@@ -111,8 +111,8 @@ horizontal silenciosa no pré-processamento. Implementado para RX por REQ-043
 (`src/radiologyai/io/metadata.py`, `src/radiologyai/modalities/xr/plugin.py`; teste
 `TestXRLaterality` em `tests/unit/modalities/test_scope_gate.py`): código inválido ou conflito
 entre `Laterality` e `ImageLaterality` ⇒ rejeição; ausência em RX frontal de tórax não rejeita
-por si só. Mamografia: REQ-141. **Lacuna:** TC, US e eco sem requisito; validação no pipeline de
-RX com dado real pendente. Prioridade antes de qualquer laudo com lado (mamografia, fratura).
+por si só. Mamografia: REQ-141. TC, US e eco: REQ-194. **Lacuna:** validação no pipeline de RX
+com dado real pendente. Prioridade antes de qualquer laudo com lado (mamografia, fratura).
 
 ### RISK-007 — Desempenho real diverge do declarado (H-07)
 Número sem lastro (como no v1), avaliação irreprodutível, vazamento por paciente, ou deriva após
@@ -207,7 +207,7 @@ lacunas abaixo, a avaliação externa (G2), a IFU e a usabilidade avaliadas, e a
 ISO 13485 (G5).
 
 1. RISK-006: requisito de lateralidade para RX (REQ-043), mamografia (REQ-141) e TC/US/eco
-   (REQ-194); o detalhe de conflito ainda não vira aviso no resultado da análise; validação de REQ-043 em pipeline de RX com dado real pendente.
+   (REQ-194), com conflito entre tags avisado no estudo e no resultado; validação de REQ-043 em pipeline de RX com dado real pendente.
 2. RISK-015 e RISK-019 têm poucos requisitos (sondas e limiares de biomarcador); a regra de
    vazamento e a barra de publicação estão no esquema do catálogo, mas precisam de requisito
    que cubra também o avaliador de evidência publicada.

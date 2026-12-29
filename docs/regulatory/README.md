@@ -19,7 +19,7 @@ Conjunto documental em construção para a trajetória SaMD/ANVISA descrita em
 | 08 | [Lista SOUP](08-soup-list.md) | **gerada** por `scripts/soup.py`, verificada no CI |
 | 09 | [Plano de Verificação](09-verification-plan.md) | rascunho v0.3 |
 | 10 | [Plano de Avaliação Clínica](10-clinical-evaluation-plan.md) | rascunho v0.2 — critérios = [protocolo pré-registrado](../protocolo-evidencia.md); modelo próprio de RX pré-especificado |
-| 11 | [Cibersegurança + LGPD/DPIA](11-cybersecurity-lgpd.md) | rascunho v0.3 — expurgo de `medai_security.db` do histórico pendente |
+| 11 | [Cibersegurança + LGPD/DPIA](11-cybersecurity-lgpd.md) | rascunho v0.4 — plano de vulnerabilidades proposto; expurgo de `medai_security.db` do histórico pendente |
 | 12 | [Rotulagem / IFU (pt-BR)](12-labeling-ifu.md) | rascunho v0.2 — versão de pesquisa; rota legada e trilha de auditoria descritas |
 | 13 | [Matriz de Rastreabilidade](13-traceability.md) | **gerada** por `scripts/trace.py`, verificada no CI |
 | 14 | [Controle de Mudanças e Resolução de Problemas](14-change-control.md) | rascunho v0.2 |

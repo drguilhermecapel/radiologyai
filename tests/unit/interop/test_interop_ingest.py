@@ -293,3 +293,13 @@ class TestDecodedSizeCap:
             )
         assert r.status_code == 413, r.text
         assert "MEDAI_MAX_DECODED_BYTES" in r.json()["detail"]
+
+
+@pytest.mark.requirement("REQ-194")
+def test_laterality_conflict_is_a_study_warning(env, tmp_path, cr_dataset):
+    cr_dataset.ImageLaterality = "L"
+    cr_dataset.Laterality = "R"
+    p = tmp_path / "a.dcm"
+    p.write_bytes(dcm(cr_dataset))
+    warnings = run(env, [("a.dcm", p)]).warnings
+    assert sum("lado desconhecido" in w for w in warnings) == 1

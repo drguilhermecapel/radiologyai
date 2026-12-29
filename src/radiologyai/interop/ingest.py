@@ -633,6 +633,9 @@ def ingest(
                     "não remove texto da imagem (perigo H-09)"
                 )
                 break
+        for message in dict.fromkeys(i.meta.laterality_warning for i in images):
+            if message:
+                warnings.append(message)
         if prepared[0].overrides:
             warnings.append(
                 "metadados declarados por humano preencheram campos ausentes: "

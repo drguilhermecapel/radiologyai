@@ -130,7 +130,8 @@ def image_meta_from_dataset(
     basic = extract_metadata(ds)
     sex = basic.patient_sex if basic.patient_sex in ("F", "M", "O") else None
     # REQ-194: só tags DICOM; conflito ou código inválido => lado desconhecido (None).
-    laterality = (resolve_laterality(basic).value or "").upper()
+    side = resolve_laterality(basic)
+    laterality = (side.value or "").upper()
     burned = _opt_str(ds, "BurnedInAnnotation")
     contrast = getattr(ds, "ContrastBolusAgent", None)
     frame_time = _opt_float(ds, "FrameTime")
@@ -151,6 +152,7 @@ def image_meta_from_dataset(
         "body_part": basic.body_part,
         "view_position": _view_position(ds, basic.view_position),
         "laterality": laterality if laterality in ("L", "R", "B") else None,
+        "laterality_issue": side.status if side.is_problem else None,
         "study_description": _opt_str(ds, "StudyDescription"),
         "series_description": _opt_str(ds, "SeriesDescription"),
         "presentation_intent": _opt_str(ds, "PresentationIntentType"),
