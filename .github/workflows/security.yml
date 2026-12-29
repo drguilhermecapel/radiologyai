@@ -29,7 +29,10 @@ jobs:
 
       - uses: astral-sh/setup-uv@v5
       - run: uv python install 3.11
-      - run: uv sync --extra dev --extra eval
+      # `--locked`: sem ele o `uv sync` refaz o uv.lock no runner quando o pyproject
+      # mudou, e os `uv export --frozen` abaixo auditariam versões que NÃO são as
+      # commitadas. Lock desatualizado tem de falhar aqui.
+      - run: uv sync --locked --extra dev --extra eval
 
       - name: Análise estática de segurança (bandit)
         run: uv run --with bandit bandit -r src/ -ll

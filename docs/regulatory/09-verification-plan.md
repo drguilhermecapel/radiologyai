@@ -81,8 +81,10 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 
 - **Protocolo antes, relatório depois.** O protocolo de verificação de uma liberação é o conjunto
   de testes e portões do commit etiquetado; o relatório é a saída do CI daquele commit.
-- Pendente: gravar o relatório de verificação por commit em `artifacts/verification/<git_sha>/`
-  (saída do pytest em JUnit XML, cobertura, resultado de cada portão) e anexá-lo à liberação.
+- `scripts/verification_report.py` grava `<git_sha>/verification.json` e o JUnit: testes aprovados,
+  reprovados e pulados (com motivo), cobertura, resultado de cada portão e hash do `uv.lock`. O CI
+  publica um por versão de Python como artefato `verification-py<versão>`.
+- Pendente: anexar o relatório a cada liberação (ainda não há release; o artefato do Actions expira).
 
 ## 6. Verificações planejadas por portão
 
@@ -90,7 +92,7 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 |---|---|
 | G0 | `git log --all -- medai_security.db` vazio; gitleaks limpo no histórico completo |
 | G1 | todo registro A reproduz de checkout limpo; `levels.json` regenerado é idêntico |
-| G1 | lateralidade propagada do DICOM (RISK-006) — coberta em RX (REQ-043, `TestXRLaterality`) e mamografia (REQ-141); requisito e teste a criar para TC, US e eco; verificação de REQ-043 em pipeline de RX com dado real |
+| G1 | lateralidade propagada do DICOM (RISK-006) — coberta em RX (REQ-043, `TestXRLaterality`), mamografia (REQ-141) e TC, US e eco (REQ-194); verificação de REQ-043 em pipeline de RX com dado real |
 | G1 | biomarcador abstém sem pré-condição (RISK-011) — REQ-133, REQ-135, REQ-136, REQ-138 escritos; a verificação deles é exigida antes do fechamento de G1 para TC |
 | G2 | paridade torch ↔ ONNX para o modelo próprio (diferença absoluta máxima < `1e-4`, amostra de 100 exames); conjunto de teste sequestrado com hash registrado antes da avaliação; trava de regressão contra a linha de base `artifacts/eval/xrv-densenet121-pc__20260912T202549Z/metrics.json` |
 | Plataforma | assinatura invalidada por mudança de conteúdo (RISK-018; REQ-156); RBAC por papel (RISK-020; REQ-151); testes ponta a ponta no navegador (pendentes) |
