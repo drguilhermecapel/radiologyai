@@ -1,0 +1,28 @@
+name: Proposta de mudança (REG-14 §2)
+description: Mudança M0 a M3, com motivo e impacto.
+title: "[Mudança] "
+body:
+  - type: dropdown
+    id: classe
+    attributes:
+      label: Classe
+      options:
+        - M0 — manutenção
+        - M1 — comportamento
+        - M2 — modelo ou evidência
+        - M3 — uso pretendido ou protocolo
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Motivo e o que muda
+    validations:
+      required: true
+  - type: textarea
+    id: impacto
+    attributes:
+      label: Impacto
+      description: Perigos (RISK-NNN), requisitos (REQ-NNN), condições do catálogo e SOUP afetados.
+    validations:
+      required: true

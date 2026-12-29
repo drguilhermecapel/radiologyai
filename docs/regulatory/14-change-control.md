@@ -1,7 +1,7 @@
 ---
 doc_id: REG-14
 title: Controle de Mudanças e Resolução de Problemas (IEC 62304 §6, §8, §9)
-status: RASCUNHO — v0.2
+status: RASCUNHO — v0.3
 date: 2026-11
 author: Dr. Guilherme Capel Pasqua (CRM-SP 175873)
 depends_on: [REG-05]
@@ -34,7 +34,8 @@ Escopo: toda alteração em `src/radiologyai/`, `tests/`, `scripts/`, `docs/regu
 `pyproject.toml`, `uv.lock` e `.github/workflows/` segue este fluxo; nenhuma mudança entra sem PR
 com motivo, arquivos afetados e impacto em requisitos e riscos.
 
-1. **Proposta**: issue ou descrição de PR com a classe (M0–M3) e o motivo.
+1. **Proposta**: issue (`.github/ISSUE_TEMPLATE/mudanca.yml`) ou descrição de PR
+   (`.github/pull_request_template.md`) com a classe (M0–M3) e o motivo.
 2. **Análise de impacto**: perigos afetados (`RISK-NNN`), requisitos afetados (`REQ-NNN`),
    condições do catálogo afetadas. Lista de verificação: muda o uso pretendido
    ([`01-intended-use.md`](01-intended-use.md), reabre classificação e risco)? cria perigo ou altera
@@ -61,7 +62,7 @@ com motivo, arquivos afetados e impacto em requisitos e riscos.
 
 | Etapa | Registro |
 |---|---|
-| Relato | issue com descrição, passos, versão (commit), modelo e pesos envolvidos — **sem dado de paciente** |
+| Relato | issue pelo modelo `.github/ISSUE_TEMPLATE/problema.yml`, com descrição, passos, versão (commit), modelo e pesos envolvidos — **sem dado de paciente** |
 | Triagem | severidade pela escala do [plano de risco](03-risk-management-plan.md); perigo relacionado |
 | Investigação | causa; outras versões ou condições afetadas |
 | Correção | PR que referencia a issue; teste de regressão que falhava antes |
@@ -86,9 +87,19 @@ Problema que afeta evidência já publicada (ex.: vazamento descoberto depois): 
 
 ## 5. Pendências
 
-- Modelos de issue e de PR com os campos acima.
-- Proteção de branch em `main`: ativa (conferido pela API do GitHub em 2026-11-27); falta
-  documentar aqui as regras exatas (revisões e verificações obrigatórias).
+- **A `main` não exige CI verde.** Regras lidas pela API do GitHub em 2026-12-29:
+
+  | Regra | Estado |
+  |---|---|
+  | PR com 1 aprovação | exigida |
+  | Verificações de status obrigatórias | **nenhuma** |
+  | Vale para administradores | **não** |
+  | Push forçado e exclusão da branch | bloqueados |
+  | Aprovação cai quando entra commit novo; commits assinados | não |
+
+  Um PR com CI reprovado pode ser integrado, e o administrador integra sem aprovação. Proposta:
+  exigir os três jobs "Lint, tipos e testes", "Backend de inferência" e "Segredos, dependências e
+  SBOM", também para administradores. A mudança é do dono do repositório.
 - Transição para QMS (G5, ISO 13485 / RDC 665/2022): os registros de PRs, issues, commits e logs
   de CI deste repositório passam a compor a evidência histórica de controle de mudanças e CAPA;
   commits assinados a adotar.
@@ -101,3 +112,4 @@ Problema que afeta evidência já publicada (ex.: vazamento descoberto depois): 
 |---|---|---|
 | v0.1 | 2026-11 | Criação |
 | v0.2 | 2026-11-27 | Consolidação com `14-change-control-and-problem-resolution.md` de `main` (removido): escopo, lista de impacto, classes de problema, não recorrência, transição para QMS |
+| v0.3 | 2026-12-29 | Modelos de issue e PR; regras de proteção da `main` transcritas, com a lacuna de CI não obrigatório |
