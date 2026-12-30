@@ -181,6 +181,22 @@ DATASETS: dict[str, DatasetInfo] = {
                 "doi:10.1038/s41467-022-30695-9)"
             ),
         ),
+        DatasetInfo(
+            "totalseg-kidney-cyst-501",
+            ("totalsegmentator-ct",),
+            (
+                "treino do Dataset789 (TotalSegmentator kidney_cysts, sem asterisco no README): "
+                "as 501 formas do dataset_fingerprint.json casam exatamente com TC do "
+                "TotalSegmentator v3 (Zenodo 22688904); nenhuma do KiTS23"
+            ),
+        ),
+        DatasetInfo(
+            "kits23",
+            note=(
+                "KiTS23, treino público (M Health Fairview, Universidade de Minnesota, "
+                "2010-2022; arXiv:2307.01984), CC BY-NC-SA 4.0"
+            ),
+        ),
         DatasetInfo("totalsegmentator-mr"),
         DatasetInfo("lidc-idri"),
         DatasetInfo(
@@ -254,6 +270,8 @@ NONCOMMERCIAL_TERMS: dict[str, str] = {
     "chexpert": "Stanford Research Use Agreement (não comercial)",
     "camus": "CC BY-NC-SA 4.0",
     "mimic-cxr": "PhysioNet Credentialed Health Data License (uso sob o DUA)",
+    "lndb": "CC BY-NC-ND 4.0 (a mais restritiva entre as licenças declaradas no Zenodo)",
+    "kits23": "CC BY-NC-SA 4.0",
 }
 
 POSSIBLE_OVERLAP: frozenset[frozenset[str]] = frozenset(
@@ -262,6 +280,11 @@ POSSIBLE_OVERLAP: frozenset[frozenset[str]] = frozenset(
         # espaçamentos que casa 45 das 78 TC LUNG1 do cache (controles com <= 21):
         # inclusão provável, não demonstrada por imagem.
         frozenset({"bluemind-1353", "nsclc-radiomics"}),
+        # O treino do Dataset913 é privado (BlueMind AI, 1352 TC sem lista de casos) e
+        # ~550 casos não têm origem identificada; o LNDb é coleção pública de nódulos. A
+        # conferência por metadados não achou inclusão, mas não exclui recorte ou
+        # reamostragem não isotrópica.
+        frozenset({"bluemind-1353", "lndb"}),
         # BUSI não tem id de paciente e tem duplicatas (Pawłowska 2023,
         # DOI 10.1016/j.dib.2023.109247); sua origem (Baheya, Cairo) não exclui
         # sobreposição com outras coleções egípcias públicas.

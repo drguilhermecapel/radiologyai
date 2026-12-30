@@ -2772,6 +2772,38 @@ entries:
   reasons:
   - pré-especificado em 30/12/2026 antes de qualquer inferência deste modelo nos 197 casos; aguarda a
     predição (scripts/predict_ct_crlm.py --model totalseg-liver-vessels predict)
+- job: totalseg-lung-nodules@lndb
+  outcome: pendente
+  model_id: totalseg-lung-nodules
+  dataset_id: lndb
+  label: lung_nodule
+  condition_id: ct.lung_nodule
+  endpoint: detection
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 30/12/2026 antes de qualquer inferência no LNDb; aguarda o download (24,3 GB,
+    Zenodo 8348419), a conversão .mhd para NIfTI e a predição
+- job: totalseg-kidney-cysts@kits23
+  outcome: pendente
+  model_id: totalseg-kidney-cysts
+  dataset_id: kits23
+  label: kidney_cyst
+  condition_id: ct.kidney_cyst
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda o download das imagens
+    (42 GB), a predição e a conferência de linhagem por imagem contra as TC do TotalSegmentator v3
 - job: xrv-densenet121-pc@nih-cxr14-sample300
   outcome: excluido
   model_id: xrv-densenet121-pc

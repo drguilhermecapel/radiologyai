@@ -5143,6 +5143,84 @@ jobs:
       - "Afinidade de anotação: treino e referência vêm da mesma instituição e da mesma família de software (Scout), o que pode favorecer o modelo além da sobreposição de pacientes."
       - "Resultado prévio: nenhum para estes pesos em dados externos; o desafio MSD (Antonelli et al. 2022, doi:10.1038/s41467-022-30695-9) avaliou outros algoritmos no teste do próprio Task08."
       - "Domínio: TC portal em GE LightSpeed 16 e VCT, MSKCC; 62% após quimioterapia neoadjuvante; o treino tem cortes de 2,5 a 5 mm e 120 kVp, da mesma instituição."
+  - id: totalseg-lung-nodules@lndb
+    status: pending
+    reason: >-
+      pré-especificado em 30/12/2026 antes de qualquer inferência no LNDb; aguarda o download
+      (24,3 GB, Zenodo 8348419), a conversão .mhd para NIfTI e a predição
+    endpoint: detection
+    detection_rule: volume segmentado total de nódulo pulmonar >= 0,1 mL (ponto de operação do manifesto; 100 mm³ é o limiar de volume do Fleischner 2017, doi:10.1148/radiol.2017161659)
+    model_id: totalseg-lung-nodules
+    dataset_id: lndb
+    label: lung_nodule
+    condition_id: ct.lung_nodule
+    predictions: totalseg-lung_nodules/lndb/evidence.parquet
+    training_data: [bluemind-1353, totalsegmentator-ct]
+    reference_standard: other
+    population: >-
+      LNDb (Pedrosa et al. 2019, arXiv:1911.08434; Zenodo 8348419, CC BY-NC-ND 4.0): TC de
+      tórax sem contraste, cortes de até 1 mm, do CHUSJ (Porto), 2016-2018. Das 236 TC com
+      anotação pública, as lidas por pelo menos 2 radiologistas. Positiva: ao menos um nódulo
+      marcado por 2 ou mais leitores com volume de consenso >= 100 mm³. Negativa: nenhum
+      leitor marcou nódulo >= 100 mm³. TC com nódulo >= 100 mm³ de um só leitor fica de fora.
+      Uma TC por paciente, sem amostragem
+    weights:
+      d913_checkpoint: /root/medai-cache/weights/registry/totalseg-lung-nodules/Dataset913_lung_nodules__checkpoint_final.pth
+      d913_plans: /root/medai-cache/weights/registry/totalseg-lung-nodules/Dataset913_lung_nodules__plans.json
+      d913_dataset: /root/medai-cache/weights/registry/totalseg-lung-nodules/Dataset913_lung_nodules__dataset.json
+      d298_checkpoint: /root/medai-cache/weights/registry/totalseg-lung-nodules/Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth
+      d298_plans: /root/medai-cache/weights/registry/totalseg-lung-nodules/Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json
+      d298_dataset: /root/medai-cache/weights/registry/totalseg-lung-nodules/Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json
+    manifest: totalseg-lung-nodules
+    caveats:
+      - "Contagem da referência antes de qualquer inferência, pelos CSV públicos (trainNodules.csv e trainNodules_gt.csv): 59 positivas, 81 negativas e 37 ambíguas excluídas, entre as 177 TC com 2 ou mais leitores; as 59 de leitor único também ficam fora. A exclusão das ambíguas gera viés de espectro: sensibilidade e especificidade tendem a ser otimistas."
+      - "Referência: leitura cega por 2 ou 3 de 5 radiologistas do CHUSJ, sem consenso (Pedrosa 2019); concordância de detecção entre leitores baixa (Ad 0,32). Volume de consenso = média dos leitores que marcaram o nódulo (trainNodules_gt.csv)."
+      - "O ponto de operação soma todos os componentes previstos; micronódulos múltiplos numa negativa podem passar de 0,1 mL e contam como falso positivo. Abstenção, erro ou TC recusada contam como erro nos dois braços (falso negativo na positiva, falso positivo na negativa) e ficam no denominador."
+      - "Conversão .mhd/.raw para NIfTI sem perdas (int16), com a afim de Offset, ElementSpacing e TransformMatrix (LPS para RAS) conferida por ida e volta; sem reamostragem."
+      - "Análises secundárias, sem julgamento, fixadas agora: (1) só negativas limpas (nenhum nódulo >= 3 mm por nenhum leitor); (2) sensibilidade por lesão dos nódulos >= 3 mm marcados por 2 ou mais leitores, detectado se algum voxel previsto cai na segmentação de algum leitor que o marcou, por diâmetro (3-6, 6-10, >= 10 mm), textura e concordância; (3) componentes previstos sem correspondência por TC; (4) Dice por nódulo contra cada leitor, só descritivo, porque o teto entre leitores publicado (Jaccard 0,57, Dice cerca de 0,73) fica abaixo da barra de segmentação; (5) o mesmo desfecho só nas TC de 3 leitores."
+      - "Vazamento possível, declarado antes de medir (teto C): o treino do Dataset913 é privado (BlueMind AI, 1352 TC, fold all, sem lista de casos; issue 474 do TotalSegmentator), com cerca de 800 casos do LIDC-IDRI e cerca de 550 de origem não identificada. Conferência por metadados contra o dataset_fingerprint.json do pacote de pesos: 4 de 294 TC do LNDb têm algum candidato, todos reamostrados e nenhum nativo, contra 3 a 9 nos controles deslocados. Não há conferência por imagem possível, e uma inclusão com recorte em z ou reamostragem não isotrópica escaparia."
+      - "Domínio: Siemens (Sensation Cardiac 64, Definition Flash, go.Up), kernels duros, 1 mm, sem contraste, Portugal; o LNDb excluiu na origem TC com mais de 6 nódulos, nódulo > 30 mm, outra doença pulmonar ou câncer prévio. A inferência reamostra a 1,5 mm (nódulo de 3 mm ocupa cerca de 2 voxels)."
+      - "Resultado prévio: nenhum para estes pesos (sem artigo nem métricas publicadas)."
+      - "Licença conflitante no Zenodo (campo CC BY 4.0; descrição e README CC BY-NC-ND 4.0): vale a mais restritiva; nenhum pixel, máscara ou derivado por caso é redistribuído."
+  - id: totalseg-kidney-cysts@kits23
+    status: pending
+    reason: >-
+      pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda o download
+      das imagens (42 GB), a predição e a conferência de linhagem por imagem contra as TC do
+      TotalSegmentator v3
+    endpoint: segmentation
+    dice_column: dice
+    model_id: totalseg-kidney-cysts
+    dataset_id: kits23
+    label: kidney_cyst
+    condition_id: ct.kidney_cyst
+    predictions: totalseg-kidney_cysts/kits23/evidence.parquet
+    training_data: [totalseg-kidney-cyst-501, totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      KiTS23, treino público (arXiv:2307.01984; Hugging Face neheller/KiTS-Challenge-Imaging,
+      CC BY-NC-SA 4.0): dos 489 pacientes operados por massa renal suspeita no M Health
+      Fairview (2010-2022), os que têm volume de cisto (rótulo 3) >= 0,1 mL na referência; uma
+      TC pré-operatória por paciente (pasta images/, nunca interpolated/), sem amostragem
+    weights:
+      d789_checkpoint: /root/medai-cache/weights/registry/totalseg-kidney-cysts/Dataset789_kidney_cyst_501subj__checkpoint_final.pth
+      d789_plans: /root/medai-cache/weights/registry/totalseg-kidney-cysts/Dataset789_kidney_cyst_501subj__plans.json
+      d789_dataset: /root/medai-cache/weights/registry/totalseg-kidney-cysts/Dataset789_kidney_cyst_501subj__dataset.json
+      d298_checkpoint: /root/medai-cache/weights/registry/totalseg-kidney-cysts/Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth
+      d298_plans: /root/medai-cache/weights/registry/totalseg-kidney-cysts/Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json
+      d298_dataset: /root/medai-cache/weights/registry/totalseg-kidney-cysts/Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json
+    manifest: totalseg-kidney-cysts
+    caveats:
+      - "Contagem da referência antes de qualquer inferência: 241 pacientes com cisto >= 0,1 mL, 241 sem nenhum voxel de cisto e 7 com 0 < volume < 0,1 mL."
+      - "Referência: rótulo 3 (cisto) da segmentação do KiTS23, os dois rins juntos, na grade da TC de origem; uma delineação por região, feita por trainees com consulta a especialista e revisão especialista dos casos de baixa concordância com um nnU-Net. Teto interleitor de cisto desconhecido."
+      - "Dice por paciente; abstenção, erro, predição vazia ou TC recusada pelo carregador valem 0 e ficam no denominador. Barra: Dice médio >= 0,85."
+      - "Só segmentação: os negativos são ausência de rótulo no circuito de anotação, sem leitura independente de ausência de cisto, e a exaustividade para cistos pequenos não é documentada; por isso a detecção não é julgada (como no PleThora). Secundária descritiva: sensibilidade e especificidade por paciente com o ponto de operação do manifesto (>= 0,1 mL), contra os 241 sem cisto rotulado, com a mesma regra sem os voxels previstos dentro do rótulo de tumor."
+      - "Análises secundárias, sem julgamento, fixadas agora: sensibilidade por cisto (conectividade 26); componentes previstos sem voxel de referência, separados em dentro do rótulo de tumor (2) e fora; Dice por tercil de volume de cisto; Dice nos casos 0-299 (KiTS19/21, fase corticomedular) contra os demais."
+      - "Coorte de massa renal: todo paciente tem tumor suspeito; tumores císticos têm rótulo 2, e componentes previstos sobre eles contam como falso positivo na análise secundária."
+      - "Linhagem: kidney_cysts não tem asterisco no README (treinado no conjunto principal do TotalSegmentator) e as 501 formas do dataset_fingerprint.json casam exatamente com TC do TotalSegmentator v3 (Zenodo 22688904, Hospital Universitário de Basileia), sem nenhuma forma do KiTS23 (0 de 489 exatas; nulo de 5 a 8). Antes de virar measure, cada TC do KiTS23 é comparada às 1939 TC do TotalSegmentator v3 pelo critério do PleThora (projeções em passa-alta, NCC >= 0,6 nas duas, controle positivo por caso); qualquer correspondência muda o item para leakage conhecido. Isso também confere o treino da rede de recorte."
+      - "Resultado prévio: nenhum para estes pesos (README sem métricas)."
+      - "Domínio: TC contrastada pré-operatória, fase corticomedular ou nefrográfica não informada por caso, muitas de hospitais comunitários dos EUA; o treino é TC de rotina de Basileia."
+      - "Licença CC BY-NC-SA 4.0: uso não comercial; predições e evidência por caso ficam fora do git; o registro medido traz só agregados."
   # ------------------------------------------------------------------ Fora de avaliação
   - id: xrv-densenet121-pc@nih-cxr14-sample300
     status: excluded
