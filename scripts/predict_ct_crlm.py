@@ -169,9 +169,10 @@ def _ct_hu(pid: str) -> Any:
 def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
     """União dos segmentos de tumor do DICOM SEG na grade ZYX da TC carregada pelo produto.
 
-    Cada quadro do SEG é posto no corte da TC pela posição do paciente (ImagePositionPatient):
-    exige a mesma orientação, o mesmo espaçamento e a mesma origem no plano; z casa com
-    tolerância de 1% do espaçamento entre cortes. Qualquer divergência interrompe.
+    Cada voxel marcado no SEG vai para a TC pelas coordenadas do paciente: posição e
+    orientação DICOM do quadro (ImagePositionPatient, ImageOrientationPatient, PixelSpacing)
+    e o inverso da afim da TC. O índice resultante precisa ser inteiro (tolerância de 0,01
+    voxel) e cair dentro da TC; qualquer divergência interrompe.
     """
     import numpy as np
     import pydicom
@@ -187,43 +188,55 @@ def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
     if not tumor_numbers:
         raise SystemExit(f"{seg_path}: sem segmento de tumor")
     aff = np.asarray(image.affine_lps, dtype=float)
-    nz, ny, nx = (int(v) for v in np.asarray(image.pixels).shape)
+    inv = np.linalg.inv(aff)
+    shape = tuple(int(v) for v in np.asarray(image.pixels).shape)  # z, y, x
     shared_fg = ds.SharedFunctionalGroupsSequence[0]
-    iop = [float(v) for v in shared_fg.PlaneOrientationSequence[0].ImageOrientationPatient]
-    spacing = [float(v) for v in shared_fg.PixelMeasuresSequence[0].PixelSpacing]  # linha, coluna
-    if not np.allclose(iop, [1, 0, 0, 0, 1, 0], atol=1e-4):
-        raise SystemExit(f"{seg_path}: orientação {iop}")
-    if (int(ds.Rows), int(ds.Columns)) != (ny, nx):
-        raise SystemExit(f"{seg_path}: SEG {ds.Rows}x{ds.Columns} vs TC {ny}x{nx}")
-    if not np.allclose([aff[1, 1], aff[0, 0]], spacing, rtol=1e-4):
-        raise SystemExit(f"{seg_path}: espaçamento {spacing} vs TC {aff[0, 0]}, {aff[1, 1]}")
-    if not np.allclose(aff[:3, :3] - np.diag(np.diag(aff[:3, :3])), 0, atol=1e-6):
-        raise SystemExit(f"{seg_path}: afim da TC não é diagonal")
-    dz = float(aff[2, 2])
-    z0 = float(aff[2, 3])
+
+    def geometry(fg: Any) -> tuple[Any, Any, Any, float, float]:
+        po = getattr(fg, "PlaneOrientationSequence", None) or shared_fg.PlaneOrientationSequence
+        pm = getattr(fg, "PixelMeasuresSequence", None) or shared_fg.PixelMeasuresSequence
+        iop = np.asarray([float(v) for v in po[0].ImageOrientationPatient])
+        dr, dc = (float(v) for v in pm[0].PixelSpacing)  # entre linhas, entre colunas
+        ipp = np.asarray([float(v) for v in fg.PlanePositionSequence[0].ImagePositionPatient])
+        return ipp, iop[:3], iop[3:], dr, dc
+
     frames = np.asarray(ds.pixel_array).astype(bool)
     if frames.ndim == 2:
         frames = frames[None]
-    mask = np.zeros((nz, ny, nx), dtype=bool)
+    mask = np.zeros(shape, dtype=bool)
     n_frames = 0
     for k, fg in enumerate(ds.PerFrameFunctionalGroupsSequence):
         number = int(fg.SegmentIdentificationSequence[0].ReferencedSegmentNumber)
         if number not in tumor_numbers:
             continue
-        ipp = [float(v) for v in fg.PlanePositionSequence[0].ImagePositionPatient]
-        if not np.allclose(ipp[:2], aff[:2, 3], atol=1e-2):
-            raise SystemExit(f"{seg_path}: origem no plano {ipp[:2]} vs TC {aff[:2, 3]}")
-        idx = (ipp[2] - z0) / dz
-        j = int(round(idx))
-        if abs(idx - j) > 0.01 or not 0 <= j < nz:
-            raise SystemExit(f"{seg_path}: quadro em z={ipp[2]} fora dos cortes da TC")
-        mask[j] |= frames[k]
         n_frames += 1
+        rows, cols = np.nonzero(frames[k])
+        if rows.size == 0:
+            continue
+        ipp, u_col, v_row, dr, dc = geometry(fg)
+        world = (
+            ipp[None, :] + cols[:, None] * dc * u_col[None, :] + rows[:, None] * dr * v_row[None, :]
+        )
+        idx = (inv @ np.c_[world, np.ones(len(world))].T)[:3].T  # x, y, z da TC
+        rounded = np.rint(idx)
+        if np.abs(idx - rounded).max() > 0.01:
+            raise SystemExit(f"{seg_path}: quadro {k} não cai em voxels inteiros da TC")
+        xi, yi, zi = (rounded[:, i].astype(int) for i in range(3))
+        if (
+            xi.min() < 0
+            or yi.min() < 0
+            or zi.min() < 0
+            or xi.max() >= shape[2]
+            or yi.max() >= shape[1]
+            or zi.max() >= shape[0]
+        ):
+            raise SystemExit(f"{seg_path}: quadro {k} fora da TC")
+        mask[zi, yi, xi] = True
     facts = {
         "n_tumor_segments": len(tumor_numbers),
         "n_tumor_frames": n_frames,
         "tumor_voxels": int(mask.sum()),
-        "tumor_volume_ml": float(mask.sum() * abs(np.prod(np.diag(aff)[:3])) / 1000.0),
+        "tumor_volume_ml": float(mask.sum() * abs(np.linalg.det(aff[:3, :3])) / 1000.0),
     }
     return mask, facts
 

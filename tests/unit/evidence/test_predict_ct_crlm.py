@@ -68,7 +68,16 @@ def test_lesion_counts_detection_and_false_positives():
     }
 
 
-def _fake_seg(tmp_path, frames, positions, segment_numbers, *, origin=(-10.0, -20.0), spacing=0.5):
+def _fake_seg(
+    tmp_path,
+    frames,
+    positions,
+    segment_numbers,
+    *,
+    origin=(-10.0, -20.0),
+    spacing=0.5,
+    iop=(1, 0, 0, 0, 1, 0),
+):
     from pydicom.dataset import Dataset, FileMetaDataset
     from pydicom.sequence import Sequence
     from pydicom.uid import ExplicitVRLittleEndian
@@ -91,7 +100,7 @@ def _fake_seg(tmp_path, frames, positions, segment_numbers, *, origin=(-10.0, -2
     ds.SegmentSequence = Sequence(segs)
     shared = Dataset()
     po = Dataset()
-    po.ImageOrientationPatient = [1, 0, 0, 0, 1, 0]
+    po.ImageOrientationPatient = list(iop)
     pm = Dataset()
     pm.PixelSpacing = [spacing, spacing]
     shared.PlaneOrientationSequence = Sequence([po])
@@ -147,7 +156,7 @@ def test_seg_tumor_mask_refuses_misaligned_frames(tmp_path):
     path = _fake_seg(tmp_path, [f_tumor], [103.0], [2])  # entre os cortes 1 e 2
     with pytest.raises(SystemExit):
         mod.seg_tumor_mask(path, _image())
-    path = _fake_seg(tmp_path, [f_tumor], [104.0], [2], origin=(-9.0, -20.0))
+    path = _fake_seg(tmp_path, [f_tumor], [104.0], [2], origin=(-9.75, -20.0))  # meio voxel
     with pytest.raises(SystemExit):
         mod.seg_tumor_mask(path, _image())
 
@@ -159,3 +168,14 @@ def test_stream_reader_refuses_stream_that_does_not_start_with_zip():
     raw = b"<html>429 Too Many Requests</html>" + buf.getvalue()
     with pytest.raises(SystemExit):
         list(mod._stream_members(io.BytesIO(raw), hashlib.md5(usedforsecurity=False)))
+
+
+def test_seg_tumor_mask_handles_frames_rotated_180_degrees(tmp_path):
+    # SEG com linhas e colunas invertidas: a origem do quadro é o canto oposto da TC
+    f_tumor = np.zeros((8, 8), dtype=np.uint8)
+    f_tumor[0, 0] = 1  # canto do quadro = último voxel da TC no plano
+    origin = (-10.0 + 7 * 0.5, -20.0 + 7 * 0.5)
+    path = _fake_seg(tmp_path, [f_tumor], [104.0], [2], origin=origin, iop=(-1, 0, 0, 0, -1, 0))
+    mask, _ = mod.seg_tumor_mask(path, _image())
+    assert mask.sum() == 1
+    assert mask[2, 7, 7]

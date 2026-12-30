@@ -51,9 +51,13 @@ semiautomática por um radiologista ou fellow e convertidos para DICOM SEG no 3D
 ## Seleção e regras do item
 
 - Todos os 197 pacientes, sem amostragem; unidade = paciente.
-- Referência: união dos segmentos de tumor do SEG, posta na grade da TC pela posição DICOM de cada
-  quadro. Orientação, espaçamento e origem no plano precisam coincidir com a TC; z casa com
-  tolerância de 1% do espaçamento entre cortes. Qualquer divergência interrompe a conversão.
+- Referência: união dos segmentos de tumor do SEG, posta na grade da TC pelas coordenadas do
+  paciente: posição, orientação e espaçamento DICOM de cada quadro e o inverso da afim da TC. Cada
+  voxel precisa cair num voxel inteiro da TC (tolerância de 0,01) ou a conversão interrompe. A
+  regra escrita primeiro exigia orientação identidade e interrompeu no CRLM-CT-1074, cujo SEG está
+  girado 180° no plano. Foi emendada em 30/12/2026, antes de qualquer inferência; é a mesma
+  geometria, sem escolha por caso. Conferência sem o modelo: 197 de 197 referências montadas, com
+  524 tumores e volume mediano de 9,5 mL.
 - Predição: rótulo `liver_lesions` da tarefa `liver_lesions` (manifesto `totalseg-liver-lesions`),
   com o portão `totalseg-total-3mm`, pelo registro e pelo carregador de série do produto.
 - Dice por paciente; abstenção, erro, predição vazia ou TC recusada pelo carregador valem 0. Barra:
