@@ -136,6 +136,13 @@ class TestPlanValidation:
             _job(detection_rule="volume >= 0,1 mL")
         assert _job(endpoint="detection", detection_rule="volume >= 0,1 mL")
 
+    def test_segmentation_requires_dice_column_and_only_there(self):
+        with pytest.raises(ValueError, match="dice_column"):
+            _job(endpoint="segmentation")
+        with pytest.raises(ValueError, match="dice_column"):
+            _job(dice_column="dice")
+        assert _job(endpoint="segmentation", dice_column="dice")
+
     @pytest.mark.requirement("REQ-115")
     def test_two_jobs_writing_same_record_rejected(self, tmp_path):
         with pytest.raises(ValueError, match="mesmo registro"):
@@ -373,6 +380,64 @@ class TestExecuteJob:
         entry = _run(plan, job, protocol, tmp_path / "evidence", known={"cxr.tuberculosis"})
         assert entry.outcome == "falha"
         assert "0/1" in entry.reasons[0]
+
+    @pytest.mark.requirement("REQ-115")
+    def test_segmentation_measures_mean_dice_per_case(self, tmp_path, protocol):
+        import pandas as pd
+
+        w = tmp_path / "w.pt"
+        w.write_bytes(b"pesos")
+        n = 40
+        dice = np.full(n, 0.9)
+        dice[0] = 0.0  # abstenção contada como Dice 0 pela regra do script
+        path = tmp_path / "preds" / "m1" / "tb-montgomery" / "seg.parquet"
+        path.parent.mkdir(parents=True)
+        pd.DataFrame(
+            {
+                "patient_id": [f"p{i}" for i in range(n)],
+                "image_id": [f"i{i}" for i in range(n)],
+                "dice": dice,
+            }
+        ).to_parquet(path)
+        job = _job(
+            weights={"w": str(w)},
+            endpoint="segmentation",
+            dice_column="dice",
+            predictions="m1/tb-montgomery/seg.parquet",
+        )
+        root = tmp_path / "evidence"
+        entry = _run(_plan(tmp_path, job), job, protocol, root, known={"cxr.tuberculosis"})
+        assert entry.outcome == "aprovado"
+        (rec,) = load_records(root)
+        assert rec.endpoint == "segmentation"
+        assert rec.n_positive == n
+        assert rec.metrics["dice_mean"].value == pytest.approx(0.9 * (n - 1) / n)
+        env = json.loads((root / entry.record).read_text(encoding="utf-8"))
+        assert env["inputs"]["dice_column"] == "dice"
+        assert rejudge(MeasuredEvidence.model_validate(env), protocol) == []
+
+    @pytest.mark.requirement("REQ-115")
+    def test_segmentation_refuses_dice_out_of_range(self, tmp_path, protocol):
+        import pandas as pd
+
+        w = tmp_path / "w.pt"
+        w.write_bytes(b"pesos")
+        path = tmp_path / "preds" / "seg.parquet"
+        path.parent.mkdir(parents=True)
+        pd.DataFrame(
+            {"patient_id": ["a", "b"], "image_id": ["a", "b"], "dice": [0.5, 1.5]}
+        ).to_parquet(path)
+        job = _job(
+            weights={"w": str(w)},
+            endpoint="segmentation",
+            dice_column="dice",
+            predictions="seg.parquet",
+        )
+        entry = _run(
+            _plan(tmp_path, job), job, protocol, tmp_path / "ev", known={"cxr.tuberculosis"}
+        )
+        assert entry.outcome == "falha"
+        assert "fora de [0, 1]" in entry.reasons[0]
 
     @pytest.mark.requirement("REQ-113")
     @pytest.mark.requirement("REQ-182")

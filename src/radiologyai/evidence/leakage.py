@@ -126,6 +126,24 @@ DATASETS: dict[str, DatasetInfo] = {
         ),
         DatasetInfo("rsna-ich"),
         DatasetInfo("totalsegmentator-ct"),
+        DatasetInfo(
+            "usb-thorax-effusion",
+            note=(
+                "treino do Dataset315 (TotalSegmentator pleural_pericard_effusion): 600 TC "
+                "publicadas sem origem por caso (Zenodo 20272295); Sexauer 2022 "
+                "(doi:10.1097/RLI.0000000000000869) descreve TC do Hospital Universitário "
+                "de Basileia e usa o PleThora só como teste externo"
+            ),
+        ),
+        DatasetInfo(
+            "nsclc-radiomics",
+            note="TCIA NSCLC-Radiomics (Maastro), TC de planejamento de radioterapia",
+        ),
+        DatasetInfo(
+            "plethora",
+            ("nsclc-radiomics",),
+            "máscaras de derrame e cavidade torácica (Kiser 2020) sobre TC do NSCLC-Radiomics",
+        ),
         DatasetInfo("totalsegmentator-mr"),
         DatasetInfo("lidc-idri"),
         DatasetInfo("brats"),

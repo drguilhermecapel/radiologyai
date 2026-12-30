@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **536 itens no plano, 229 registros medidos, 5 exclusões e 302 pendências**.
+O ledger contabiliza **537 itens no plano, 229 registros medidos, 5 exclusões e 303 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -507,6 +507,12 @@ cada um estão no ledger.
   contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
   declarados no manifesto. Em 29/12/2026 os metadados foram recuperados com o hash exato; os
   tensores não, em 12 variantes de ajuste. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
+- **Pré-especificado, aguarda inferência** o item público
+  `totalseg-pleural-pericard-effusion@plethora`: segmentação de derrame pleural em TC contra a
+  máscara do revisor primário nos 78 casos do PleThora, com Dice médio como desfecho. Não há
+  negativos verificados por radiologista, por isso a especificidade não é medida. O Dice entre
+  os dois revisores tem média de 0,867, perto da barra de 0,85.
+  [Datasheet PleThora](docs/datasheets/plethora.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

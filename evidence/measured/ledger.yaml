@@ -2725,6 +2725,22 @@ entries:
   n_positive: 40
   reasons:
   - limite inferior do IC da sensibilidade 0.5500 < sens_spec_ci_low_min 0.8
+- job: totalseg-pleural-pericard-effusion@plethora
+  outcome: pendente
+  model_id: totalseg-pleural-pericard-effusion
+  dataset_id: plethora
+  label: pleural_effusion
+  condition_id: ct.pleural_effusion
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 30/12/2026 antes de qualquer inferência nos 78 casos; aguarda predição (scripts/predict_ct_plethora.py)
+    e a conferência de linhagem contra as 600 imagens de treino do Dataset315
 - job: xrv-densenet121-pc@nih-cxr14-sample300
   outcome: excluido
   model_id: xrv-densenet121-pc

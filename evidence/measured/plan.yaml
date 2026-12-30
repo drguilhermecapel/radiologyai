@@ -5032,6 +5032,43 @@ jobs:
       - "Exames com 1 de 3 votos para HIC excluídos da seleção (referência ambígua); a especificidade é medida só contra negativos unânimes."
       - "Exame sem volume (abstenção ou erro) conta como não detectado."
       - "Prevalência da amostra (50%) fixada pelo desenho; VPP/VPN não generalizam."
+  - id: totalseg-pleural-pericard-effusion@plethora
+    status: pending
+    reason: >-
+      pré-especificado em 30/12/2026 antes de qualquer inferência nos 78 casos; aguarda
+      predição (scripts/predict_ct_plethora.py) e a conferência de linhagem contra as 600
+      imagens de treino do Dataset315
+    endpoint: segmentation
+    dice_column: dice
+    model_id: totalseg-pleural-pericard-effusion
+    dataset_id: plethora
+    label: pleural_effusion
+    condition_id: ct.pleural_effusion
+    predictions: totalseg-pleural_pericard_effusion/plethora/evidence.parquet
+    training_data: [usb-thorax-effusion, totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      PleThora (Kiser et al. 2020, doi:10.1002/mp.14424; TCIA doi:10.7937/tcia.2020.6c7y-gq39,
+      CC BY 3.0) sobre TC de planejamento de radioterapia do NSCLC-Radiomics (Maastro, Países
+      Baixos; CC BY-NC 3.0): todos os 78 pacientes com Effusion.Event = 1 no CSV e máscara de
+      derrame no pacote de junho de 2020, sem amostragem; uma TC por paciente
+    weights:
+      d315_checkpoint: /root/medai-cache/weights/registry/totalseg-pleural-pericard-effusion/Dataset315_thoraxCT__checkpoint_final.pth
+      d315_plans: /root/medai-cache/weights/registry/totalseg-pleural-pericard-effusion/Dataset315_thoraxCT__plans.json
+      d315_dataset: /root/medai-cache/weights/registry/totalseg-pleural-pericard-effusion/Dataset315_thoraxCT__dataset.json
+      d298_checkpoint: /root/medai-cache/weights/registry/totalseg-pleural-pericard-effusion/Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth
+      d298_plans: /root/medai-cache/weights/registry/totalseg-pleural-pericard-effusion/Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json
+      d298_dataset: /root/medai-cache/weights/registry/totalseg-pleural-pericard-effusion/Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json
+    manifest: totalseg-pleural-pericard-effusion
+    caveats:
+      - "Referência: máscara do revisor primário (arquivo *_effusion_first_reviewer; Rad4 em 77 casos e Rad3 em 1 pelo CSV), lados direito e esquerdo juntos. Máscaras delineadas por estudante de medicina e corrigidas por radiologista; o artigo declara que não houve regra prévia sobre segmentar derrame mínimo (traço)."
+      - "Teto de concordância conhecido antes de medir: Dice entre os revisores Rad3 e Rad4 no CSV do PleThora com média 0,867 e mediana 0,930 (78 casos). A barra do protocolo (Dice médio >= 0,85) fica perto desse teto."
+      - "Resultado prévio conhecido na data do registro: Sexauer et al. 2022 (doi:10.1097/RLI.0000000000000869) relatam Dice mediano de 0,71 em 34 casos do PleThora com o modelo do artigo (nnU-Net treinado em 224 TC de Basileia). Os pesos publicados do Dataset315 foram treinados em 600 casos; a correspondência com o modelo do artigo não está documentada."
+      - "Dice por caso na grade de origem da TC. Abstenção, erro ou predição vazia contam como Dice 0 e ficam no denominador. Análises secundárias, sem julgamento: Dice contra o segundo revisor e Dice entre revisores."
+      - "Orientação das máscaras (TCIA: máscaras em RPI, DICOM em RAI) fixada sem usar o modelo: entre as 8 inversões de eixo, a que maximiza a fração de voxels com HU < -400 dentro da cavidade torácica do revisor primário; precisa ser a mesma nos 78 casos (fração >= 0,5, margem >= 0,2), senão a medição não ocorre."
+      - "Sem negativos verificados: os 324 casos com Effusion.Event = 0 foram triados por um estudante de medicina, sem revisão de radiologista. Por isso este item mede segmentação e não detecção; especificidade não é avaliada."
+      - "Linhagem: as 600 TC de treino do Dataset315 (Zenodo 20272295) não identificam a origem por caso. A conferência por imagem (scripts/predict_ct_plethora.py lineage: projeções coronal e sagital a 1,5 mm com busca de translação, correlação normalizada >= 0,9 nas duas) é feita antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem."
+      - "Domínio: TC de planejamento de radioterapia de pacientes com câncer de pulmão não pequenas células, cortes de 3 mm, contraste não conferido por caso; o modelo foi desenvolvido em kernel de partes moles e cortes finos."
   # ------------------------------------------------------------------ Fora de avaliação
   - id: xrv-densenet121-pc@nih-cxr14-sample300
     status: excluded

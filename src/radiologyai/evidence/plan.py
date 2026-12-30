@@ -30,6 +30,7 @@ from radiologyai.evidence.measure import (
     measure_agreement,
     measure_binary,
     measure_detection,
+    measure_segmentation,
 )
 from radiologyai.evidence.provenance import REPO_ROOT, sha256_file
 from radiologyai.evidence.store import EVIDENCE_ROOT, measured_path, write_measured
@@ -54,7 +55,7 @@ class PlanJob(_Frozen):
     id: str
     status: JobStatus
     reason: str | None = None  # obrigatório para pending/excluded
-    endpoint: Literal["discrimination", "agreement", "detection"] = "discrimination"
+    endpoint: Literal["discrimination", "agreement", "detection", "segmentation"] = "discrimination"
     model_id: str | None = None
     dataset_id: str | None = None  # chave em radiologyai.evidence.leakage.DATASETS
     label: str | None = None
@@ -67,6 +68,9 @@ class PlanJob(_Frozen):
     # detection: regra fixa pré-especificada; a coluna de escore traz a decisão 0/1 já
     # tomada pela regra (nenhum ajuste nos dados de avaliação).
     detection_rule: str | None = None
+    # segmentation: coluna com o Dice por caso, calculado pelo script de predição contra
+    # a máscara de referência (abstenção/erro com o valor da regra pré-especificada).
+    dice_column: str | None = None
     where: dict[str, str] = {}
     training_data: tuple[str, ...] = ()
     no_training_data_declared: bool = False
@@ -109,6 +113,8 @@ class PlanJob(_Frozen):
             raise ValueError(f"{self.id}: reference/measured_column só valem para agreement")
         if (self.endpoint == "detection") != bool(self.detection_rule):
             raise ValueError(f"{self.id}: detection_rule é obrigatória em detection e só nela")
+        if (self.endpoint == "segmentation") != bool(self.dice_column):
+            raise ValueError(f"{self.id}: dice_column é obrigatória em segmentation e só nela")
         return self
 
 
@@ -281,7 +287,7 @@ def execute_job(
     ``awaiting_condition`` — a medição não se perde nem promove condição inexistente.
     Erros de medição viram ``falha`` com o motivo; nada é gravado nesse caso.
     """
-    from radiologyai.evidence.predictions import read_continuous, read_label
+    from radiologyai.evidence.predictions import read_continuous, read_dice, read_label
 
     if job.status != "measure":
         return ledger_entry(job)
@@ -363,6 +369,24 @@ def execute_job(
                     "predictions_sha256": preds.predictions_sha256,
                     "n_missing_label_excluded": preds.n_missing_label,
                     "detection_rule": job.detection_rule,
+                },
+            )
+        elif job.endpoint == "segmentation":
+            seg = read_dice(path, dice_column=job.dice_column or "dice")
+            judged_seg = (
+                protocol
+                if n_bootstrap is None
+                else protocol.model_copy(update={"bootstrap_iterations": n_bootstrap})
+            )
+            evidence = measure_segmentation(
+                context(seg.dataset_sha256),
+                judged_seg,
+                patient_ids=seg.patient_ids,
+                dice_per_case=seg.dice,
+                inputs={
+                    **common_inputs,
+                    "predictions_sha256": seg.predictions_sha256,
+                    "dice_column": job.dice_column,
                 },
             )
         else:
