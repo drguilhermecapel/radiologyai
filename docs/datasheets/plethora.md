@@ -59,10 +59,26 @@ Todos os 78 pacientes com `Effusion.Event = 1` que têm máscara no pacote de ju
 amostragem. A referência é a máscara `*_effusion_first_reviewer` (revisor primário do CSV: Rad4 em
 77 casos, Rad3 em 1), com os dois lados juntos. Abstenção, erro ou predição vazia valem Dice 0.
 
-Orientação: entre as 8 inversões dos eixos da grade da TC, vale a que maximiza a fração de voxels
-com HU < −400 dentro da cavidade torácica do revisor primário. A regra usa só a TC e a referência.
-A mesma inversão precisa vencer nos 78 casos, com fração ≥ 0,5 e margem ≥ 0,2; senão a medição não
-ocorre.
+Orientação: conversão fixa de RPI para o DICOM documentada pelo TCIA, com inversão só do eixo
+ântero-posterior, igual em todos os casos. A regra escrita primeiro escolhia a inversão pela
+fração de ar dentro da cavidade torácica e exigia unanimidade com margem ≥ 0,2. Ela falhou antes
+de qualquer inferência: o tórax é quase simétrico entre esquerda e direita, e as margens ficaram
+entre 0,07 e 0,2. Três critérios por caso, calculados só com a TC e as máscaras, também não
+separaram as inversões com segurança: volumes por lado do CSV, contenção do derrame na cavidade e
+densidade de líquido sob a máscara. Ficaram registrados três achados sobre a referência:
+
+- os volumes de derrame do CSV (abril de 2020) não batem com as máscaras corrigidas de junho de
+  2020 em vários dos primeiros casos;
+- em alguns casos a máscara de derrame cai em boa parte fora da cavidade torácica do mesmo
+  paciente;
+- no controle de qualidade da conversão fixa, a mediana é de 0,88 dos voxels da referência entre
+  −100 e 100 HU. Em 4 casos (LUNG1-013, LUNG1-117, LUNG1-195, LUNG1-253) outra inversão casa melhor
+  com a TC.
+
+Os casos ficam na conta; um desalinhamento residual só pode baixar o Dice.
+
+O carregador do produto recusa a série do LUNG1-095 por espaçamento irregular entre cortes (1 a
+3 mm). O caso conta como abstenção, com Dice 0.
 
 ## Linhagem
 

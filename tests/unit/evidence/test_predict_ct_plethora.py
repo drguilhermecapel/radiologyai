@@ -144,3 +144,8 @@ def test_mask_members_parses_roles(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "RAW", raw)
     members = mod._mask_members(mod.EFFUSIONS_ZIP)
     assert set(members["LUNG1-001"]) == {"effusion_first_reviewer", "effusion_second_reviewer"}
+
+
+def test_fixed_conversion_flips_only_the_anteroposterior_axis():
+    # TCIA: máscaras em RPI, DICOM em RAI -> só o eixo y (A-P) inverte, igual em todos os casos
+    assert mod.RPI_TO_DICOM == (False, True, False)

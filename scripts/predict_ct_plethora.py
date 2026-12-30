@@ -25,11 +25,14 @@ Regras PRÉ-ESPECIFICADAS (escritas antes de qualquer predição):
   pelo registro e pelo carregador de série do produto. Grade de origem da TC.
 * Dice por caso entre predição e referência. Abstenção, erro ou predição vazia contam como
   Dice 0 (o caso não sai da conta). A barra é a do protocolo (Dice médio >= 0,85).
-* Orientação das máscaras (o TCIA avisa: máscaras em RPI, DICOM em RAI): entre as 8
-  inversões de eixo da grade (x, y, z) da TC, escolhe-se a que maximiza a fração de voxels
-  com HU < -400 dentro da cavidade torácica do revisor primário. Usa só a TC e a máscara de
-  referência, nunca a saída do modelo. A inversão escolhida precisa ser a mesma nos 78
-  casos, com fração >= 0,5 e margem >= 0,2 sobre a segunda; senão a medição para.
+* Orientação das máscaras: conversão fixa RPI -> RAI documentada pelo TCIA (inversão do
+  eixo ântero-posterior), igual em todos os casos. Emenda de 30/12/2026, antes de qualquer
+  inferência: a regra original (inversão escolhida pela fração de ar na cavidade torácica,
+  unânime e com margem >= 0,2) não se sustentou, porque o tórax é quase simétrico entre
+  esquerda e direita (margens de 0,07 a 0,2). ``orient`` só gera o controle de qualidade
+  (densidade de líquido sob a referência) para as ressalvas.
+* Caso cuja TC o carregador do produto recusa (ex.: espaçamento irregular entre cortes) é
+  abstenção: Dice 0, no denominador.
 
 Grava em ``/root/medai-cache/eval-preds/totalseg-pleural_pericard_effusion/plethora/``.
 """
@@ -71,9 +74,10 @@ TRAIN_ZIP_URL = (
     "https://zenodo.org/records/20272295/files/Dataset315_pleural_pericard_effusion.zip?download=1"
 )
 N_EXPECTED = 78
-AIR_HU = -400.0
-MIN_AIR_FRACTION = 0.5
-MIN_MARGIN = 0.2
+#: O TCIA documenta máscaras em RPI e DICOM em RAI: só o eixo ântero-posterior (y) inverte.
+RPI_TO_DICOM = (False, True, False)
+FLUID_HU = (-100.0, 100.0)
+QA_MARGIN = 0.05
 LINEAGE_NCC_MATCH = 0.9
 LABEL = "pleural_effusion"
 
@@ -259,50 +263,54 @@ def _ct_hu(pid: str) -> Any:
 
 
 def orient() -> Path:
+    """Controle de qualidade da conversão fixa RPI -> grade do DICOM (não decide nada).
+
+    Para cada caso, a fração dos voxels da referência com densidade de líquido
+    (-100 a 100 HU) sob cada uma das 8 inversões de eixo. A conversão aplicada é sempre
+    ``RPI_TO_DICOM``; o relatório só lista os casos em que outra inversão casa melhor com a
+    TC, para a ressalva do registro.
+    """
     import numpy as np
 
-    cav = _mask_members(CAVITIES_ZIP)
+    eff = _mask_members(EFFUSIONS_ZIP)
     rows = []
     for row in _selection():
         pid = row["patient_id"]
-        image = _ct_hu(pid)
-        pixels = np.asarray(image.pixels)
-        mask = _load_mask(CAVITIES_ZIP, cav[pid]["thor_cav_primary_reviewer"])
+        try:
+            pixels = np.asarray(_ct_hu(pid).pixels)
+        except Exception as exc:  # noqa: BLE001 - o carregador do produto recusa; registrado
+            rows.append({"patient_id": pid, "ct_load_error": f"{type(exc).__name__}: {exc}"})
+            continue
+        mask = _load_mask(EFFUSIONS_ZIP, eff[pid]["effusion_first_reviewer"])
         if mask.shape != pixels.shape[::-1]:
             raise SystemExit(f"{pid}: máscara {mask.shape} vs TC {pixels.shape[::-1]} (x, y, z)")
-        air = pixels < AIR_HU
-        scores = {}
-        for flips in itertools.product((False, True), repeat=3):
-            m = mask_zyx(mask, flips)
-            scores[flips] = float(air[m].mean()) if m.any() else 0.0
-        ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-        (best, s1), (_, s2) = ranked[0], ranked[1]
-        rows.append({"patient_id": pid, "flips": list(best), "air_fraction": s1, "margin": s1 - s2})
-        print(pid, best, round(s1, 3), round(s1 - s2, 3), flush=True)
-    chosen = {tuple(r["flips"]) for r in rows}
-    ok = (
-        len(chosen) == 1
-        and all(r["air_fraction"] >= MIN_AIR_FRACTION for r in rows)
-        and all(r["margin"] >= MIN_MARGIN for r in rows)
-    )
+        fluid = (pixels >= FLUID_HU[0]) & (pixels <= FLUID_HU[1])
+        scores = {
+            flips: float(fluid[mask_zyx(mask, flips)].mean())
+            for flips in itertools.product((False, True), repeat=3)
+        }
+        best = max(scores, key=lambda f: scores[f])
+        rows.append(
+            {
+                "patient_id": pid,
+                "fluid_fraction_applied": scores[RPI_TO_DICOM],
+                "best_flips": list(best),
+                "fluid_fraction_best": scores[best],
+                "better_by_gt_0_05": scores[best] - scores[RPI_TO_DICOM] > QA_MARGIN,
+            }
+        )
+    applied = [r["fluid_fraction_applied"] for r in rows if "fluid_fraction_applied" in r]
     result = {
-        "unanimous_ok": ok,
-        "flips": list(next(iter(chosen))) if len(chosen) == 1 else None,
+        "applied_flips_xyz": list(RPI_TO_DICOM),
+        "rule": "conversão fixa RPI -> RAI documentada pelo TCIA (inversão do eixo A-P)",
+        "fluid_hu": list(FLUID_HU),
+        "median_fluid_fraction_applied": float(np.median(applied)),
+        "n_better_by_gt_0_05": sum(bool(r.get("better_by_gt_0_05")) for r in rows),
         "rows": rows,
     }
     path = OUT / "orientation.json"
     path.write_text(json.dumps(result, indent=1), encoding="utf-8")
-    if not ok:
-        raise SystemExit(f"orientação não unânime ou fraca: {sorted(chosen)} -> {path}")
     return path
-
-
-def _orientation() -> tuple[bool, bool, bool]:
-    data = json.loads((OUT / "orientation.json").read_text(encoding="utf-8"))
-    if not data["unanimous_ok"]:
-        raise SystemExit("orientação não aprovada; rode 'orient'")
-    f = data["flips"]
-    return (bool(f[0]), bool(f[1]), bool(f[2]))
 
 
 # --------------------------------------------------------------------------- linhagem
@@ -533,7 +541,7 @@ def evidence() -> Path:
     import numpy as np
     import pandas as pd
 
-    flips = _orientation()
+    flips = RPI_TO_DICOM
     eff = _mask_members(EFFUSIONS_ZIP)
     sel = _selection()
     out = []
