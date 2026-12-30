@@ -156,3 +156,20 @@ def test_ncc_handles_crossed_shapes():
     a = rng.normal(size=(30, 50)).cumsum(axis=0)
     b = rng.normal(size=(45, 35)).cumsum(axis=1)
     assert -1.0 <= mod._ncc_max(a, b) <= 1.0 + 1e-9
+
+
+def test_highpass_projections_separate_patients_but_not_crops():
+    # duas "TCs" com a mesma silhueta e estrutura fina distinta: só o recorte da mesma passa
+    rng = np.random.default_rng(7)
+    x, y, z = np.mgrid[:60, :50, :40]
+    from scipy.ndimage import gaussian_filter
+
+    sil = np.where(((x - 30) / 28) ** 2 + ((y - 25) / 22) ** 2 < 1, 0.0, -1000.0)
+    body = gaussian_filter(sil, 10)  # silhueta suave (baixa frequência), como a do tórax
+    a = body + 300 * rng.normal(size=body.shape)
+    b = body + 300 * rng.normal(size=body.shape)
+    ca, sa = mod._projections(a)
+    cb, sb = mod._projections(b)
+    cc, sc = mod._projections(a[:, :, 6:-3])  # recorte craniocaudal, como o do treino
+    assert min(mod._ncc_max(cc, ca), mod._ncc_max(sc, sa)) >= mod.LINEAGE_NCC_MATCH
+    assert min(mod._ncc_max(cb, ca), mod._ncc_max(sb, sa)) < mod.LINEAGE_NCC_MATCH

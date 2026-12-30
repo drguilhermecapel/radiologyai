@@ -86,8 +86,18 @@ O treino do Dataset315 foi publicado em 2026 (Zenodo 20272295, CC BY 4.0, 600 ca
 com identificadores aleatórios). Os casos foram reamostrados a 1,5 mm isotrópico e recortados no
 tórax, e não há origem por caso. O artigo de Sexauer et al. usa o PleThora só como teste externo.
 Antes de o item virar `measure`, `predict_ct_plethora.py lineage` compara cada uma das 78 TC com as
-600 imagens de treino. A comparação usa as projeções médias coronal e sagital a 1,5 mm, com busca
-de translação, e conta como sobreposição uma correlação normalizada ≥ 0,9 nas duas. Qualquer
+600 imagens de treino. A comparação usa projeções coronal e sagital da TC a 1,5 mm, depois de um
+filtro passa-alta, com busca de translação. Conta como sobreposição uma correlação normalizada
+≥ 0,6 nas duas projeções. Cada caso tem um controle positivo: a mesma TC reamostrada por outro
+caminho e recortada, que precisa passar do limiar.
+
+O critério escrito primeiro usava projeções sem filtro e limiar de 0,9. Ele foi trocado em
+30/12/2026, sem saída do modelo examinada, porque não discriminava: a silhueta do tórax fazia
+quaisquer duas TCs correlacionarem acima de 0,9, e o mesmo caso de treino casava com pacientes
+diferentes. Com o passa-alta, pacientes diferentes ficaram entre 0,09 e 0,34 e os controles
+positivos testados entre 0,94 e 0,96.
+
+Qualquer
 correspondência torna o vazamento conhecido. O treino da rede de recorte (`totalsegmentator-ct`)
 não é conferido por imagem.
 

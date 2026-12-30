@@ -78,7 +78,8 @@ N_EXPECTED = 78
 RPI_TO_DICOM = (False, True, False)
 FLUID_HU = (-100.0, 100.0)
 QA_MARGIN = 0.05
-LINEAGE_NCC_MATCH = 0.9
+LINEAGE_NCC_MATCH = 0.6
+LINEAGE_HIGHPASS_SIGMA = 4.0  # voxels de 1,5 mm: tira a silhueta do corpo, comum a todo tórax
 LABEL = "pleural_effusion"
 
 
@@ -315,10 +316,16 @@ def orient() -> Path:
 
 # --------------------------------------------------------------------------- linhagem
 def _projections(vol_xyz: Any) -> tuple[Any, Any]:
-    """Projeções médias coronal (x, z) e sagital (y, z) de um volume em HU recortado."""
+    """Projeções médias coronal (x, z) e sagital (y, z) do volume passado em filtro passa-alta.
+
+    Sem o filtro, a silhueta do tórax domina e duas TCs quaisquer correlacionam acima de 0,9;
+    com ele, sobram costelas, coluna e vasos, que são individuais.
+    """
     import numpy as np
+    from scipy.ndimage import gaussian_filter
 
     v = np.clip(vol_xyz.astype(np.float32), -1000, 1000)
+    v = v - gaussian_filter(v, LINEAGE_HIGHPASS_SIGMA)
     return v.mean(axis=1), v.mean(axis=0)
 
 
@@ -400,7 +407,7 @@ def train_projections(limit: int | None = None) -> dict[str, Any]:
     import nibabel as nib
     import numpy as np
 
-    cache = DATA / "ds315_projections.npz"
+    cache = DATA / "ds315_projections_highpass.npz"
     if cache.is_file():
         loaded = np.load(cache, allow_pickle=True)
         return dict(loaded["proj"].item())
@@ -424,39 +431,57 @@ def train_projections(limit: int | None = None) -> dict[str, Any]:
 def lineage(limit: int | None) -> Path:
     """Procura cada TC do PleThora entre as 600 imagens de treino do Dataset315 (Zenodo).
 
-    Independe de coordenadas: projeções médias coronal e sagital da TC reamostrada a 1,5 mm
-    contra as das imagens de treino, com busca de translação (o treino é recortado). Um par
-    com correlação normalizada >= 0,9 nas duas projeções conta como sobreposição.
+    Independe de coordenadas: projeções coronal e sagital, em passa-alta, da TC reamostrada a
+    1,5 mm contra as das imagens de treino, com busca de translação (o treino é recortado). Um
+    par com correlação normalizada >= 0,6 nas duas projeções conta como sobreposição.
+    Controle positivo por caso: a mesma TC reamostrada por outro caminho (spline cúbica,
+    deslocada um voxel) e recortada, como o treino, precisa passar do limiar.
     """
+    import numpy as np
+    from scipy.ndimage import zoom
 
     train = train_projections(limit)
     rows = []
     for row in _selection():
         pid = row["patient_id"]
-        cor, sag = _projections(_resample_iso(_ct_hu(pid)))
-        best = ("", 0.0, 0.0)
-        for case, (tcor, tsag) in train.items():
-            c = _ncc_max(tcor, cor)
-            if c < best[1] and c < LINEAGE_NCC_MATCH:
-                continue
-            s = _ncc_max(tsag, sag)
-            if min(c, s) > min(best[1], best[2]):
-                best = (case, c, s)
+        try:
+            vol = _resample_iso(_ct_hu(pid))
+        except Exception as exc:  # noqa: BLE001 - registrado; o caso fica sem checagem
+            rows.append({"patient_id": pid, "ct_load_error": f"{type(exc).__name__}: {exc}"})
+            continue
+        cor, sag = _projections(vol)
+        alt = zoom(vol[1:, 1:, 1:], 1.0, order=3)
+        a = alt.shape
+        alt = alt[a[0] // 8 : -a[0] // 8, a[1] // 10 : -a[1] // 10, a[2] // 6 :]
+        pcor, psag = _projections(alt)
+        positive = min(_ncc_max(pcor, cor), _ncc_max(psag, sag))
+        scores = sorted(
+            ((min(_ncc_max(tc, cor), _ncc_max(ts, sag)), case) for case, (tc, ts) in train.items()),
+            reverse=True,
+        )
         rows.append(
             {
                 "patient_id": pid,
-                "best_case": best[0],
-                "ncc_coronal": best[1],
-                "ncc_sagittal": best[2],
-                "match": bool(min(best[1], best[2]) >= LINEAGE_NCC_MATCH),
+                "best_case": scores[0][1],
+                "best_ncc": scores[0][0],
+                "second_ncc": scores[1][0],
+                "median_ncc": float(np.median([sc for sc, _ in scores])),
+                "positive_control_ncc": positive,
+                "match": bool(scores[0][0] >= LINEAGE_NCC_MATCH),
             }
         )
         print(json.dumps(rows[-1]), flush=True)
+    checked = [r for r in rows if "best_ncc" in r]
     result = {
         "train_zip": TRAIN_ZIP_URL,
         "n_train_images": len(train),
-        "rule": f"min(NCC coronal, NCC sagital) >= {LINEAGE_NCC_MATCH}",
-        "n_matches": sum(r["match"] for r in rows),
+        "rule": f"min(NCC coronal, NCC sagital) em passa-alta >= {LINEAGE_NCC_MATCH}",
+        "n_checked": len(checked),
+        "n_matches": sum(r["match"] for r in checked),
+        "positive_controls_passed": sum(
+            r["positive_control_ncc"] >= LINEAGE_NCC_MATCH for r in checked
+        ),
+        "max_best_ncc": max(r["best_ncc"] for r in checked),
         "rows": rows,
     }
     path = OUT / "lineage.json"
