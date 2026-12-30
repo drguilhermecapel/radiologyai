@@ -291,31 +291,36 @@ def _nifti_iso(img: Any, mm: float = 1.5) -> Any:
     return out
 
 
-def _stream_members(stream: Any, digest: Any) -> Any:
+def _stream_members(stream: Any, digest: Any, offset: int = 0) -> Any:
     """Percorre um zip lido em fluxo (cabeçalhos locais com tamanhos, sem descritor de dados).
 
-    Gera ``(nome, bytes_descomprimidos)``; ao achar o diretório central, consome o resto do
-    fluxo para fechar o md5.
+    ``offset`` é a posição em bytes do primeiro cabeçalho local no arquivo (retomada por
+    Range). Gera ``(nome, bytes_descomprimidos, posição_do_próximo_membro)``, conferindo o
+    CRC32 de cada membro; ao achar o diretório central, consome o resto do fluxo para o md5.
     """
     import struct
     import zlib
 
+    pos = offset
+
     def read(n: int) -> bytes:
+        nonlocal pos
         chunks = []
         while n:
             chunk = stream.read(min(n, 1 << 22))
             if not chunk:
-                raise SystemExit("fluxo do zip terminou no meio de um membro")
+                raise ConnectionError(f"fluxo do zip terminou no meio de um membro (byte {pos})")
             digest.update(chunk)
             chunks.append(chunk)
             n -= len(chunk)
+            pos += len(chunk)
         return b"".join(chunks)
 
     first = True
     while True:
         sig = read(4)
         if first and sig != b"PK\x03\x04":
-            raise SystemExit(f"o fluxo não começa por um zip: {sig!r}")
+            raise SystemExit(f"o fluxo não começa por um membro de zip: {sig!r}")
         first = False
         if sig != b"PK\x03\x04":
             while True:  # diretório central e fim: só conta para o md5
@@ -324,7 +329,7 @@ def _stream_members(stream: Any, digest: Any) -> Any:
                     return
                 digest.update(chunk)
         header = read(26)
-        _ver, flag, method, _t, _d, _crc, csize, usize, nlen, elen = struct.unpack(
+        _ver, flag, method, _t, _d, crc, csize, usize, nlen, elen = struct.unpack(
             "<HHHHHIIIHH", header
         )
         name = read(nlen).decode("utf-8")
@@ -338,14 +343,18 @@ def _stream_members(stream: Any, digest: Any) -> Any:
             raise SystemExit(f"{name}: compressão {method}")
         if len(data) != usize:
             raise SystemExit(f"{name}: {len(data)} bytes; cabeçalho declara {usize}")
-        yield name, data
+        if zlib.crc32(data) != crc:
+            raise SystemExit(f"{name}: CRC32 divergente")
+        yield name, data, pos
 
 
-def train_projections() -> dict[str, Any]:
+def train_projections(max_attempts: int = 20) -> dict[str, Any]:
     """Projeções em passa-alta das imagens de treino do Dataset591, lidas em fluxo do Zenodo.
 
     O zip (38,9 GB) não cabe no disco junto com a coorte: cada imagem é descomprimida,
-    reamostrada a 1,5 mm e reduzida às duas projeções; o md5 do fluxo inteiro é conferido.
+    reamostrada a 1,5 mm e reduzida às duas projeções. O CRC32 de cada membro é conferido;
+    o md5 do arquivo só fecha num fluxo sem interrupção. Se a conexão cair, o parcial fica em
+    disco com a posição do próximo membro, e a retomada pede só o resto (uma requisição Range).
     """
     import subprocess
     import zlib
@@ -354,29 +363,68 @@ def train_projections() -> dict[str, Any]:
     import numpy as np
 
     cache = DATA / "ds591_projections_highpass.npz"
+    partial = DATA / "ds591_projections_partial.npz"
     if cache.is_file():
         return dict(np.load(cache, allow_pickle=True)["proj"].item())
-    digest = hashlib.md5(usedforsecurity=False)
+    DATA.mkdir(parents=True, exist_ok=True)
     train: dict[str, Any] = {}
-    # -f: resposta de erro (ex.: 429) não entra no fluxo; a nova tentativa começa limpa
-    cmd = ["curl", "-fsS", "-L", "--retry", "8", "--retry-delay", "120", TRAIN_ZIP_URL]
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:  # noqa: S603
-        assert proc.stdout is not None
-        for name, data in _stream_members(proc.stdout, digest):
-            if not name.startswith("imagesTr/"):
-                continue
-            img: Any = nib.Nifti1Image.from_bytes(zlib.decompress(data, 31))
-            train[name.split("/")[1][: -len("_0000.nii.gz")]] = shared._projections(_nifti_iso(img))
-            if len(train) % 50 == 0:
-                print(f"treino {len(train)}", flush=True)
-        if proc.wait() != 0:
-            raise SystemExit(f"curl terminou com {proc.returncode}")
-    if digest.hexdigest() != TRAIN_ZIP_MD5:
+    offset = 0
+    resumed = False
+    if partial.is_file():
+        z = np.load(partial, allow_pickle=True)
+        train, offset, resumed = dict(z["proj"].item()), int(z["offset"]), True
+
+    def save_partial() -> None:
+        np.savez(partial, proj=np.array(train, dtype=object), offset=offset)
+
+    digest = hashlib.md5(usedforsecurity=False)
+    for attempt in range(max_attempts):
+        # -f: resposta de erro (ex.: 429) não entra no fluxo; a nova tentativa começa limpa
+        cmd = ["curl", "-fsS", "-L", "--retry", "8", "--retry-delay", "120"]
+        if offset:
+            cmd += ["-r", f"{offset}-"]
+        cmd.append(TRAIN_ZIP_URL)
+        try:
+            with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:  # noqa: S603
+                assert proc.stdout is not None
+                for name, data, next_pos in _stream_members(proc.stdout, digest, offset):
+                    if name.startswith("imagesTr/"):
+                        img: Any = nib.Nifti1Image.from_bytes(zlib.decompress(data, 31))
+                        key = name.split("/")[1][: -len("_0000.nii.gz")]
+                        train[key] = shared._projections(_nifti_iso(img))
+                        if len(train) % 25 == 0:
+                            print(f"treino {len(train)}", flush=True)
+                    offset = next_pos
+                    if name.startswith("imagesTr/") and len(train) % 25 == 0:
+                        save_partial()
+                if proc.wait() != 0:
+                    raise ConnectionError(f"curl terminou com {proc.returncode}")
+            break
+        except ConnectionError as exc:
+            save_partial()
+            resumed = True
+            digest = hashlib.md5(usedforsecurity=False)
+            print(f"tentativa {attempt + 1}: {exc}; retomando do byte {offset}", flush=True)
+            time.sleep(120)
+    else:
+        raise SystemExit("fluxo do treino não terminou")
+    if not resumed and digest.hexdigest() != TRAIN_ZIP_MD5:
         raise SystemExit(f"md5 do fluxo {digest.hexdigest()} diverge do Zenodo {TRAIN_ZIP_MD5}")
     if len(train) != N_TRAIN_EXPECTED:
         raise SystemExit(f"{len(train)} imagens de treino; esperadas {N_TRAIN_EXPECTED}")
-    DATA.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(cache, proj=np.array(train, dtype=object))
+    (DATA / "ds591_integrity.json").write_text(
+        json.dumps(
+            {
+                "members_crc32_verified": True,
+                "md5_verified": not resumed,
+                "md5_expected": TRAIN_ZIP_MD5,
+                "n_images": len(train),
+            }
+        ),
+        encoding="utf-8",
+    )
+    partial.unlink(missing_ok=True)
     return train
 
 

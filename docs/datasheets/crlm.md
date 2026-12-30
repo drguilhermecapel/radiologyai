@@ -70,7 +70,7 @@ semiautomática por um radiologista ou fellow e convertidos para DICOM SEG no 3D
 O treino do Dataset591 foi publicado em 2026 (Zenodo 20272572, CC BY 4.0, 842 casos em nnU-Net v2
 com identificadores aleatórios, criador no Hospital Universitário de Basileia), sem origem por
 caso. O MSD Task08, também do MSKCC, é uma fonte pública plausível de sobreposição. O zip tem
-38,9 GB e é lido em fluxo, com md5 conferido, sem ser gravado em disco. Antes de o item virar
+38,9 GB e é lido em fluxo, sem ser gravado em disco: o CRC32 de cada membro é conferido, e o md5 do arquivo inteiro só quando o fluxo não é interrompido (uma queda de conexão retoma do próximo membro por Range). Antes de o item virar
 `measure`, `predict_ct_crlm.py lineage` compara cada TC com as 842 imagens de treino pelo
 critério do PleThora: projeções coronal e sagital em passa-alta a 1,5 mm, correlação normalizada
 ≥ 0,6 nas duas, com controle positivo por caso. Qualquer correspondência torna o vazamento

@@ -34,7 +34,7 @@ def test_stream_reader_yields_members_and_closes_md5():
         zf.writestr("labelsTr/a.nii.gz", b"y" * 10)
     raw = buf.getvalue()
     digest = hashlib.md5(usedforsecurity=False)
-    members = [(n, len(b)) for n, b in mod._stream_members(io.BytesIO(raw), digest)]
+    members = [(n, len(b)) for n, b, _ in mod._stream_members(io.BytesIO(raw), digest)]
     assert members == [
         ("dataset.json", 2),
         ("imagesTr/a_0000.nii.gz", 50_000),
@@ -48,7 +48,7 @@ def test_stream_reader_refuses_truncated_member():
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
         zf.writestr("imagesTr/a_0000.nii.gz", b"x" * 1000)
     raw = buf.getvalue()[:200]
-    with pytest.raises(SystemExit):
+    with pytest.raises(ConnectionError):
         list(mod._stream_members(io.BytesIO(raw), hashlib.md5(usedforsecurity=False)))
 
 
@@ -179,3 +179,20 @@ def test_seg_tumor_mask_handles_frames_rotated_180_degrees(tmp_path):
     mask, _ = mod.seg_tumor_mask(path, _image())
     assert mask.sum() == 1
     assert mask[2, 7, 7]
+
+
+def test_stream_reader_resumes_from_member_offset():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("imagesTr/a_0000.nii.gz", b"a" * 3000)
+        zf.writestr("imagesTr/b_0000.nii.gz", b"b" * 4000)
+    raw = buf.getvalue()
+    first = list(mod._stream_members(io.BytesIO(raw), hashlib.md5(usedforsecurity=False)))
+    next_pos = first[0][2]
+    resumed = list(
+        mod._stream_members(
+            io.BytesIO(raw[next_pos:]), hashlib.md5(usedforsecurity=False), next_pos
+        )
+    )
+    assert [n for n, _, _ in resumed] == ["imagesTr/b_0000.nii.gz"]
+    assert resumed[0][1] == b"b" * 4000
