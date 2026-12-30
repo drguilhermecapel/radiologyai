@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **229 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **230 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -99,11 +99,11 @@ calibração, e anterior à fábrica de evidência: não é registro de `evidenc
 no cálculo de nível. Relatório completo em
 [`reports/EVALUATION_nih-chestx-ray14_xrv-densenet121-pc__20260912T215742Z.md`](reports/EVALUATION_nih-chestx-ray14_xrv-densenet121-pc__20260912T215742Z.md).
 
-## Medições sob o protocolo (`evidence/measured/`, atualizadas em 2026-12-16)
+## Medições sob o protocolo (`evidence/measured/`, atualizadas em 2026-12-30)
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **537 itens no plano, 229 registros medidos, 5 exclusões e 303 pendências**.
+O ledger contabiliza **537 itens no plano, 230 registros medidos, 5 exclusões e 302 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -134,6 +134,7 @@ A deduplicação por imagem não exclui radiografias diferentes da mesma pessoa.
 | Condição / modelo | Dataset (tipo, vazamento) | Resultado | Consequência |
 |---|---|---|---|
 | Hemorragia intracraniana / `totalseg-cerebral-bleed` (`totalseg-cerebral-bleed@cq500`) | CQ500 (Índia), externo, treino sem sobreposição; referência por maioria de 3 radiologistas | detecção na regra pré-especificada (volume ≥ 0,1 mL): sensibilidade 0,700 [0,550; 0,825], especificidade 0,975 [0,925; 1,000], 40 com e 40 sem HIC — `evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json` | **refuta** `ct.intracranial_hemorrhage` (limite inferior da sensibilidade < 0,80). O modelo segmenta hemorragia intracerebral e a referência é HIC de qualquer subtipo, mas a perda não vem só daí: contagem descritiva (não pré-especificada) detectou 22 de 29 intraparenquimatosas, 6 de 10 subdurais, 12 de 14 subaracnoides e 5 de 5 intraventriculares; 1 exame sem volume contou como não detectado |
+| Derrame pleural em TC / `totalseg-pleural-pericard-effusion` (`totalseg-pleural-pericard-effusion@plethora`) | PleThora sobre NSCLC-Radiomics (Maastro, TC de planejamento de radioterapia), externo; linhagem conferida contra as 600 TC de treino publicadas, sem correspondência; referência: máscara do revisor primário | segmentação: Dice médio 0,402 [0,339; 0,463], mediana 0,375, 78 pacientes (6 predições vazias e 1 TC recusada pelo carregador contam como 0) — `evidence/measured/plethora/totalseg-pleural-pericard-effusion/pleural_effusion.json` | **refuta** `ct.pleural_effusion` (Dice médio < 0,85). Análises descritivas, não pré-especificadas: o Dice cresce com o tamanho do derrame (mediana 0,14, 0,37 e 0,72 por tercil de volume da referência); contra o segundo revisor a média é 0,399; entre os dois revisores, 0,88. Teto da referência perto da barra; não há negativos verificados, então a detecção não foi medida |
 | Fratura / `xr-probe-fracture` | GRAZPEDWRI-DX (punho pediátrico), externo, treino sem sobreposição, seleção `known` | AUROC 0,690 [0,633; 0,743], n=632 imagens — `evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json` | **refuta** a condição pela regra do protocolo (reprovação externa sem vazamento pelo treino; o reuso na seleção não anula uma reprovação) |
 | Lesão mamária maligna / `us-probe-breast-malignancy` | BrEaST-Lesions-USG (Polônia), externo, `possible` | AUROC 0,820 [0,740; 0,893], n=126 — `evidence/measured/breast-lesions-usg/us-probe-breast-malignancy/breast_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
 | Lesão hepática maligna / `us-probe-liver-lesion-malignancy` | Zenodo 7272660, interno, `known` | AUROC 0,811 [0,609; 0,848], n=362 — `evidence/measured/liver-lesion-us-7272660/us-probe-liver-lesion-malignancy/liver_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
@@ -507,12 +508,6 @@ cada um estão no ledger.
   contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
   declarados no manifesto. Em 29/12/2026 os metadados foram recuperados com o hash exato; os
   tensores não, em 12 variantes de ajuste. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
-- **Pré-especificado, aguarda inferência** o item público
-  `totalseg-pleural-pericard-effusion@plethora`: segmentação de derrame pleural em TC contra a
-  máscara do revisor primário nos 78 casos do PleThora, com Dice médio como desfecho. Não há
-  negativos verificados por radiologista, por isso a especificidade não é medida. O Dice entre
-  os dois revisores tem média de 0,867, perto da barra de 0,85.
-  [Datasheet PleThora](docs/datasheets/plethora.md)
 
 ### Níveis: o que `levels.json` diz hoje
 
@@ -523,13 +518,13 @@ manifesto que cobre os pesos medidos):
 <!-- kpi-levels:inicio (gerado de src/radiologyai/catalog/levels.json) -->
 | Modalidade (prefixo) | A | B | C | D | Refutadas |
 |---|---:|---:|---:|---:|---:|
-| `ct` | 0 | 0 | 0 | 1 | 1 |
+| `ct` | 0 | 0 | 0 | 2 | 2 |
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 1 | 0 | 0 | 1 | 1 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 3 | 0 | 2 | 25 | 18 |
+| **Todas** | 3 | 0 | 2 | 26 | 19 |
 <!-- kpi-levels:fim -->
 
 O catálogo tem 63 condições; 30 têm entrada de modelo distribuído em `levels.json`. Os ids de

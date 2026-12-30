@@ -1,0 +1,97 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "usb-thorax-effusion",
+      "totalsegmentator-ct"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "dice_column": "dice",
+    "plan_job": "totalseg-pleural-pericard-effusion@plethora",
+    "predictions_file": "totalseg-pleural_pericard_effusion/plethora/evidence.parquet",
+    "predictions_sha256": "fc19d06deb5fab666d609b40ac03c38854f68af0ccbaca21777062bef6bca757"
+  },
+  "operating_points": [],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "0 casos com referência e predição vazias excluídos da média.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124.",
+      "Referência: máscara do revisor primário (arquivo *_effusion_first_reviewer; Rad4 em 77 casos e Rad3 em 1 pelo CSV), lados direito e esquerdo juntos. Máscaras delineadas por estudante de medicina e corrigidas por radiologista; o artigo declara que não houve regra prévia sobre segmentar derrame mínimo (traço).",
+      "Teto de concordância conhecido antes de medir: Dice entre os revisores Rad3 e Rad4 no CSV do PleThora com média 0,867 e mediana 0,930 (78 casos). A barra do protocolo (Dice médio >= 0,85) fica perto desse teto.",
+      "Resultado prévio conhecido na data do registro: Sexauer et al. 2022 (doi:10.1097/RLI.0000000000000869) relatam Dice mediano de 0,71 em 34 casos do PleThora com o modelo do artigo (nnU-Net treinado em 224 TC de Basileia). Os pesos publicados do Dataset315 foram treinados em 600 casos; a correspondência com o modelo do artigo não está documentada.",
+      "Dice por caso na grade de origem da TC. Abstenção, erro ou predição vazia contam como Dice 0 e ficam no denominador. Análises secundárias, sem julgamento: Dice contra o segundo revisor e Dice entre revisores.",
+      "Orientação das máscaras: conversão fixa RPI -> RAI documentada pelo TCIA (inversão do eixo ântero-posterior), igual nos 78 casos. Emenda de 30/12/2026, antes de qualquer inferência: a regra original (inversão escolhida pela fração de ar na cavidade torácica, unânime, margem >= 0,2) falhou porque o tórax é quase simétrico entre esquerda e direita (margens de 0,07 a 0,2), e critérios por caso (volumes por lado do CSV, contenção na cavidade, densidade de líquido) também não separam as inversões com segurança. Controle de qualidade sem o modelo (orientation.json): mediana de 0,88 dos voxels da referência com -100 a 100 HU; em 4 casos (LUNG1-013, LUNG1-117, LUNG1-195, LUNG1-253) outra inversão casa melhor com a TC por mais de 0,05. Os casos ficam na conta; um desalinhamento residual da referência só pode baixar o Dice.",
+      "LUNG1-095: o carregador do produto recusa a série (espaçamento irregular entre cortes, 1 a 3 mm). Conta como abstenção, Dice 0, no denominador.",
+      "Sem negativos verificados: os 324 casos com Effusion.Event = 0 foram triados por um estudante de medicina, sem revisão de radiologista. Por isso este item mede segmentação e não detecção; especificidade não é avaliada.",
+      "Linhagem: as 600 TC de treino do Dataset315 (Zenodo 20272295) não identificam a origem por caso. A conferência por imagem (scripts/predict_ct_plethora.py lineage: projeções coronal e sagital em passa-alta, a 1,5 mm, com busca de translação, correlação normalizada >= 0,6 nas duas; controle positivo por caso com a mesma TC reamostrada por outro caminho e recortada). Emenda de 30/12/2026, sem saída do modelo examinada: o critério original (>= 0,9 sem passa-alta) não discriminava, porque a silhueta do tórax fazia quaisquer duas TCs correlacionarem acima de 0,9 (o mesmo caso de treino casava com pacientes diferentes). Em passa-alta, pacientes diferentes ficaram em 0,09 a 0,34 e os controles positivos testados em 0,94 a 0,96 é feita antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem.. Resultado (lineage.json): 0 correspondências em 77 TCs conferidas; maior correlação 0,38; 77 de 77 controles positivos acima do limiar (mínimo 0,89). LUNG1-095 não foi conferido (TC recusada pelo carregador) e já conta como Dice 0.",
+      "Domínio: TC de planejamento de radioterapia de pacientes com câncer de pulmão não pequenas células, cortes de 3 mm, contraste não conferido por caso; o modelo foi desenvolvido em kernel de partes moles e cortes finos."
+    ],
+    "condition_id": "ct.pleural_effusion",
+    "dataset": "plethora",
+    "endpoint": "segmentation",
+    "failure_reasons": [
+      "Dice médio 0.4017 < segmentation_dice_min 0.85"
+    ],
+    "id": "measured:plethora:totalseg-pleural-pericard-effusion:pleural_effusion:segmentation",
+    "kind": "measured_external",
+    "label": "pleural_effusion",
+    "leakage": "none",
+    "leakage_note": "nenhuma linhagem comum entre avaliação e treino (usb-thorax-effusion, totalsegmentator-ct)",
+    "metrics": {
+      "dice_mean": {
+        "ci_high": 0.4631110490241057,
+        "ci_low": 0.339422768639599,
+        "value": 0.4016571549497411
+      },
+      "dice_median": {
+        "ci_high": null,
+        "ci_low": null,
+        "value": 0.3748756014118243
+      }
+    },
+    "model_id": "totalseg-pleural-pericard-effusion",
+    "n_positive": 78,
+    "n_total": 78,
+    "passes_protocol": false,
+    "population": "PleThora (Kiser et al. 2020, doi:10.1002/mp.14424; TCIA doi:10.7937/tcia.2020.6c7y-gq39, CC BY 3.0) sobre TC de planejamento de radioterapia do NSCLC-Radiomics (Maastro, Países Baixos; CC BY-NC 3.0): todos os 78 pacientes com Effusion.Event = 1 no CSV e máscara de derrame no pacote de junho de 2020, sem amostragem; uma TC por paciente",
+    "provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job totalseg-pleural-pericard-effusion@plethora",
+      "created_at": "2026-12-30T16:03:31.847303Z",
+      "dataset_id": "plethora",
+      "dataset_sha256": "bbe10df86a9fdad198ed5b5e558a29aec5c904a66ba9abe1da18d1a9147c2b70",
+      "git_sha": "300b1d53b55acbe9c801d28cd77e0a53dfe389a5",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth": "3489323a4b759506ab46b489eb78b72142f2143aea6e6d828604d754bd7a9270",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json": "e804e08ad8912e3a6f541741c8c78799d75acbd3f4f3f18ff5f211bbd3da961a",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json": "bfd9ab6cfc0e094ced3aff7d7ad23e00e4d50376110b9fdfce0fbca5564c8ca8",
+        "Dataset315_thoraxCT__checkpoint_final.pth": "c971fd018e32079a0d2abd9744f26e234d8778f6567c53ed948b22c21a1b84f0",
+        "Dataset315_thoraxCT__dataset.json": "2175d6f274c4591fb2d8fbbe094a0e73747ccfdd1939c161a7b9ccb54764992e",
+        "Dataset315_thoraxCT__plans.json": "779bff719b043483cbb20338c18f5645ea4a054794620beaa165a53eed9875af"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "expert_segmentation",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "none"
+  },
+  "report": {
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124",
+    "dice_ci_high": 0.4631110490241057,
+    "dice_ci_low": 0.339422768639599,
+    "dice_mean": 0.4016571549497411,
+    "dice_median": 0.3748756014118243,
+    "n_both_empty": 0,
+    "n_cases": 78,
+    "n_patients": 78
+  }
+}

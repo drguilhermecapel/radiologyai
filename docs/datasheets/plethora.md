@@ -80,6 +80,16 @@ Os casos ficam na conta; um desalinhamento residual só pode baixar o Dice.
 O carregador do produto recusa a série do LUNG1-095 por espaçamento irregular entre cortes (1 a
 3 mm). O caso conta como abstenção, com Dice 0.
 
+## Resultado (30/12/2026)
+
+Reprovado. O registro é `evidence/measured/plethora/totalseg-pleural-pericard-effusion/pleural_effusion.json`: Dice médio de 0,402 [0,339; 0,463], mediana 0,375, nos 78 pacientes. A barra é 0,85. Seis predições vazias e a TC recusada do LUNG1-095 contam como 0, conforme a regra pré-especificada. O item refuta `ct.pleural_effusion`, que fica em D.
+
+As análises abaixo são descritivas e não foram pré-especificadas:
+
+- O Dice cresce com o tamanho do derrame: mediana de 0,14, 0,37 e 0,72 por tercil de volume da referência, calculada do parquet cujo sha256 está em `evidence/measured/plethora/totalseg-pleural-pericard-effusion/pleural_effusion.json`. Isso confirma que a orientação fixa está certa, já que um eixo trocado zeraria também os derrames grandes.
+- Contra o segundo revisor, o Dice médio fica em 0,399. Entre os dois revisores, a média é 0,88. Mesmo parquet de `evidence/measured/plethora/totalseg-pleural-pericard-effusion/pleural_effusion.json`.
+- O tercil de derrames maiores fica perto da mediana de 0,71 descrita por Sexauer et al. em 34 casos do mesmo conjunto (ver `evidence/measured/plan.yaml`). A queda na amostra completa vem dos derrames pequenos, que a referência inclui sem limite de volume.
+
 ## Linhagem
 
 O treino do Dataset315 foi publicado em 2026 (Zenodo 20272295, CC BY 4.0, 600 casos em nnU-Net v2
