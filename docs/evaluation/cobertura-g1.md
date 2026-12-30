@@ -27,7 +27,7 @@ das predições, da referência e do protocolo.
 
 | Dataset | Condições distintas abaixo de B | Pares pendentes com essa cobertura | Total pendente |
 |---|---:|---:|---:|
-| `vindr-cxr` | 11 | 52 | 58 |
+| `vindr-cxr` | 11 | 52 | 69 |
 | `chexpert-test` | 8 | 29 | 59 |
 | `chexpert-valid` | 8 | 29 | 59 |
 | `mimic-cxr` | 8 | 21 | 59 |

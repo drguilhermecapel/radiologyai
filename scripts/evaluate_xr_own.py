@@ -32,7 +32,6 @@ from radiologyai.evidence.provenance import git_state, sha256_file  # noqa: E402
 
 MODEL = "xr-own-v1"
 COMPARATOR = "xrv-densenet121-res224-pc"
-PRIMARY = "cardiomegaly"
 WEIGHTS = f"/root/medai-cache/weights/registry/{MODEL}/{MODEL}.safetensors"
 _CONDITION_NAMES = {
     "fibrosis": "pulmonary_fibrosis",
@@ -81,6 +80,30 @@ def plan_jobs() -> list[dict[str, Any]]:
                     "caveats": [*inherited, *CAVEATS],
                 }
             )
+    return jobs + vindr_jobs()
+
+
+def vindr_jobs() -> list[dict[str, Any]]:
+    """O primário de REG-10 §3.1a: os itens do VinDr já declarados para o peso ``nih``.
+
+    Mesmos dados de treino, logo a mesma população, referência, ressalvas e vazamento.
+    """
+    import yaml
+    from evidence_plan_append import PLAN
+
+    sibling = "xrv-densenet121-res224-nih"
+    jobs = []
+    for job in yaml.safe_load(PLAN.read_text(encoding="utf-8"))["jobs"]:
+        if job["id"].startswith(f"{sibling}@vindr-cxr-test#"):
+            copy = {k: v for k, v in job.items() if k != "manifest"}
+            for key in ("id", "model_id", "predictions"):
+                copy[key] = job[key].replace(sibling, MODEL)
+            copy["weights"] = {"model": WEIGHTS}
+            copy["caveats"] = [
+                c.replace("Pré-especificado em 2026-11-28", "Pré-especificado em 2026-12-30")
+                for c in job["caveats"]
+            ] + [CAVEATS[0]]
+            jobs.append(copy)
     return jobs
 
 
@@ -204,9 +227,19 @@ def paired_difference(patients: Any, y: Any, own: Any, other: Any) -> dict[str, 
         )
     }
     estimates = {"own": point[0], "comparator": point[1], "difference": point[0] - point[1]}
+    positive_patients = len(set(patients[y == 1]))
+    negative_patients = len(set(patients)) - positive_patients
+    margin = load_spec()["evaluation"]["margin"]["auroc"]
+    enough = (
+        positive_patients >= protocol.min_positive and negative_patients >= protocol.min_negative
+    )
     return {
         "n_images": int(y.size),
         "n_positive": int(y.sum()),
+        "positive_patients": positive_patients,
+        "margin": margin,
+        # None: casos insuficientes para decidir.
+        "within_margin": bool(intervals["difference"][0] > -margin) if enough else None,
         **{
             name: {"auroc": float(estimates[name]), "ci95": [float(v) for v in intervals[name]]}
             for name in estimates
@@ -263,11 +296,20 @@ def run_compare(work: Path, comparator_weights: Path, output: Path) -> None:
     checkpoint = torch.load(comparator_weights, map_location="cpu", weights_only=False)
     other = build_xrv_classifier("densenet", "densenet121-res224-pc", checkpoint)
     frame, planes = openi_planes()
-    own = infer(model, planes)[:, list(NIH_TO_SLUG.values()).index(PRIMARY)]
-    column = trained_heads("densenet121-res224-pc")["Cardiomegaly"][0]
-    reference = infer(other, planes)[:, column]
+    own, reference = infer(model, planes), infer(other, planes)
+    heads = trained_heads("densenet121-res224-pc")
     patients = frame["patient_id"].to_numpy()
-    y = frame[f"y_{PRIMARY}"].to_numpy(dtype=np.int64)
+    labels = {}
+    for k, (name, slug) in enumerate(NIH_TO_SLUG.items()):
+        if slug in load_spec()["evaluation"]["margin"]["labels"]:
+            y = frame[f"y_{slug}"].to_numpy(dtype=np.int64)
+            theirs = reference[:, heads[name][0]]
+            labels[slug] = {
+                "paired_test_half": paired_difference(patients, y, own[:, k], theirs),
+                "thresholds_locked_on_nih": transported(
+                    patients, y, own[:, k], report["calibration"][name]
+                ),
+            }
     write_json(
         output,
         {
@@ -276,12 +318,8 @@ def run_compare(work: Path, comparator_weights: Path, output: Path) -> None:
             "comparator": COMPARATOR,
             "comparator_sha256": digest,
             "dataset": "openi-frontal",
-            "label": PRIMARY,
             "git_sha": sha,
-            "paired_test_half": paired_difference(patients, y, own, reference),
-            "thresholds_locked_on_nih": transported(
-                patients, y, own, report["calibration"]["Cardiomegaly"]
-            ),
+            "labels": labels,
             "caveats": [
                 "Medição retrospectiva de algoritmo isolado; NÃO é validação clínica.",
                 *CAVEATS,

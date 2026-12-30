@@ -8702,3 +8702,168 @@ entries:
   n_positive: null
   reasons:
   - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@vindr-cxr-test#atelectasis
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#cardiomegaly
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#consolidation
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#emphysema
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#fibrosis
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#infiltration
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#pleural_effusion
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#pleural_thickening
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#pneumonia
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#pneumothorax
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)
+- job: xr-own-v1@vindr-cxr-test#pulmonary_edema
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: vindr-cxr
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - aguarda credenciamento do responsável na PhysioNet (CITI + referência + DUA)

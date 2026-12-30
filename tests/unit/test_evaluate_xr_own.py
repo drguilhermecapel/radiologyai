@@ -30,7 +30,12 @@ def test_plan_holds_every_declared_item(evaluation: ModuleType) -> None:
     for key, job in declared.items():
         fixed = {k: v for k, v in job.items() if k not in free}
         assert {k: v for k, v in in_plan[key].items() if k not in free} == fixed
-    assert "xr-own-v1@openi-frontal#cardiomegaly" in declared
+    datasets = [key.split("@")[1].split("#")[0] for key in declared]
+    assert {name: datasets.count(name) for name in set(datasets)} == {
+        "openi-frontal": 13,
+        "nih-cxr14-test": 14,
+        "vindr-cxr-test": 11,
+    }
 
 
 def test_paired_difference_uses_the_same_replicates(evaluation: ModuleType) -> None:
@@ -43,6 +48,10 @@ def test_paired_difference_uses_the_same_replicates(evaluation: ModuleType) -> N
     assert 250 < same["n_images"] < 350  # só a metade de teste
     worse = evaluation.paired_difference(patients, y, good, rng.normal(size=600))
     assert worse["difference"]["ci95"][0] > 0
+    assert worse["within_margin"] is True
+    assert evaluation.paired_difference(patients, y, -good, good)["within_margin"] is False
+    rare = np.where(np.arange(600) < 20, 1, 0)
+    assert evaluation.paired_difference(patients, rare, good, good)["within_margin"] is None
 
 
 def test_transported_threshold_is_not_refitted(evaluation: ModuleType) -> None:

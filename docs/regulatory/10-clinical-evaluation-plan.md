@@ -96,11 +96,16 @@ Critérios de aceitação pré-especificados (METAS, não resultados):
 
 - AUROC macro externo superior ao da linha de base em
   `artifacts/eval/xrv-densenet121-pc__20260912T202549Z/`, sem degradação clinicamente inaceitável
-  em achados de alta severidade (pneumotórax, derrame pleural, cardiomegalia) — a margem
-  "clinicamente inaceitável" precisa ser fixada em número no protocolo de G2 antes do treino;
+  em achados de alta severidade (pneumotórax, derrame pleural, cardiomegalia): o limite inferior do
+  IC95 da diferença pareada de AUROC não pode cruzar a margem fixada, antes do treino, em
+  [`configs/train/xr-own-v1.yaml`](../../configs/train/xr-own-v1.yaml);
 - ECE reduzido ou mantido após calibração, sem alteração da ordenação;
 - execução reprodutível bit a bit (exceto carimbo de tempo) de checkout limpo;
 - RISK-006 fechado: REQ-043 verificado no pipeline de RX ([`04-risk-file.md`](04-risk-file.md)).
+
+**Execução:** a primeira rodada é o `xr-own-v1`. O Open-i, de acesso aberto, é medido antes como
+avaliação externa intermediária e **não substitui** o VinDr-CXR: seus rótulos são extraídos do laudo.
+Pesos e limiares ficam fixos entre as duas medições.
 
 **Desvios:** qualquer mudança de arquitetura, hiperparâmetro, limiar de abstenção ou exclusão de
 exames depois da exposição ao teste externo invalida o caráter confirmatório e é registrada como
@@ -182,3 +187,4 @@ confirmada com o CEP da instituição parceira.
 |---|---|---|
 | v0.1 | 2026-11 | Criação; critérios iguais ao protocolo `2026-11-v1` |
 | v0.2 | 2026-11-27 | Consolidação com a v0.1 de `main`: pré-especificação do modelo próprio de RX (§3.1a) e ligação aos relatos exploratórios sem artefato |
+| v0.3 | 2026-12-30 | §3.1a: margem de piora fixada em número antes do treino; Open-i como avaliação externa intermediária, sem substituir o VinDr-CXR |

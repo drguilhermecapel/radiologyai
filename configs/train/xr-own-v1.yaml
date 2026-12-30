@@ -31,16 +31,25 @@ train:
   horizontal_flip: false     # espelhar põe o coração à direita
   epoch_selection: maior AUROC macro (14 rótulos) na validação
 
-# Avaliação única, depois de fixados época, temperatura e limiar.
+# Avaliação única, depois de fixados época, temperatura e limiar. Segue REG-10 §3.1a.
 evaluation:
-  primary:
+  primary:                   # à espera do credenciamento PhysioNet do responsável
+    dataset: vindr-cxr-test
+    criterion: AUROC macro superior à de xrv-densenet121-res224-pc e margem respeitada
+  interim_external:          # aberto, medido primeiro; não substitui o primário
     dataset: openi-frontal
-    label: cardiomegaly
+    label: cardiomegaly      # a condição de G2
     criterion: AUROC >= auroc_min e limite inferior do IC95 >= auroc_ci_low_min do protocolo 2026-11-v1
+  # "Piora clinicamente inaceitável" de REG-10 §3.1a, em número: o limite inferior do IC95 da
+  # diferença pareada (próprio - pc) tem de ficar acima de -margem em cada achado. O valor é uma
+  # escolha do projeto, não deriva de estudo clínico. Menos de 30 pacientes de cada classe: sem decisão.
+  margin:
+    auroc: 0.05
+    labels: [cardiomegaly, pleural_effusion, pneumothorax]
   secondary:
     - os demais rótulos comuns ao Open-i, pelo mesmo critério e sem alegação confirmatória
     - NIH test_list.txt (mesma instituição do treino; no máximo nível C)
-    - diferença pareada de AUROC em cardiomegalia contra xrv-densenet121-res224-pc no Open-i
+    - sensibilidade e especificidade, no Open-i, dos limiares fixados no NIH
   # O Open-i já foi medido com modelos de terceiros neste projeto, e esses resultados eram
   # conhecidos ao escrever esta especificação. Nenhuma escolha acima usou o Open-i.
   known_before: evidence/measured/openi/
