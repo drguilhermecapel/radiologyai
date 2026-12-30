@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **575 itens no plano, 257 registros medidos, 6 exclusões e 312 pendências**.
+O ledger contabiliza **576 itens no plano, 257 registros medidos, 6 exclusões e 313 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -571,6 +571,11 @@ medidos.
   tensores não, em 12 variantes de ajuste. O motivo é a falta do artefato, não desempenho; quando a
   exclusão foi decidida, o resultado da v2 no mesmo conjunto já era conhecido.
   [Datasheet TBX11K](docs/datasheets/tbx11k.md)
+- **Pré-especificado, aguarda inferência** o item público `totalseg-liver-lesions@crlm`:
+  segmentação de metástases hepáticas de câncer colorretal em TC portal nos 197 pacientes do
+  Colorectal-Liver-Metastases (MSKCC), com Dice médio por paciente como desfecho. Não há
+  negativos, por isso a especificidade não é medida; a referência tem leitor único.
+  [Datasheet CRLM](docs/datasheets/crlm.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

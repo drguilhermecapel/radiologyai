@@ -5070,6 +5070,42 @@ jobs:
       - "Sem negativos verificados: os 324 casos com Effusion.Event = 0 foram triados por um estudante de medicina, sem revisão de radiologista. Por isso este item mede segmentação e não detecção; especificidade não é avaliada."
       - "Linhagem: as 600 TC de treino do Dataset315 (Zenodo 20272295) não identificam a origem por caso. A conferência por imagem (scripts/predict_ct_plethora.py lineage: projeções coronal e sagital em passa-alta, a 1,5 mm, com busca de translação, correlação normalizada >= 0,6 nas duas; controle positivo por caso com a mesma TC reamostrada por outro caminho e recortada). Emenda de 30/12/2026, sem saída do modelo examinada: o critério original (>= 0,9 sem passa-alta) não discriminava, porque a silhueta do tórax fazia quaisquer duas TCs correlacionarem acima de 0,9 (o mesmo caso de treino casava com pacientes diferentes). Em passa-alta, pacientes diferentes ficaram em 0,09 a 0,34 e os controles positivos testados em 0,94 a 0,96 é feita antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem.. Resultado (lineage.json): 0 correspondências em 77 TCs conferidas; maior correlação 0,38; 77 de 77 controles positivos acima do limiar (mínimo 0,89). LUNG1-095 não foi conferido (TC recusada pelo carregador) e já conta como Dice 0."
       - "Domínio: TC de planejamento de radioterapia de pacientes com câncer de pulmão não pequenas células, cortes de 3 mm, contraste não conferido por caso; o modelo foi desenvolvido em kernel de partes moles e cortes finos."
+  - id: totalseg-liver-lesions@crlm
+    status: pending
+    reason: >-
+      pré-especificado em 30/12/2026 antes de qualquer inferência nos 197 casos; aguarda
+      predição (scripts/predict_ct_crlm.py) e a conferência de linhagem contra as 842
+      imagens de treino do Dataset591
+    endpoint: segmentation
+    dice_column: dice
+    model_id: totalseg-liver-lesions
+    dataset_id: crlm
+    label: liver_lesion
+    condition_id: ct.focal_liver_lesion
+    predictions: totalseg-liver_lesions/crlm/evidence.parquet
+    training_data: [totalseg-liver-lesions-842, totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      Colorectal-Liver-Metastases (Simpson et al. 2024, doi:10.1038/s41597-024-02981-2; TCIA
+      doi:10.7937/QXK2-QG03, CC BY 4.0): os 197 pacientes operados de metástase hepática de
+      câncer colorretal no Memorial Sloan Kettering, todos com tumor visível na TC portal
+      pré-operatória (até 6 semanas antes da ressecção), sem amostragem; uma TC por paciente
+    weights:
+      d591_checkpoint: /root/medai-cache/weights/registry/totalseg-liver-lesions/Dataset591_ct_liver_lesions_842subj__checkpoint_final.pth
+      d591_plans: /root/medai-cache/weights/registry/totalseg-liver-lesions/Dataset591_ct_liver_lesions_842subj__plans.json
+      d591_dataset: /root/medai-cache/weights/registry/totalseg-liver-lesions/Dataset591_ct_liver_lesions_842subj__dataset.json
+      d297_checkpoint: /root/medai-cache/weights/registry/totalseg-liver-lesions/Dataset297_TotalSegmentator_total_3mm_1559subj__checkpoint_final.pth
+      d297_plans: /root/medai-cache/weights/registry/totalseg-liver-lesions/Dataset297_TotalSegmentator_total_3mm_1559subj__plans.json
+      d297_dataset: /root/medai-cache/weights/registry/totalseg-liver-lesions/Dataset297_TotalSegmentator_total_3mm_1559subj__dataset.json
+    manifest: totalseg-liver-lesions
+    caveats:
+      - "Referência: união de todos os segmentos de tumor (código SNOMED 4147007, rótulos Tumor_N) do DICOM SEG de cada paciente, postos na grade da TC pela posição DICOM de cada quadro (sem conversão de orientação; qualquer divergência de orientação, espaçamento ou origem interrompe). Segmentação semiautomática (Scout Liver) por um radiologista ou fellow, leitor único: não há teto interleitor conhecido."
+      - "Dice por paciente na grade de origem da TC. Abstenção, erro, predição vazia ou TC recusada pelo carregador do produto contam como Dice 0 e ficam no denominador. Barra do protocolo: Dice médio >= 0,85."
+      - "Análises secundárias, sem julgamento, fixadas agora: por lesão (conectividade 26), sensibilidade = lesões de referência com algum voxel previsto / lesões de referência; componentes previstos sem nenhum voxel de referência contados como falsos positivos; Dice por tercil de volume tumoral da referência. Os falsos positivos podem incluir lesões reais não segmentadas, porque o artigo não diz se todas as lesões visíveis foram segmentadas."
+      - "Sem negativos: o critério de inclusão exige tumor visível, então este item mede segmentação e não detecção; especificidade não é avaliável. Todos os tumores são metástases de câncer colorretal; outros tipos de lesão hepática ficam fora."
+      - "Linhagem: as 842 TC de treino do Dataset591 (Zenodo 20272572, CC BY 4.0, Hospital Universitário de Basileia) não identificam a origem por caso, e o MSD Task08 (fígado, MSKCC) é fonte pública plausível de sobreposição. A conferência por imagem usa o critério do PleThora (scripts/predict_ct_crlm.py lineage: projeções coronal e sagital em passa-alta a 1,5 mm, correlação normalizada >= 0,6 nas duas, controle positivo por caso) antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem."
+      - "Resultado prévio: nenhum para estes pesos. Nicoli et al. 2025 (doi:10.1007/s10278-025-01716-y) avaliam outro modelo (MR+TC, 750 estudos); o README do TotalSegmentator marca a tarefa como treinada em conjuntos pequenos, 'expect them to work less robustly'."
+      - "Domínio: TC portal (atraso de 80 s) em GE LightSpeed 16 e VCT, MSKCC (datas DICOM deslocadas pela desidentificação do TCIA, não usadas); 62% após quimioterapia neoadjuvante (lesões tratadas, com fibrose e necrose); espessura de corte variável entre séries."
   # ------------------------------------------------------------------ Fora de avaliação
   - id: xrv-densenet121-pc@nih-cxr14-sample300
     status: excluded

@@ -1,0 +1,586 @@
+#!/usr/bin/env python
+"""Colorectal-Liver-Metastases (TCIA): lesões hepáticas do TotalSegmentator contra especialista.
+
+Subcomandos::
+
+    predict_ct_crlm.py select     # grava selection.csv (os 197 pacientes; uma TC e um SEG cada)
+    predict_ct_crlm.py download   # baixa a TC e o DICOM SEG de cada paciente do NBIA (TCIA)
+    predict_ct_crlm.py reference  # converte os segmentos de tumor do SEG para a grade da TC
+    predict_ct_crlm.py lineage    # procura os 197 exames entre as imagens de treino publicadas
+    predict_ct_crlm.py predict    # roda o adaptador REAL por exame; guarda a máscara prevista
+    predict_ct_crlm.py evidence   # Dice por caso -> evidence.parquet (desfecho segmentation)
+
+As regras pré-especificadas ficam no item ``totalseg-liver-lesions@crlm`` de
+``evidence/measured/plan.yaml`` e no datasheet ``docs/datasheets/crlm.md``.
+
+Grava em ``/root/medai-cache/eval-preds/totalseg-liver_lesions/crlm/``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+import shutil
+import sys
+import time
+import urllib.request
+import zipfile
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import predict_ct_plethora as shared  # noqa: E402 - utilitários de linhagem e Dice
+
+DATA = Path("/root/medai-cache/datasets/crlm")
+OUT = Path("/root/medai-cache/eval-preds/totalseg-liver_lesions/crlm")
+NBIA = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
+COLLECTION = "Colorectal-Liver-Metastases"
+N_EXPECTED = 197
+LABEL = "liver_lesions"
+TRAIN_ZIP_URL = "https://zenodo.org/api/records/20272572/files/Dataset591_liver_lesions.zip/content"
+TRAIN_ZIP_BYTES = 38869495182
+TRAIN_ZIP_MD5 = "011600e99ba0fee03ffc10115df00e30"
+N_TRAIN_EXPECTED = 842
+
+
+# --------------------------------------------------------------------------- seleção
+def _nbia(path: str) -> Any:
+    with urllib.request.urlopen(NBIA + path, timeout=120) as resp:  # noqa: S310
+        return json.loads(resp.read())
+
+
+def select() -> list[dict[str, Any]]:
+    """Uma série CT e uma série SEG por paciente; qualquer outro arranjo interrompe."""
+    series = _nbia(f"getSeries?Collection={COLLECTION}")
+    by_pid: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for s in series:
+        by_pid.setdefault(s["PatientID"], {}).setdefault(s["Modality"], []).append(s)
+    rows = []
+    for pid in sorted(by_pid):
+        mods = by_pid[pid]
+        if sorted(mods) != ["CT", "SEG"] or len(mods["CT"]) != 1 or len(mods["SEG"]) != 1:
+            raise SystemExit(f"{pid}: séries inesperadas {[(m, len(v)) for m, v in mods.items()]}")
+        ct, seg = mods["CT"][0], mods["SEG"][0]
+        if ct["StudyInstanceUID"] != seg["StudyInstanceUID"]:
+            raise SystemExit(f"{pid}: SEG em outro estudo")
+        rows.append(
+            {
+                "patient_id": pid,
+                "ct_series_uid": ct["SeriesInstanceUID"],
+                "ct_image_count": int(ct["ImageCount"]),
+                "seg_series_uid": seg["SeriesInstanceUID"],
+                "manufacturer": ct.get("Manufacturer", ""),
+                "model": ct.get("ManufacturerModelName", ""),
+            }
+        )
+    if len(rows) != N_EXPECTED:
+        raise SystemExit(f"{len(rows)} pacientes; esperados {N_EXPECTED}")
+    return rows
+
+
+def write_selection() -> Path:
+    rows = select()
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / "selection.csv"
+    with path.open("w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def _selection() -> list[dict[str, str]]:
+    with (OUT / "selection.csv").open(encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def ct_dir(pid: str) -> Path:
+    return DATA / "dicom" / pid / "ct"
+
+
+def seg_dir(pid: str) -> Path:
+    return DATA / "dicom" / pid / "seg"
+
+
+def _fetch_series(uid: str, dest: Path, expected: int | None) -> dict[str, Any]:
+    url = NBIA + f"getImage?SeriesInstanceUID={uid}"
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=900) as resp:  # noqa: S310
+                blob = resp.read()
+            break
+        except OSError:
+            time.sleep(15 * (attempt + 1))
+    else:
+        raise SystemExit(f"{uid}: download falhou")
+    staging = dest.parent / f".staging-{dest.name}"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    with zipfile.ZipFile(io.BytesIO(blob)) as zf:
+        for info in zf.infolist():
+            target = (staging / info.filename).resolve()
+            if staging.resolve() not in target.parents:
+                raise SystemExit(f"membro inseguro no zip {uid}: {info.filename!r}")
+        zf.extractall(staging)  # noqa: S202 - membros validados acima
+    files = sorted(staging.rglob("*.dcm"))
+    if expected is not None and len(files) != expected:
+        raise SystemExit(f"{uid}: {len(files)} arquivos; NBIA declara {expected}")
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    for f in files:
+        shutil.move(str(f), str(dest / f.name))
+    shutil.rmtree(staging)
+    return {
+        "series_uid": uid,
+        "n_files": len(files),
+        "zip_sha256": hashlib.sha256(blob).hexdigest(),
+        "zip_bytes": len(blob),
+    }
+
+
+def download(limit: int | None) -> None:
+    for row in _selection()[: limit or None]:
+        pid = row["patient_id"]
+        marker = DATA / "dicom" / pid / ".medai-series.json"
+        if marker.is_file():
+            continue
+        facts = {
+            "ct": _fetch_series(row["ct_series_uid"], ct_dir(pid), int(row["ct_image_count"])),
+            "seg": _fetch_series(row["seg_series_uid"], seg_dir(pid), 1),
+        }
+        marker.write_text(json.dumps(facts, indent=1), encoding="utf-8")
+        print(pid, facts["ct"]["n_files"], facts["ct"]["zip_sha256"][:12], flush=True)
+
+
+# --------------------------------------------------------------------------- referência
+TUMOR_CODE = "4147007"  # SNOMED CT "Mass": segmentos Tumor_N do SEG
+
+
+def _ct_hu(pid: str) -> Any:
+    from radiologyai.analysis.imaging import load_series
+
+    return load_series(ct_dir(pid))
+
+
+def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
+    """União dos segmentos de tumor do DICOM SEG na grade ZYX da TC carregada pelo produto.
+
+    Cada quadro do SEG é posto no corte da TC pela posição do paciente (ImagePositionPatient):
+    exige a mesma orientação, o mesmo espaçamento e a mesma origem no plano; z casa com
+    tolerância de 1% do espaçamento entre cortes. Qualquer divergência interrompe.
+    """
+    import numpy as np
+    import pydicom
+
+    ds = pydicom.dcmread(seg_path)
+    if ds.SegmentationType != "BINARY":
+        raise SystemExit(f"{seg_path}: SEG {ds.SegmentationType}")
+    tumor_numbers = {
+        int(s.SegmentNumber)
+        for s in ds.SegmentSequence
+        if s.SegmentedPropertyTypeCodeSequence[0].CodeValue == TUMOR_CODE
+    }
+    if not tumor_numbers:
+        raise SystemExit(f"{seg_path}: sem segmento de tumor")
+    aff = np.asarray(image.affine_lps, dtype=float)
+    nz, ny, nx = (int(v) for v in np.asarray(image.pixels).shape)
+    shared_fg = ds.SharedFunctionalGroupsSequence[0]
+    iop = [float(v) for v in shared_fg.PlaneOrientationSequence[0].ImageOrientationPatient]
+    spacing = [float(v) for v in shared_fg.PixelMeasuresSequence[0].PixelSpacing]  # linha, coluna
+    if not np.allclose(iop, [1, 0, 0, 0, 1, 0], atol=1e-4):
+        raise SystemExit(f"{seg_path}: orientação {iop}")
+    if (int(ds.Rows), int(ds.Columns)) != (ny, nx):
+        raise SystemExit(f"{seg_path}: SEG {ds.Rows}x{ds.Columns} vs TC {ny}x{nx}")
+    if not np.allclose([aff[1, 1], aff[0, 0]], spacing, rtol=1e-4):
+        raise SystemExit(f"{seg_path}: espaçamento {spacing} vs TC {aff[0, 0]}, {aff[1, 1]}")
+    if not np.allclose(aff[:3, :3] - np.diag(np.diag(aff[:3, :3])), 0, atol=1e-6):
+        raise SystemExit(f"{seg_path}: afim da TC não é diagonal")
+    dz = float(aff[2, 2])
+    z0 = float(aff[2, 3])
+    frames = np.asarray(ds.pixel_array).astype(bool)
+    if frames.ndim == 2:
+        frames = frames[None]
+    mask = np.zeros((nz, ny, nx), dtype=bool)
+    n_frames = 0
+    for k, fg in enumerate(ds.PerFrameFunctionalGroupsSequence):
+        number = int(fg.SegmentIdentificationSequence[0].ReferencedSegmentNumber)
+        if number not in tumor_numbers:
+            continue
+        ipp = [float(v) for v in fg.PlanePositionSequence[0].ImagePositionPatient]
+        if not np.allclose(ipp[:2], aff[:2, 3], atol=1e-2):
+            raise SystemExit(f"{seg_path}: origem no plano {ipp[:2]} vs TC {aff[:2, 3]}")
+        idx = (ipp[2] - z0) / dz
+        j = int(round(idx))
+        if abs(idx - j) > 0.01 or not 0 <= j < nz:
+            raise SystemExit(f"{seg_path}: quadro em z={ipp[2]} fora dos cortes da TC")
+        mask[j] |= frames[k]
+        n_frames += 1
+    facts = {
+        "n_tumor_segments": len(tumor_numbers),
+        "n_tumor_frames": n_frames,
+        "tumor_voxels": int(mask.sum()),
+        "tumor_volume_ml": float(mask.sum() * abs(np.prod(np.diag(aff)[:3])) / 1000.0),
+    }
+    return mask, facts
+
+
+def reference() -> Path:
+    """Grava a máscara de referência de cada paciente (sem olhar o modelo)."""
+    import numpy as np
+
+    out_dir = OUT / "reference"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for row in _selection():
+        pid = row["patient_id"]
+        target = out_dir / f"{pid}.npz"
+        try:
+            image = _ct_hu(pid)
+        except Exception as exc:  # noqa: BLE001 - recusa do carregador: registrada, Dice 0
+            rows.append({"patient_id": pid, "ct_load_error": f"{type(exc).__name__}: {exc}"})
+            print(json.dumps(rows[-1]), flush=True)
+            continue
+        seg_files = sorted(seg_dir(pid).glob("*.dcm"))
+        mask, facts = seg_tumor_mask(seg_files[0], image)
+        np.savez_compressed(target, ref=np.packbits(mask), shape=mask.shape)
+        rows.append({"patient_id": pid, **facts})
+        print(json.dumps(rows[-1]), flush=True)
+    path = OUT / "reference.json"
+    path.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    return path
+
+
+def _load_packed(path: Path, key: str) -> Any:
+    import numpy as np
+
+    z = np.load(path)
+    shape = tuple(int(s) for s in z["shape"])
+    return np.unpackbits(z[key])[: int(np.prod(shape))].reshape(shape).astype(bool)
+
+
+# --------------------------------------------------------------------------- linhagem
+def _nifti_iso(img: Any, mm: float = 1.5) -> Any:
+    """Volume NIfTI (XYZ, afim RAS do nibabel) -> XYZ em RAS com espaçamento isotrópico."""
+    import numpy as np
+    from scipy.ndimage import zoom
+
+    vol = np.asarray(img.dataobj, dtype=np.float32)
+    aff = np.asarray(img.affine, dtype=float)
+    spacing = np.sqrt((aff[:3, :3] ** 2).sum(axis=0))
+    out = zoom(vol, spacing / mm, order=1)
+    for axis in range(3):
+        if aff[axis, axis] < 0:
+            out = np.flip(out, axis)
+    return out
+
+
+def _stream_members(stream: Any, digest: Any) -> Any:
+    """Percorre um zip lido em fluxo (cabeçalhos locais com tamanhos, sem descritor de dados).
+
+    Gera ``(nome, bytes_descomprimidos)``; ao achar o diretório central, consome o resto do
+    fluxo para fechar o md5.
+    """
+    import struct
+    import zlib
+
+    def read(n: int) -> bytes:
+        chunks = []
+        while n:
+            chunk = stream.read(min(n, 1 << 22))
+            if not chunk:
+                raise SystemExit("fluxo do zip terminou no meio de um membro")
+            digest.update(chunk)
+            chunks.append(chunk)
+            n -= len(chunk)
+        return b"".join(chunks)
+
+    while True:
+        sig = read(4)
+        if sig != b"PK\x03\x04":
+            while True:  # diretório central e fim: só conta para o md5
+                chunk = stream.read(1 << 22)
+                if not chunk:
+                    return
+                digest.update(chunk)
+        header = read(26)
+        _ver, flag, method, _t, _d, _crc, csize, usize, nlen, elen = struct.unpack(
+            "<HHHHHIIIHH", header
+        )
+        name = read(nlen).decode("utf-8")
+        read(elen)
+        if flag & 0x08 or csize == 0xFFFFFFFF:
+            raise SystemExit(f"{name}: membro sem tamanho no cabeçalho local")
+        data = read(csize)
+        if method == 8:
+            data = zlib.decompress(data, -15)
+        elif method != 0:
+            raise SystemExit(f"{name}: compressão {method}")
+        if len(data) != usize:
+            raise SystemExit(f"{name}: {len(data)} bytes; cabeçalho declara {usize}")
+        yield name, data
+
+
+def train_projections() -> dict[str, Any]:
+    """Projeções em passa-alta das imagens de treino do Dataset591, lidas em fluxo do Zenodo.
+
+    O zip (38,9 GB) não cabe no disco junto com a coorte: cada imagem é descomprimida,
+    reamostrada a 1,5 mm e reduzida às duas projeções; o md5 do fluxo inteiro é conferido.
+    """
+    import subprocess
+    import zlib
+
+    import nibabel as nib
+    import numpy as np
+
+    cache = DATA / "ds591_projections_highpass.npz"
+    if cache.is_file():
+        return dict(np.load(cache, allow_pickle=True)["proj"].item())
+    digest = hashlib.md5(usedforsecurity=False)
+    train: dict[str, Any] = {}
+    cmd = ["curl", "-sS", "-L", "--retry", "5", "--retry-delay", "60", TRAIN_ZIP_URL]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:  # noqa: S603
+        assert proc.stdout is not None
+        for name, data in _stream_members(proc.stdout, digest):
+            if not name.startswith("imagesTr/"):
+                continue
+            img: Any = nib.Nifti1Image.from_bytes(zlib.decompress(data, 31))
+            train[name.split("/")[1][: -len("_0000.nii.gz")]] = shared._projections(_nifti_iso(img))
+            if len(train) % 50 == 0:
+                print(f"treino {len(train)}", flush=True)
+        if proc.wait() != 0:
+            raise SystemExit(f"curl terminou com {proc.returncode}")
+    if digest.hexdigest() != TRAIN_ZIP_MD5:
+        raise SystemExit(f"md5 do fluxo {digest.hexdigest()} diverge do Zenodo {TRAIN_ZIP_MD5}")
+    if len(train) != N_TRAIN_EXPECTED:
+        raise SystemExit(f"{len(train)} imagens de treino; esperadas {N_TRAIN_EXPECTED}")
+    DATA.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(cache, proj=np.array(train, dtype=object))
+    return train
+
+
+def lineage() -> Path:
+    """Procura cada TC da coorte entre as 842 imagens de treino (critério do PleThora).
+
+    Projeções coronal e sagital em passa-alta, a 1,5 mm, com busca de translação; um par com
+    correlação normalizada >= 0,6 nas duas conta como sobreposição. Controle positivo por
+    caso: a mesma TC reamostrada por outro caminho e recortada precisa passar do limiar.
+    """
+    import numpy as np
+    from scipy.ndimage import zoom
+
+    train = train_projections()
+    rows = []
+    for row in _selection():
+        pid = row["patient_id"]
+        try:
+            vol = shared._resample_iso(_ct_hu(pid))
+        except Exception as exc:  # noqa: BLE001 - registrado; o caso fica sem checagem
+            rows.append({"patient_id": pid, "ct_load_error": f"{type(exc).__name__}: {exc}"})
+            continue
+        cor, sag = shared._projections(vol)
+        alt = zoom(vol[1:, 1:, 1:], 1.0, order=3)
+        a = alt.shape
+        alt = alt[a[0] // 8 : -a[0] // 8, a[1] // 10 : -a[1] // 10, a[2] // 6 :]
+        pcor, psag = shared._projections(alt)
+        positive = min(shared._ncc_max(pcor, cor), shared._ncc_max(psag, sag))
+        scores = sorted(
+            (
+                (min(shared._ncc_max(tc, cor), shared._ncc_max(ts, sag)), case)
+                for case, (tc, ts) in train.items()
+            ),
+            reverse=True,
+        )
+        rows.append(
+            {
+                "patient_id": pid,
+                "best_case": scores[0][1],
+                "best_ncc": scores[0][0],
+                "second_ncc": scores[1][0],
+                "median_ncc": float(np.median([sc for sc, _ in scores])),
+                "positive_control_ncc": positive,
+                "match": bool(scores[0][0] >= shared.LINEAGE_NCC_MATCH),
+            }
+        )
+        print(json.dumps(rows[-1]), flush=True)
+    checked = [r for r in rows if "best_ncc" in r]
+    result = {
+        "train_zip": TRAIN_ZIP_URL,
+        "n_train_images": len(train),
+        "rule": f"min(NCC coronal, NCC sagital) em passa-alta >= {shared.LINEAGE_NCC_MATCH}",
+        "n_checked": len(checked),
+        "n_matches": sum(r["match"] for r in checked),
+        "positive_controls_passed": sum(
+            r["positive_control_ncc"] >= shared.LINEAGE_NCC_MATCH for r in checked
+        ),
+        "max_best_ncc": max(r["best_ncc"] for r in checked),
+        "rows": rows,
+    }
+    path = OUT / "lineage.json"
+    path.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return path
+
+
+# --------------------------------------------------------------------------- predição
+def predict_one(pid: str, weights_dir: Path) -> dict[str, Any]:
+    import numpy as np
+
+    from radiologyai.analysis.base import ModelInputs
+    from radiologyai.analysis.registry import Registry
+    from radiologyai.catalog.schema import ExamType
+    from radiologyai.config.settings import Settings
+
+    registry = Registry(weights_dir=weights_dir, settings=Settings(weights_dir=weights_dir))
+    t0 = time.monotonic()
+    image = _ct_hu(pid)
+    upstream_id = "totalseg-total-3mm"
+    total = registry.load(upstream_id)
+    base = ModelInputs(images=(image,), exam_type=ExamType.CT_ABDOMEN)
+    qa_total = total.applicability(base)
+    if not qa_total.applicable:
+        raise RuntimeError(f"{upstream_id} não aplicável: {qa_total.reasons}")
+    total_out = total.predict(base)
+    t_total = time.monotonic() - t0
+    model = registry.load("totalseg-liver-lesions")
+    inputs = ModelInputs(
+        images=(image,), exam_type=ExamType.CT_ABDOMEN, upstream={upstream_id: total_out}
+    )
+    qa = model.applicability(inputs)
+    row: dict[str, Any] = {
+        "patient_id": pid,
+        "input_sha256": image.sha256,
+        "n_slices": int(image.pixels.shape[0]),
+        "spacing_zyx_mm": json.dumps(image.spacing_mm),
+        "applicable": qa.applicable,
+        "abstention": ",".join(r.value for r in qa.reasons),
+        "seconds_total3mm": round(t_total, 1),
+    }
+    if qa.applicable:
+        t1 = time.monotonic()
+        out = model.predict(inputs)
+        row["seconds_model"] = round(time.monotonic() - t1, 1)
+        lm = out.labelmaps[0]
+        code = {v: k for k, v in lm.labels.items()}[LABEL]
+        pred = np.asarray(lm.array) == code
+        masks = OUT / "masks"
+        masks.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(masks / f"{pid}.npz", pred=np.packbits(pred), shape=pred.shape)
+        meas = {m.key: m for m in out.measurements}
+        row["liver_lesions_volume_ml"] = meas["liver_lesions_volume_ml"].value
+        row["warnings"] = " | ".join(out.warnings)
+    registry.unload_all()
+    return row
+
+
+def predict(pids: list[str], weights_dir: Path) -> None:
+    rows_dir = OUT / "rows"
+    rows_dir.mkdir(parents=True, exist_ok=True)
+    for pid in pids:
+        target = rows_dir / f"{pid}.json"
+        if target.is_file():
+            continue
+        try:
+            row = predict_one(pid, weights_dir)
+        except Exception as exc:  # noqa: BLE001 - registrado como falha, nunca substituído
+            row = {"patient_id": pid, "error": f"{type(exc).__name__}: {exc}"}
+        target.write_text(json.dumps(row, indent=1, default=str), encoding="utf-8")
+        print(json.dumps(row, default=str), flush=True)
+
+
+# --------------------------------------------------------------------------- evidência
+def lesion_counts(pred: Any, ref: Any) -> dict[str, int]:
+    """Análise secundária por lesão (conectividade 26).
+
+    Lesão de referência detectada = algum voxel previsto dentro dela; componente previsto sem
+    nenhum voxel de referência = falso positivo.
+    """
+    import numpy as np
+    from scipy.ndimage import label
+
+    structure = np.ones((3, 3, 3), dtype=bool)
+    ref_lab, n_ref = label(ref, structure=structure)
+    pred_lab, n_pred = label(pred, structure=structure)
+    hit = set(np.unique(ref_lab[pred & ref]).tolist()) - {0}
+    pred_hit = set(np.unique(pred_lab[pred & ref]).tolist()) - {0}
+    return {
+        "ref_lesions": int(n_ref),
+        "ref_lesions_detected": len(hit),
+        "pred_components": int(n_pred),
+        "pred_components_false_positive": int(n_pred - len(pred_hit)),
+    }
+
+
+def evidence() -> Path:
+    """``evidence.parquet``: Dice por paciente (coluna ``dice``) e análises secundárias."""
+    import numpy as np
+    import pandas as pd
+
+    out = []
+    for row in _selection():
+        pid = row["patient_id"]
+        pred_row = json.loads((OUT / "rows" / f"{pid}.json").read_text(encoding="utf-8"))
+        ref_path = OUT / "reference" / f"{pid}.npz"
+        ref = _load_packed(ref_path, "ref") if ref_path.is_file() else None
+        npz = OUT / "masks" / f"{pid}.npz"
+        record: dict[str, Any] = {"patient_id": pid, "image_id": pid}
+        if ref is not None and not ref.any():
+            raise SystemExit(f"{pid}: referência vazia")
+        if npz.is_file() and ref is not None:
+            pred = _load_packed(npz, "pred")
+            if pred.shape != ref.shape:
+                raise SystemExit(f"{pid}: predição {pred.shape} vs referência {ref.shape}")
+            d = shared._dice(pred, ref)
+            record["dice"] = 0.0 if np.isnan(d) else d
+            record["status"] = "ok" if pred.any() else "empty_prediction"
+            record.update(lesion_counts(pred, ref))
+        else:
+            record["dice"] = 0.0
+            record["status"] = "error" if "error" in pred_row else "abstained"
+        record["ref_voxels"] = int(ref.sum()) if ref is not None else None
+        record["pred_volume_ml"] = pred_row.get("liver_lesions_volume_ml")
+        out.append(record)
+    frame = pd.DataFrame(out)
+    target = OUT / "evidence.parquet"
+    frame.to_parquet(target, index=False)
+    print(f"{len(frame)} casos; status: {frame.status.value_counts().to_dict()} -> {target}")
+    return target
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("select")
+    dl = sub.add_parser("download")
+    dl.add_argument("--limit", type=int, default=None)
+    sub.add_parser("reference")
+    sub.add_parser("train-projections")
+    sub.add_parser("lineage")
+    pr = sub.add_parser("predict")
+    pr.add_argument("--one", action="append", default=[])
+    pr.add_argument("--limit", type=int, default=None)
+    pr.add_argument("--weights-dir", type=Path, default=Path("/root/medai-cache/weights/registry"))
+    sub.add_parser("evidence")
+    args = parser.parse_args()
+    if args.cmd == "select":
+        print(write_selection())
+    elif args.cmd == "download":
+        download(args.limit)
+    elif args.cmd == "reference":
+        print(reference())
+    elif args.cmd == "train-projections":
+        print(len(train_projections()))
+    elif args.cmd == "lineage":
+        print(lineage())
+    elif args.cmd == "predict":
+        pids = args.one or [r["patient_id"] for r in _selection()[: args.limit or None]]
+        predict(pids, args.weights_dir)
+    elif args.cmd == "evidence":
+        evidence()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

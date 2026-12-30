@@ -144,6 +144,21 @@ DATASETS: dict[str, DatasetInfo] = {
             ("nsclc-radiomics",),
             "máscaras de derrame e cavidade torácica (Kiser 2020) sobre TC do NSCLC-Radiomics",
         ),
+        DatasetInfo(
+            "totalseg-liver-lesions-842",
+            note=(
+                "treino do Dataset591 (TotalSegmentator liver_lesions): 842 TC publicadas sem "
+                "origem por caso (Zenodo 20272572, Hospital Universitário de Basileia); Nicoli "
+                "2025 (doi:10.1007/s10278-025-01716-y) descreve outro modelo, MR+TC"
+            ),
+        ),
+        DatasetInfo(
+            "crlm",
+            note=(
+                "TCIA Colorectal-Liver-Metastases (MSKCC; Simpson 2024, "
+                "doi:10.1038/s41597-024-02981-2)"
+            ),
+        ),
         DatasetInfo("totalsegmentator-mr"),
         DatasetInfo("lidc-idri"),
         DatasetInfo("brats"),
