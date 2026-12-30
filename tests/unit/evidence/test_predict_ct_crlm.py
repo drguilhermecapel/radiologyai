@@ -150,3 +150,12 @@ def test_seg_tumor_mask_refuses_misaligned_frames(tmp_path):
     path = _fake_seg(tmp_path, [f_tumor], [104.0], [2], origin=(-9.0, -20.0))
     with pytest.raises(SystemExit):
         mod.seg_tumor_mask(path, _image())
+
+
+def test_stream_reader_refuses_stream_that_does_not_start_with_zip():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("imagesTr/a_0000.nii.gz", b"x" * 10)
+    raw = b"<html>429 Too Many Requests</html>" + buf.getvalue()
+    with pytest.raises(SystemExit):
+        list(mod._stream_members(io.BytesIO(raw), hashlib.md5(usedforsecurity=False)))

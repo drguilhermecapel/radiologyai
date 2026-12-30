@@ -298,8 +298,12 @@ def _stream_members(stream: Any, digest: Any) -> Any:
             n -= len(chunk)
         return b"".join(chunks)
 
+    first = True
     while True:
         sig = read(4)
+        if first and sig != b"PK\x03\x04":
+            raise SystemExit(f"o fluxo não começa por um zip: {sig!r}")
+        first = False
         if sig != b"PK\x03\x04":
             while True:  # diretório central e fim: só conta para o md5
                 chunk = stream.read(1 << 22)
@@ -341,7 +345,8 @@ def train_projections() -> dict[str, Any]:
         return dict(np.load(cache, allow_pickle=True)["proj"].item())
     digest = hashlib.md5(usedforsecurity=False)
     train: dict[str, Any] = {}
-    cmd = ["curl", "-sS", "-L", "--retry", "5", "--retry-delay", "60", TRAIN_ZIP_URL]
+    # -f: resposta de erro (ex.: 429) não entra no fluxo; a nova tentativa começa limpa
+    cmd = ["curl", "-fsS", "-L", "--retry", "8", "--retry-delay", "120", TRAIN_ZIP_URL]
     with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:  # noqa: S603
         assert proc.stdout is not None
         for name, data in _stream_members(proc.stdout, digest):
