@@ -136,6 +136,30 @@ class TestSessions:
                 row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
         assert api.get("/api/v1/auth/me", headers=auth).status_code == 401
 
+    @pytest.mark.requirement("REQ-203")
+    def test_idle_session_rejected_and_not_revived(self, api, make_user, platform):
+        from datetime import UTC, datetime, timedelta
+
+        from radiologyai.persistence.models import AuthSession
+
+        def seen(minutes_ago: float) -> None:
+            with platform.db.session() as session:
+                for row in session.query(AuthSession).all():
+                    row.last_seen_at = datetime.now(UTC) - timedelta(minutes=minutes_ago)
+
+        auth = make_user("viewer", username="vera")
+        limit = platform.settings.session_idle_minutes
+        seen(limit - 1)  # ainda ativa; o pedido renova a atividade
+        assert api.get("/api/v1/auth/me", headers=auth).status_code == 200
+        with platform.db.session() as session:
+            row = session.query(AuthSession).one()
+            assert datetime.now(UTC) - row.last_seen_at < timedelta(minutes=1)
+        seen(limit)
+        for _ in range(2):  # o pedido recusado não pode reviver a sessão
+            denied = api.get("/api/v1/auth/me", headers=auth)
+            assert denied.status_code == 401
+            assert "inatividade" in denied.json()["detail"]
+
     def test_deactivation_and_role_change_revoke_sessions(self, api, headers, make_user):
         auth = make_user("technician", username="tito")
         users = api.get("/api/v1/users", headers=headers["admin"]).json()

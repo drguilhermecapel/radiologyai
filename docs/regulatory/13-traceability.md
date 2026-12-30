@@ -142,8 +142,10 @@ requisito inexistente.
 | **REQ-200** Senha definida por administrador é de uso único (troca obrigatória antes de qualquer ação) | security | RISK-020, RISK-018 | implemented | `TestOneTimeAdminPassword` |
 | **REQ-201** /artifacts por lista de permissão: exame, e saída de IA só com nível e modo silencioso | safety | RISK-012, RISK-020, RISK-001 | implemented | `TestArtifactAllowlist` |
 | **REQ-202** Sessões do estudo de leitores MRMC | safety | RISK-001, RISK-007 | implemented | `test_reader_workflow`<br>`test_study_setup_and_shadow_guards` |
+| **REQ-203** Sessão expira por inatividade | security | RISK-020, RISK-018 | implemented | `test_idle_session_rejected_and_not_revived` |
+| **REQ-204** Evidência publicada só conta com citação literal, mesmo modelo e barra do protocolo | safety | RISK-019, RISK-015 | implemented | `TestGeneratedRecords`<br>`TestJudge` |
 
-**126 requisitos · 566 verificações.**
+**128 requisitos · 569 verificações.**
 
 > Os controles de risco (RISK-xxx) serão detalhados em
 > `04-risk-file.md`. As sementes H-01…H-10 estão em `ROADMAP.md` §6.3.

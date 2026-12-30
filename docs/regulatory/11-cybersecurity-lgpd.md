@@ -102,13 +102,13 @@ Antes de qualquer implantação com dados reais de pacientes em ambiente hospita
 | Regra | Valor atual | Onde |
 |---|---|---|
 | Duração | 12 h a partir do login, sem renovação por uso; configurável até 30 dias | `session_ttl_hours` em `src/radiologyai/persistence/config.py` |
+| Inatividade | 30 min sem pedido ao servidor; configurável de 5 min a 24 h | REQ-203, `session_idle_minutes` |
 | Token | 256 bits, entregue uma vez; o banco guarda só o sha256 | REQ-150 |
 | Revogação | logout; troca da própria senha (as demais sessões); redefinição por administrador, mudança de papel, desativação e bloqueio na reautenticação (todas) | REQ-150, REQ-177, `src/radiologyai/persistence/users.py` |
 | Rotação | cada login emite token novo; não há *refresh token* | `issue_session` |
 
-Não há expiração por inatividade: um posto deixado aberto continua autenticado até as 12 h. A
-assinatura do laudo pede a senha outra vez, o que limita o dano, mas a leitura não. Definir o tempo
-de inatividade com o parceiro antes de G4.
+O padrão de 12 h e 30 min é o do AAL2 da NIST SP 800-63B (revisão 3). A assinatura do laudo ainda
+pede a senha outra vez. Confirmar o tempo de inatividade com o parceiro antes de G4.
 
 ## 4c. Tratamento de vulnerabilidades — proposta (IEC 81001-5-1)
 
@@ -150,7 +150,7 @@ Exceções abertas em 2026-12-29:
    os extras, sem `--strict` só porque torch/torchvision `+cpu` não são auditáveis pelo PyPI.
    Exceções explícitas e justificadas no próprio workflow e listadas na §4c.
 3. Limpeza de texto gravado no pixel para US/eco ainda não implementada.
-4. RBAC, autenticação e sessão da plataforma: escritos (REQ-150, REQ-151); sessão descrita na §4b; faltam expiração por inatividade e revisão de segurança independente.
+4. RBAC, autenticação e sessão da plataforma: escritos (REQ-150, REQ-151); sessão descrita na §4b, com expiração por inatividade (REQ-203); falta revisão de segurança independente.
 5. SBOM é gerado no CI; falta anexá-lo a cada liberação.
 6. Plano de tratamento de vulnerabilidades proposto na §4c; faltam a aprovação dos prazos e a
    ativação do relato privado no GitHub.
@@ -164,4 +164,4 @@ Exceções abertas em 2026-12-29:
 | v0.1 | 2026-11 | Criação |
 | v0.2 | 2026-11-25 | Estado dos controles da plataforma ligado aos requisitos REQ-150…REQ-155 |
 | v0.3 | 2026-11-27 | Consolidação com `11-cybersecurity-and-lgpd-dpia.md` de `main` (removido): superfície por fronteira, segredos, contêiner não-root, bloqueio de pixel no git, governança para operação futura |
-| v0.4 | 2026-12-29 | §4b sessões como implementadas; §4c proposta de tratamento de vulnerabilidades; exceções abertas |
+| v0.4 | 2026-12-29 | §4b sessões como implementadas, com inatividade (REQ-203); §4c proposta de tratamento de vulnerabilidades; exceções abertas |

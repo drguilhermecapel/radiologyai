@@ -81,7 +81,7 @@ def _unauthorized(detail: str) -> HTTPException:
 def current_principal(
     request: Request, platform: Annotated[Platform, Depends(get_platform)]
 ) -> Principal:
-    """Resolve o token ``Authorization: Bearer``; sessão revogada/expirada => 401."""
+    """Resolve o token ``Authorization: Bearer``; sessão revogada/expirada/inativa => 401."""
     from radiologyai.persistence.models import AuthSession, User, utcnow
 
     header = request.headers.get("authorization", "")
@@ -98,6 +98,10 @@ def current_principal(
         now = utcnow()
         if row is None or row.revoked_at is not None or row.expires_at <= now:
             raise _unauthorized("sessão inválida, expirada ou revogada")
+        # REQ-203: posto abandonado. ``last_seen_at`` pode estar atrasado em até
+        # ``_SEEN_THROTTLE``, então o corte nunca vem depois do prazo configurado.
+        if now - row.last_seen_at >= timedelta(minutes=platform.settings.session_idle_minutes):
+            raise _unauthorized("sessão expirada por inatividade")
         user = session.get(User, row.user_id)
         if user is None or not user.active:
             raise _unauthorized("usuário inativo")

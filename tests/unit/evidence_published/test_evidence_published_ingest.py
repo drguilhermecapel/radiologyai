@@ -100,6 +100,7 @@ def _records() -> list[EvidenceRecord]:
 # --------------------------------------------------------------------------- #
 # Arquivos gerados
 # --------------------------------------------------------------------------- #
+@pytest.mark.requirement("REQ-204")
 class TestGeneratedRecords:
     def test_store_reads_every_file_without_error(self) -> None:
         records = load_records(REPO / "evidence")
@@ -298,6 +299,7 @@ class TestParsing:
             ingest.match_model(entry)
 
 
+@pytest.mark.requirement("REQ-204")
 class TestJudge:
     def _judge(self, **kw: Any) -> tuple[bool, tuple[str, ...]]:
         base: dict[str, Any] = {

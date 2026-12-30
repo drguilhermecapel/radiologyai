@@ -44,6 +44,13 @@ class PlatformSettings(BaseSettings):
         "(MEDAI_AUDIT_ANCHOR_PATH; padrão: <store_dir>/audit-anchor.jsonl).",
     )
     session_ttl_hours: float = Field(default=12.0, gt=0, le=24 * 30)
+    session_idle_minutes: float = Field(
+        default=30.0,
+        ge=5,
+        le=24 * 60,
+        description="Sessão sem nenhum pedido por este tempo deixa de valer "
+        "(MEDAI_SESSION_IDLE_MINUTES, REQ-203).",
+    )
     password_min_length: int = Field(default=12, ge=8)
     max_upload_bytes: int = Field(default=2 * 1024**3, ge=1024)
     max_zip_members: int = Field(default=5000, ge=1)

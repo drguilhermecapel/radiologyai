@@ -37,12 +37,12 @@ zero-shot, da medida assistida, dos pesos não comerciais e da plataforma web.
 | RISK-012 | Saída exploratória (zero-shot, nível D) lida como validada | S4 | P3 | modo pesquisa separado e desligado por padrão; nível D nunca no laudo nem na exportação (REQ-091) | REQ-102, REQ-116, REQ-126, REQ-143, REQ-146, REQ-157, REQ-158, REQ-168, REQ-169, REQ-170, REQ-173, REQ-174, REQ-185, REQ-189, REQ-191, REQ-198, REQ-201 | parcial |
 | RISK-013 | Medida assistida aceita sem revisão (contorno, FE) | S4 | P3 | contorno exibido e confirmado pelo médico; FE só em modo pesquisa; caixa/prompt sempre do usuário ou declarado | REQ-145, REQ-146, REQ-147, REQ-186 | requisitos escritos (Simpson, MedSAM2 com caixas do usuário, MedSAM em US); estado da verificação na [matriz](13-traceability.md) |
 | RISK-014 | Uso de pesos fora da licença (não comercial, só acadêmico, sem licença) | S2 | P3 | `commercial_use` no manifesto; modelos sem licença excluídos; pesos de licença intransferível não redistribuídos | REQ-100, REQ-105, REQ-126, REQ-130, REQ-142, REQ-146, REQ-168, REQ-185, REQ-188 | parcial — inventário em [`MODEL_LICENSES.md`](../../MODEL_LICENSES.md) |
-| RISK-015 | Vazamento treino/teste na evidência ⇒ nível superestimado | S4 | P4 | campo `leakage` obrigatório; medição com vazamento no máximo C; política do [protocolo](../protocolo-evidencia.md) §8 | REQ-119, REQ-125, REQ-148, REQ-180, REQ-184, REQ-186 | implementado no esquema; verificação por dataset em andamento |
+| RISK-015 | Vazamento treino/teste na evidência ⇒ nível superestimado | S4 | P4 | campo `leakage` obrigatório; medição com vazamento no máximo C; política do [protocolo](../protocolo-evidencia.md) §8 | REQ-119, REQ-125, REQ-148, REQ-180, REQ-184, REQ-186, REQ-204 | implementado no esquema; verificação por dataset em andamento |
 | RISK-016 | Modelo aplicado fora da população ou tarefa de treino | S4 | P3 | pré-condições por condição (ex.: glioma conhecido; T1w + FLAIR; diagnóstico, não rastreamento) | REQ-122, REQ-124, REQ-132, REQ-138, REQ-139, REQ-143, REQ-144 | em implementação |
 | RISK-017 | Roteamento errado de exame (região, sequência ou janela ecocardiográfica) | S3 | P3 | roteamento por metadado DICOM validado; desconhecido ⇒ abstenção | REQ-104, REQ-122, REQ-141, REQ-149, REQ-161 | em implementação |
-| RISK-018 | Assinatura do médico desvinculada do conteúdo analisado | S4 | P2 | assinatura vinculada ao hash do conteúdo; mudança após assinatura invalida a assinatura; auditoria encadeada | REQ-151, REQ-156, REQ-159, REQ-172, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-200 | requisitos escritos para a plataforma; estado da verificação na [matriz](13-traceability.md) |
-| RISK-019 | Evidência publicada transcrita errado ou não aplicável ao modelo | S4 | P3 | citação literal conferida na fonte (`verified_at_source`); mesmo modelo e versão; revisão por pares ou diretriz | REQ-134 | implementado no esquema |
-| RISK-020 | Acesso não autorizado ou adulteração | S4 | P3 | controle de acesso por papel; auditoria encadeada; segredos só por ambiente; expurgo de `medai_security.db` do histórico | REQ-107, REQ-127, REQ-130, REQ-150, REQ-151, REQ-152, REQ-155, REQ-170, REQ-174, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-199, REQ-200, REQ-201 | parcial — ver [REG-11](11-cybersecurity-lgpd.md) |
+| RISK-018 | Assinatura do médico desvinculada do conteúdo analisado | S4 | P2 | assinatura vinculada ao hash do conteúdo; mudança após assinatura invalida a assinatura; auditoria encadeada | REQ-151, REQ-156, REQ-159, REQ-172, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-200, REQ-203 | requisitos escritos para a plataforma; estado da verificação na [matriz](13-traceability.md) |
+| RISK-019 | Evidência publicada transcrita errado ou não aplicável ao modelo | S4 | P3 | citação literal conferida na fonte (`verified_at_source`); mesmo modelo e versão; revisão por pares ou diretriz | REQ-134, REQ-204 | implementado no esquema |
+| RISK-020 | Acesso não autorizado ou adulteração | S4 | P3 | controle de acesso por papel; auditoria encadeada; segredos só por ambiente; expurgo de `medai_security.db` do histórico | REQ-107, REQ-127, REQ-130, REQ-150, REQ-151, REQ-152, REQ-155, REQ-170, REQ-174, REQ-176, REQ-177, REQ-178, REQ-179, REQ-196, REQ-197, REQ-199, REQ-200, REQ-201, REQ-203 | parcial — ver [REG-11](11-cybersecurity-lgpd.md) |
 
 ## 1a. Matriz FMEA da v0.1 de `main` — testes verificadores nomeados e estimativas propostas
 
@@ -208,9 +208,8 @@ ISO 13485 (G5).
 
 1. RISK-006: requisito de lateralidade para RX (REQ-043), mamografia (REQ-141) e TC/US/eco
    (REQ-194), com conflito entre tags avisado no estudo e no resultado; validação de REQ-043 em pipeline de RX com dado real pendente.
-2. RISK-015 e RISK-019 têm poucos requisitos (sondas e limiares de biomarcador); a regra de
-   vazamento e a barra de publicação estão no esquema do catálogo, mas precisam de requisito
-   que cubra também o avaliador de evidência publicada.
+2. RISK-019: a citação guardada é conferida por teste (REQ-204), mas que ela esteja no artigo
+   depende da conferência feita na ingestão; falta segunda leitura por outra pessoa.
 3. RISK-009: limpeza de texto gravado no pixel para US/eco (opção *Clean Pixel Data* do PS3.15)
    ainda não implementada; REQ-149 só **relata** a presença de anotações gravadas.
 4. RISK-020: expurgo de `medai_security.db` do histórico git pendente.
