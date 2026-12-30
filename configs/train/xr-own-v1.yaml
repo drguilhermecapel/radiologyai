@@ -1,0 +1,47 @@
+# Modelo próprio de RX de tórax, v1. Escrito e publicado ANTES do treino; o histórico do git é a
+# prova da ordem. Uma só rodada: mudar qualquer valor depois de ver resultado exige v2.
+# Executado por scripts/train_xr_own.py.
+id: xr-own-v1
+decided_on: "2026-12-30"
+
+data:
+  # NIH ChestX-ray14, train_val_list.txt oficial. test_list.txt nunca entra no treino.
+  adults_only: true          # idade ausente, implausível ou < 18 fica fora (uso pretendido: adulto)
+  # Paciente -> fração por sha256("xr-own-v1:<id>"). Validação escolhe a época; calibração ajusta
+  # temperatura e limiar. Nenhuma das duas entra no gradiente.
+  validation_fraction: 0.075
+  calibration_fraction: 0.075
+labels: [Atelectasis, Cardiomegaly, Effusion, Infiltration, Mass, Nodule, Pneumonia,
+         Pneumothorax, Consolidation, Edema, Emphysema, Fibrosis, Pleural_Thickening, Hernia]
+
+model:
+  architecture: torchxrayvision DenseNet121, 1 canal, 224 x 224   # a do adaptador do produto
+  init: https://download.pytorch.org/models/densenet121-a639ec97.pth   # ImageNet
+  preprocessing: radiologyai.analysis.adapters.xr_common.xrv_input(size=224)
+
+train:
+  seed: 20261230
+  epochs: 3
+  batch_size: 32
+  optimizer: adamw
+  max_lr: 3.0e-4             # one-cycle; aquecimento em 10% dos passos
+  weight_decay: 1.0e-2
+  loss: BCE por rótulo, sem peso de classe    # peso de classe estragaria a calibração
+  augmentation: {rotation_deg: 10, translate: 0.05, scale: 0.10, contrast: 0.15, brightness: 0.10}
+  horizontal_flip: false     # espelhar põe o coração à direita
+  epoch_selection: maior AUROC macro (14 rótulos) na validação
+
+# Avaliação única, depois de fixados época, temperatura e limiar.
+evaluation:
+  primary:
+    dataset: openi-frontal
+    label: cardiomegaly
+    criterion: AUROC >= auroc_min e limite inferior do IC95 >= auroc_ci_low_min do protocolo 2026-11-v1
+  secondary:
+    - os demais rótulos comuns ao Open-i, pelo mesmo critério e sem alegação confirmatória
+    - NIH test_list.txt (mesma instituição do treino; no máximo nível C)
+    - diferença pareada de AUROC em cardiomegalia contra xrv-densenet121-res224-pc no Open-i
+  # O Open-i já foi medido com modelos de terceiros neste projeto, e esses resultados eram
+  # conhecidos ao escrever esta especificação. Nenhuma escolha acima usou o Open-i.
+  known_before: evidence/measured/openi/
+publish_whatever_the_result: true
