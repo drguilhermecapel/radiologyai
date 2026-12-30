@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **229 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **256 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **536 itens no plano, 229 registros medidos, 5 exclusões e 302 pendências**.
+O ledger contabiliza **574 itens no plano, 256 registros medidos, 6 exclusões e 312 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -112,7 +112,7 @@ validação clínica**.
 
 ### TBX11K com a sonda v2
 
-A sonda `xr-probe-tb-v2` foi treinada em Shenzhen e Montgomery e avaliada no TBX11K. O item da sonda original permanece pendente. O plano da v2 foi registrado após a inferência. A análise é retrospectiva e de pesquisa.
+A sonda `xr-probe-tb-v2` foi treinada em Shenzhen e Montgomery e avaliada no TBX11K. O item da sonda original foi excluído do plano em 2026-12-30. O plano da v2 foi registrado após a inferência. A análise é retrospectiva e de pesquisa.
 
 Na metade de teste do protocolo, 400 de 4137 imagens eram positivas. O resultado foi AUROC 0,9148 (IC 95% de 0,8995 a 0,9301). O registro `evidence/measured/tbx11k/xr-probe-tb-v2/tuberculosis.json` recebeu o desfecho `aprovado`.
 A versão v2 permanece em nível D, fora da contagem de modelos distribuídos. O adaptador da versão anterior é incompatível com os novos pesos. A revisão exata do codificador ainda precisa ser confirmada.
@@ -400,6 +400,57 @@ Como ler:
 | `cxr.pulmonary_fibrosis` | `nih` | none | 0,906 [0,851; 0,961] | 7/2026 | não elegível | `evidence/measured/openi/xrv-densenet121-res224-nih/fibrosis.json` |
 | `cxr.pulmonary_fibrosis` | `pc` | none | 0,744 [0,575; 0,893] | 7/2026 | não elegível | `evidence/measured/openi/xrv-densenet121-res224-pc/fibrosis.json` |
 
+## Modelo próprio `xr-own-v1`
+
+Primeiro modelo treinado neste projeto, só para pesquisa. Na avaliação externa intermediária
+(Open-i), foi superior ao `pc` em derrame pleural (0,869 contra 0,798) e **inferior em cardiomegalia**
+(0,830 contra 0,874), onde não respeitou a margem de 0,05 fixada antes do treino. Pneumotórax ficou
+sem decisão. Os limiares do NIH não mantiveram a sensibilidade de exclusão de cardiomegalia no Open-i.
+O desfecho primário, no VinDr-CXR, continua pendente. O modelo não é distribuído e fica em nível D.
+[Relatório](docs/evaluation/xr-own-v1.md).
+
+<details>
+<summary>27 registros</summary>
+
+Open-i, externo:
+
+| Condição | AUROC [IC 95%] | positivos/n (teste) | Protocolo | Registro |
+|---|---|---|---|---|
+| `cxr.atelectasis` | 0,784 [0,744; 0,823] | 185/2026 | reprovado | `evidence/measured/openi/xr-own-v1/atelectasis.json` |
+| `cxr.cardiomegaly` | 0,830 [0,806; 0,856] | 138/2027 | aprovado | `evidence/measured/openi/xr-own-v1/cardiomegaly.json` |
+| `cxr.emphysema` | 0,650 [0,586; 0,709] | 52/2026 | reprovado | `evidence/measured/openi/xr-own-v1/emphysema.json` |
+| `cxr.hernia` | 0,770 [0,669; 0,863] | 30/2026 | não elegível | `evidence/measured/openi/xr-own-v1/hernia.json` |
+| `cxr.infiltration` | 0,607 [0,552; 0,659] | 60/2026 | reprovado | `evidence/measured/openi/xr-own-v1/infiltration.json` |
+| `cxr.lung_mass` | 0,814 [0,627; 0,999] | 5/2025 | não elegível | `evidence/measured/openi/xr-own-v1/mass.json` |
+| `cxr.lung_nodule` | 0,654 [0,541; 0,766] | 36/2028 | não elegível | `evidence/measured/openi/xr-own-v1/nodule.json` |
+| `cxr.pleural_effusion` | 0,869 [0,826; 0,912] | 92/2027 | aprovado | `evidence/measured/openi/xr-own-v1/pleural_effusion.json` |
+| `cxr.pleural_thickening` | 0,848 [0,701; 0,957] | 14/2026 | não elegível | `evidence/measured/openi/xr-own-v1/pleural_thickening.json` |
+| `cxr.pneumonia` | 0,656 [0,562; 0,759] | 40/2028 | não elegível | `evidence/measured/openi/xr-own-v1/pneumonia.json` |
+| `cxr.pneumothorax` | 0,716 [0,590; 0,846] | 12/2025 | não elegível | `evidence/measured/openi/xr-own-v1/pneumothorax.json` |
+| `cxr.pulmonary_edema` | 0,872 [0,821; 0,916] | 45/2027 | não elegível | `evidence/measured/openi/xr-own-v1/pulmonary_edema.json` |
+| `cxr.pulmonary_fibrosis` | 0,829 [0,741; 0,923] | 7/2026 | não elegível | `evidence/measured/openi/xr-own-v1/fibrosis.json` |
+
+Teste oficial do NIH, mesma instituição do treino:
+
+| Condição | AUROC [IC 95%] | positivos/n (teste) | Protocolo | Registro |
+|---|---|---|---|---|
+| `cxr.atelectasis` | 0,754 [0,735; 0,772] | 1672/12113 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/atelectasis.json` |
+| `cxr.cardiomegaly` | 0,895 [0,875; 0,912] | 602/12176 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/cardiomegaly.json` |
+| `cxr.consolidation` | 0,742 [0,722; 0,760] | 891/12235 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/consolidation.json` |
+| `cxr.emphysema` | 0,835 [0,808; 0,859] | 511/12059 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/emphysema.json` |
+| `cxr.hernia` | 0,846 [0,769; 0,912] | 45/12043 | não elegível | `evidence/measured/nih-cxr14/xr-own-v1/hernia.json` |
+| `cxr.infiltration` | 0,695 [0,680; 0,709] | 2813/12222 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/infiltration.json` |
+| `cxr.lung_mass` | 0,790 [0,759; 0,822] | 864/12153 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/mass.json` |
+| `cxr.lung_nodule` | 0,711 [0,674; 0,742] | 777/12318 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/nodule.json` |
+| `cxr.pleural_effusion` | 0,831 [0,818; 0,844] | 2284/12204 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pleural_effusion.json` |
+| `cxr.pleural_thickening` | 0,742 [0,714; 0,769] | 479/11998 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/pleural_thickening.json` |
+| `cxr.pneumonia` | 0,675 [0,639; 0,709] | 262/12457 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/pneumonia.json` |
+| `cxr.pneumothorax` | 0,842 [0,822; 0,862] | 1197/12109 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pneumothorax.json` |
+| `cxr.pulmonary_edema` | 0,841 [0,815; 0,864] | 474/12255 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pulmonary_edema.json` |
+| `cxr.pulmonary_fibrosis` | 0,755 [0,699; 0,809] | 207/12017 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/fibrosis.json` |
+
+</details>
+
 ## Resultados ChestX-Det
 
 Os 54 registros exploratórios preservam as estimativas e a comparação histórica com as barras numéricas. A divisão e o bootstrap usaram a imagem como unidade. Sem identificação de paciente, o ledger marca todos como inelegíveis para o catálogo. A tabela mostra a comparação numérica registrada em cada artefato.
@@ -491,6 +542,17 @@ cada um estão no ledger.
 
 
 <details>
+<summary>Ids pendentes do modelo próprio, declarados antes do treino (11)</summary>
+
+O `xr-own-v1` está especificado em [`configs/train/xr-own-v1.yaml`](configs/train/xr-own-v1.yaml). O
+desfecho primário é o VinDr-CXR, à espera de credenciamento. O Open-i e o teste do NIH já foram
+medidos.
+
+- `vindr-cxr-test` (11): `xr-own-v1@vindr-cxr-test#atelectasis`, `xr-own-v1@vindr-cxr-test#cardiomegaly`, `xr-own-v1@vindr-cxr-test#consolidation`, `xr-own-v1@vindr-cxr-test#emphysema`, `xr-own-v1@vindr-cxr-test#fibrosis`, `xr-own-v1@vindr-cxr-test#infiltration`, `xr-own-v1@vindr-cxr-test#pleural_effusion`, `xr-own-v1@vindr-cxr-test#pleural_thickening`, `xr-own-v1@vindr-cxr-test#pneumonia`, `xr-own-v1@vindr-cxr-test#pneumothorax`, `xr-own-v1@vindr-cxr-test#pulmonary_edema`
+
+</details>
+
+<details>
 <summary>Ids pendentes por credenciamento (301)</summary>
 
 - `vindr-cxr-test` (58): `xrv-densenet121-res224-pc@vindr-cxr-test#atelectasis`, `xrv-densenet121-res224-pc@vindr-cxr-test#cardiomegaly`, `xrv-densenet121-res224-pc@vindr-cxr-test#consolidation`, `xrv-densenet121-res224-pc@vindr-cxr-test#emphysema`, `xrv-densenet121-res224-pc@vindr-cxr-test#fibrosis`, `xrv-densenet121-res224-pc@vindr-cxr-test#infiltration`, `xrv-densenet121-res224-pc@vindr-cxr-test#pleural_effusion`, `xrv-densenet121-res224-pc@vindr-cxr-test#pleural_thickening`, `xrv-densenet121-res224-pc@vindr-cxr-test#pneumonia`, `xrv-densenet121-res224-pc@vindr-cxr-test#pneumothorax`, `xrv-densenet121-res224-pc@vindr-cxr-test#pulmonary_edema`, `xrv-densenet121-res224-chex@vindr-cxr-test#atelectasis`, `xrv-densenet121-res224-chex@vindr-cxr-test#cardiomegaly`, `xrv-densenet121-res224-chex@vindr-cxr-test#consolidation`, `xrv-densenet121-res224-chex@vindr-cxr-test#lung_lesion`, `xrv-densenet121-res224-chex@vindr-cxr-test#pleural_effusion`, `xrv-densenet121-res224-chex@vindr-cxr-test#pneumonia`, `xrv-densenet121-res224-chex@vindr-cxr-test#pneumothorax`, `xrv-densenet121-res224-chex@vindr-cxr-test#pulmonary_edema`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#atelectasis`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#cardiomegaly`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#consolidation`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#lung_lesion`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pleural_effusion`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pneumonia`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pneumothorax`, `xrv-densenet121-res224-mimic_nb@vindr-cxr-test#pulmonary_edema`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#atelectasis`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#cardiomegaly`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#consolidation`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#lung_lesion`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pleural_effusion`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pneumonia`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pneumothorax`, `xrv-densenet121-res224-mimic_ch@vindr-cxr-test#pulmonary_edema`, `xrv-densenet121-res224-all@vindr-cxr-test#atelectasis`, `xrv-densenet121-res224-all@vindr-cxr-test#cardiomegaly`, `xrv-densenet121-res224-all@vindr-cxr-test#consolidation`, `xrv-densenet121-res224-all@vindr-cxr-test#emphysema`, `xrv-densenet121-res224-all@vindr-cxr-test#fibrosis`, `xrv-densenet121-res224-all@vindr-cxr-test#infiltration`, `xrv-densenet121-res224-all@vindr-cxr-test#lung_lesion`, `xrv-densenet121-res224-all@vindr-cxr-test#pleural_effusion`, `xrv-densenet121-res224-all@vindr-cxr-test#pleural_thickening`, `xrv-densenet121-res224-all@vindr-cxr-test#pneumonia`, `xrv-densenet121-res224-all@vindr-cxr-test#pneumothorax`, `xrv-densenet121-res224-all@vindr-cxr-test#pulmonary_edema`, `xrv-densenet121-res224-nih@vindr-cxr-test#atelectasis`, `xrv-densenet121-res224-nih@vindr-cxr-test#cardiomegaly`, `xrv-densenet121-res224-nih@vindr-cxr-test#consolidation`, `xrv-densenet121-res224-nih@vindr-cxr-test#emphysema`, `xrv-densenet121-res224-nih@vindr-cxr-test#fibrosis`, `xrv-densenet121-res224-nih@vindr-cxr-test#infiltration`, `xrv-densenet121-res224-nih@vindr-cxr-test#pleural_effusion`, `xrv-densenet121-res224-nih@vindr-cxr-test#pleural_thickening`, `xrv-densenet121-res224-nih@vindr-cxr-test#pneumonia`, `xrv-densenet121-res224-nih@vindr-cxr-test#pneumothorax`, `xrv-densenet121-res224-nih@vindr-cxr-test#pulmonary_edema`
@@ -503,10 +565,11 @@ cada um estão no ledger.
 
 </details>
 
-- **Aguarda a sonda congelada** o item público `xr-probe-tb@tbx11k`. A seleção reproduzida
-  contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
-  declarados no manifesto. Em 29/12/2026 os metadados foram recuperados com o hash exato; os
-  tensores não, em 12 variantes de ajuste. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
+- **Excluído** o item público `xr-probe-tb@tbx11k`. A inferência exigia os pesos com o hash do
+  manifesto, que não foram recuperados: em 29/12/2026 os metadados saíram com o hash exato; os
+  tensores não, em 12 variantes de ajuste. O motivo é a falta do artefato, não desempenho; quando a
+  exclusão foi decidida, o resultado da v2 no mesmo conjunto já era conhecido.
+  [Datasheet TBX11K](docs/datasheets/tbx11k.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

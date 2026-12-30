@@ -1,0 +1,17 @@
+# Desfecho primário e tamanho amostral mínimo de G2 (ROADMAP §4). Lido por scripts/check_g2_cohort.py e
+# scripts/freeze_g2_manifest.py. Mudar um valor depois de aberto o teste reservado exige
+# protocol_id novo; o histórico do git é a prova da ordem.
+#
+# População, referência e tamanho final continuam por fechar com os centros e o CEP
+# (docs/clinical/protocolo-validacao-G2.md).
+protocol_id: "G2-2026-12-v1"
+decided_on: "2026-12-30"
+
+# Critério: auroc_min e auroc_ci_low_min de src/radiologyai/catalog/protocol.yaml.
+# Sensibilidade e especificidade são secundárias, sem veredito de aprovação.
+primary_endpoint: auroc
+
+# Pacientes com padrão de referência válido, por condição, na partição `test`, somados os
+# centros externos. Não contam pacientes de treino nem de calibração.
+min_positive: 100
+min_negative: 100

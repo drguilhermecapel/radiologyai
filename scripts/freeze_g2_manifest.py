@@ -11,6 +11,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from check_g2_cohort import load_protocol
+
 FORMAT = "radiologyai.g2-freeze/v1"
 COHORT_FORMAT = "radiologyai.g2-cohort/v1"
 SHA_RE = re.compile(r"^[0-9a-f]{7,40}$")
@@ -92,6 +94,14 @@ def build_freeze_manifest(
     clean_custodian = _require_non_empty(custodian, "custodian")
 
     cohort_data = _load_cohort_commitment(cohort_commitment_path)
+    if clean_protocol == load_protocol()["protocol_id"] and not (
+        cohort_data.get("protocol_id") == clean_protocol
+        and cohort_data.get("meets_protocol_minimums") is True
+    ):
+        raise ValueError(
+            f"coorte conferida com mínimos abaixo dos de {clean_protocol} ou por outro protocolo; "
+            "congelamento pré-teste bloqueado"
+        )
     timestamp = frozen_at_utc or datetime.now(UTC).replace(microsecond=0).isoformat()
 
     artifacts = {

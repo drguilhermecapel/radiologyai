@@ -11,8 +11,22 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import yaml
+
+PROTOCOL = Path(__file__).resolve().parents[1] / "docs" / "clinical" / "protocolo-g2.yaml"
 REQUIRED = {"center", "patient_pseudo", "exam_pseudo", "split", "condition", "target"}
 SPLITS = ("train", "calibration", "test")
+
+
+def load_protocol(path: Path = PROTOCOL) -> dict:
+    """Desfecho primário e mínimos de G2 em vigor (``docs/clinical/protocolo-g2.yaml``)."""
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def reference_digest(center: str, reference: dict[str, int]) -> str:
+    """Hash do centro com ``pseudônimo -> referência (0/1)``; não expõe o nome nem as contagens."""
+    rows = [f"{patient}\t{value}\n" for patient, value in sorted(reference.items())]
+    return hashlib.sha256("".join([f"{center}\n", *rows]).encode()).hexdigest()
 
 
 def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
@@ -70,12 +84,32 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
             "positive_patients": positive,
             "negative_patients": negative,
             "test_centers_with_reference": n_reference_centers,
+            # Contagens iguais não distinguem dois hospitais; o hash dos pacientes, sim.
+            "center_digests": sorted(
+                reference_digest(
+                    center,
+                    {
+                        patient: int("1" in targets)
+                        for patient, targets in by_patient.items()
+                        if test_patient_center[patient] == center
+                    },
+                )
+                for center in reference_centers[condition]
+            ),
             "eligible": (
                 n_reference_centers >= 2 and positive >= min_positive and negative >= min_negative
             ),
         }
+    protocol = load_protocol()
     return {
         "format": "radiologyai.g2-cohort/v1",
+        "minimums": {"positive_patients": min_positive, "negative_patients": min_negative},
+        "protocol_id": protocol["protocol_id"],
+        "primary_endpoint": protocol["primary_endpoint"],
+        # Falso em ensaio com mínimos menores: o congelamento sob este protocolo recusa.
+        "meets_protocol_minimums": (
+            min_positive >= protocol["min_positive"] and min_negative >= protocol["min_negative"]
+        ),
         "manifest_digest": hashlib.sha256(content).hexdigest(),
         "centers_by_split": {split: len(group) for split, group in centers.items()},
         "test_conditions": summary,
@@ -85,8 +119,14 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--min-positive", type=int, required=True)
-    parser.add_argument("--min-negative", type=int, required=True)
+    protocol = load_protocol()
+    for name in ("positive", "negative"):
+        parser.add_argument(
+            f"--min-{name}",
+            type=int,
+            default=protocol[f"min_{name}"],
+            help="padrão: o do protocolo G2; menor que ele só serve para ensaio",
+        )
     args = parser.parse_args()
     try:
         result = check(

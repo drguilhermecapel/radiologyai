@@ -87,9 +87,10 @@ dos bytes originais antes da inferência nas 8.274 imagens selecionadas.
   ambiente numérico original não foi identificado.
 
 Uma sonda refeita **não** recebe o identificador `xr-probe-tb`: proximidade numérica não é
-identidade, e o item foi pré-especificado para aqueles bytes. O item segue `pending`. A decisão de
-excluí-lo com motivo, já que a `xr-probe-tb-v2` foi medida no mesmo conjunto, é do responsável pelo
-protocolo.
+identidade, e o item foi pré-especificado para aqueles bytes. Em 30 de dezembro de 2026 o item passou
+a `excluded`, com a pré-especificação mantida no plano. O motivo é a falta dos pesos, não desempenho; o
+resultado da `xr-probe-tb-v2` no mesmo conjunto já era conhecido nessa data. O desempenho da sonda
+original no TBX11K fica **não medido**, e o da v2 não o substitui.
 
 [Comparação de hashes](../../reports/reproduction/tbx11k-probe.json) · [Manifesto da sonda](../../src/radiologyai/analysis/manifests/xr-probe-tb.yaml)
 

@@ -1,0 +1,146 @@
+{
+  "kind": "planning",
+  "note": "cálculo de planejamento sob desempenho suposto; nenhuma medição",
+  "criteria": {
+    "sens_spec_ci_low_min": 0.8,
+    "auroc_min": 0.8,
+    "auroc_ci_low_min": 0.75
+  },
+  "rows": [
+    {
+      "positives": 30,
+      "negatives": 30,
+      "wilson_ci95_of_observed_0.90": [
+        0.744,
+        0.965
+      ],
+      "power_sens_and_spec": {
+        "0.85": {
+          "wilson": 0.0,
+          "bootstrap": 0.02
+        },
+        "0.90": {
+          "wilson": 0.03,
+          "bootstrap": 0.17
+        },
+        "0.95": {
+          "wilson": 0.31,
+          "bootstrap": 0.66
+        }
+      },
+      "power_auroc": {
+        "0.82": 0.3,
+        "0.85": 0.5,
+        "0.90": 0.89
+      }
+    },
+    {
+      "positives": 100,
+      "negatives": 100,
+      "wilson_ci95_of_observed_0.90": [
+        0.826,
+        0.945
+      ],
+      "power_sens_and_spec": {
+        "0.85": {
+          "wilson": 0.06,
+          "bootstrap": 0.12
+        },
+        "0.90": {
+          "wilson": 0.64,
+          "bootstrap": 0.77
+        },
+        "0.95": {
+          "wilson": 1.0,
+          "bootstrap": 1.0
+        }
+      },
+      "power_auroc": {
+        "0.82": 0.63,
+        "0.85": 0.93,
+        "0.90": 1.0
+      }
+    },
+    {
+      "positives": 150,
+      "negatives": 150,
+      "wilson_ci95_of_observed_0.90": [
+        0.842,
+        0.938
+      ],
+      "power_sens_and_spec": {
+        "0.85": {
+          "wilson": 0.11,
+          "bootstrap": 0.18
+        },
+        "0.90": {
+          "wilson": 0.86,
+          "bootstrap": 0.91
+        },
+        "0.95": {
+          "wilson": 1.0,
+          "bootstrap": 1.0
+        }
+      },
+      "power_auroc": {
+        "0.82": 0.79,
+        "0.85": 0.99,
+        "0.90": 1.0
+      }
+    },
+    {
+      "positives": 200,
+      "negatives": 200,
+      "wilson_ci95_of_observed_0.90": [
+        0.851,
+        0.934
+      ],
+      "power_sens_and_spec": {
+        "0.85": {
+          "wilson": 0.15,
+          "bootstrap": 0.3
+        },
+        "0.90": {
+          "wilson": 0.95,
+          "bootstrap": 0.98
+        },
+        "0.95": {
+          "wilson": 1.0,
+          "bootstrap": 1.0
+        }
+      },
+      "power_auroc": {
+        "0.82": 0.83,
+        "0.85": 0.99,
+        "0.90": 1.0
+      }
+    },
+    {
+      "positives": 300,
+      "negatives": 300,
+      "wilson_ci95_of_observed_0.90": [
+        0.861,
+        0.929
+      ],
+      "power_sens_and_spec": {
+        "0.85": {
+          "wilson": 0.36,
+          "bootstrap": 0.44
+        },
+        "0.90": {
+          "wilson": 1.0,
+          "bootstrap": 1.0
+        },
+        "0.95": {
+          "wilson": 1.0,
+          "bootstrap": 1.0
+        }
+      },
+      "power_auroc": {
+        "0.82": 0.88,
+        "0.85": 1.0,
+        "0.90": 1.0
+      }
+    }
+  ]
+}

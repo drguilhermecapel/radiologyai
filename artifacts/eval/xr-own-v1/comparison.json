@@ -1,0 +1,213 @@
+{
+ "model": "xr-own-v1",
+ "weights_sha256": "7d03931333b45fe716bdee28b915074e1dd8ee0a4d1273268f22c52a28b80554",
+ "comparator": "xrv-densenet121-res224-pc",
+ "comparator_sha256": "a9148ef62ae4e7a31a9bed8cef22811f39681cd61e4390398936efc6280af521",
+ "dataset": "openi-frontal",
+ "git_sha": "825689008fcbbd86268a5afd49d1ac4a3341e2e5",
+ "labels": {
+  "cardiomegaly": {
+   "paired_test_half": {
+    "n_images": 2027,
+    "n_positive": 138,
+    "positive_patients": 87,
+    "margin": 0.05,
+    "within_margin": false,
+    "own": {
+     "auroc": 0.8298731788155684,
+     "ci95": [
+      0.8063444258740075,
+      0.856007771113338
+     ]
+    },
+    "comparator": {
+     "auroc": 0.8737542292908601,
+     "ci95": [
+      0.8404816607558863,
+      0.9045524904934406
+     ]
+    },
+    "difference": {
+     "auroc": -0.04388105047529167,
+     "ci95": [
+      -0.07154746408567464,
+      -0.012670045361735464
+     ]
+    }
+   },
+   "thresholds_locked_on_nih": {
+    "rule_out": {
+     "logit": -4.0625,
+     "sensitivity": {
+      "value": 0.6254681647940075,
+      "ci95": [
+       0.5842686561153397,
+       0.668
+      ]
+     },
+     "specificity": {
+      "value": 0.8302642113690952,
+      "ci95": [
+       0.818543447251923,
+       0.8420919310121882
+      ]
+     }
+    },
+    "rule_in": {
+     "logit": -3.296875,
+     "sensitivity": {
+      "value": 0.5767790262172284,
+      "ci95": [
+       0.530455184467495,
+       0.625954949810663
+      ]
+     },
+     "specificity": {
+      "value": 0.8873765679210035,
+      "ci95": [
+       0.8770077742593921,
+       0.8971061945921702
+      ]
+     }
+    }
+   }
+  },
+  "pleural_effusion": {
+   "paired_test_half": {
+    "n_images": 2027,
+    "n_positive": 92,
+    "positive_patients": 63,
+    "margin": 0.05,
+    "within_margin": true,
+    "own": {
+     "auroc": 0.8692562633411977,
+     "ci95": [
+      0.826294403212204,
+      0.9115106110642335
+     ]
+    },
+    "comparator": {
+     "auroc": 0.7979047298056399,
+     "ci95": [
+      0.7508517585126939,
+      0.8433701166648488
+     ]
+    },
+    "difference": {
+     "auroc": 0.07135153353555779,
+     "ci95": [
+      0.030173684146502334,
+      0.1121002278223876
+     ]
+    }
+   },
+   "thresholds_locked_on_nih": {
+    "rule_out": {
+     "logit": -2.875,
+     "sensitivity": {
+      "value": 0.9050279329608939,
+      "ci95": [
+       0.856353591160221,
+       0.9485714285714286
+      ]
+     },
+     "specificity": {
+      "value": 0.6730117340286832,
+      "ci95": [
+       0.6591555073850628,
+       0.6867172091266507
+      ]
+     }
+    },
+    "rule_in": {
+     "logit": -1.296875,
+     "sensitivity": {
+      "value": 0.5307262569832403,
+      "ci95": [
+       0.4531097241620112,
+       0.6114369747899159
+      ]
+     },
+     "specificity": {
+      "value": 0.970013037809648,
+      "ci95": [
+       0.9646192120948641,
+       0.9753524702734199
+      ]
+     }
+    }
+   }
+  },
+  "pneumothorax": {
+   "paired_test_half": {
+    "n_images": 2025,
+    "n_positive": 12,
+    "positive_patients": 8,
+    "margin": 0.05,
+    "within_margin": null,
+    "own": {
+     "auroc": 0.716467958271237,
+     "ci95": [
+      0.5897635239316656,
+      0.8462376984925544
+     ]
+    },
+    "comparator": {
+     "auroc": 0.5088176850471933,
+     "ci95": [
+      0.3093368586898281,
+      0.7661251588976109
+     ]
+    },
+    "difference": {
+     "auroc": 0.20765027322404372,
+     "ci95": [
+      0.02874230274434133,
+      0.3830996017529934
+     ]
+    }
+   },
+   "thresholds_locked_on_nih": {
+    "rule_out": {
+     "logit": -4.53125,
+     "sensitivity": {
+      "value": 0.8846153846153846,
+      "ci95": [
+       0.7272727272727273,
+       1.0
+      ]
+     },
+     "specificity": {
+      "value": 0.3598294884653962,
+      "ci95": [
+       0.3457806572166359,
+       0.3735604124577671
+      ]
+     }
+    },
+    "rule_in": {
+     "logit": -2.71875,
+     "sensitivity": {
+      "value": 0.34615384615384615,
+      "ci95": [
+       0.16666666666666666,
+       0.5416666666666666
+      ]
+     },
+     "specificity": {
+      "value": 0.8535606820461384,
+      "ci95": [
+       0.8424058951806367,
+       0.8643856143856143
+      ]
+     }
+    }
+   }
+  }
+ },
+ "caveats": [
+  "Medição retrospectiva de algoritmo isolado; NÃO é validação clínica.",
+  "Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml), publicados no git antes do treino.",
+  "O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou esses resultados."
+ ]
+}
