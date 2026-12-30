@@ -97,6 +97,10 @@ quaisquer duas TCs correlacionarem acima de 0,9, e o mesmo caso de treino casava
 diferentes. Com o passa-alta, pacientes diferentes ficaram entre 0,09 e 0,34 e os controles
 positivos testados entre 0,94 e 0,96.
 
+Resultado: nenhuma correspondência nas 77 TCs conferidas, com maior correlação de 0,38. Os 77
+controles positivos passaram do limiar, o menor com 0,89. O LUNG1-095 não foi conferido, porque o
+carregador recusa a TC, e já conta como Dice 0.
+
 Qualquer
 correspondência torna o vazamento conhecido. O treino da rede de recorte (`totalsegmentator-ct`)
 não é conferido por imagem.

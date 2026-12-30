@@ -5033,11 +5033,11 @@ jobs:
       - "Exame sem volume (abstenção ou erro) conta como não detectado."
       - "Prevalência da amostra (50%) fixada pelo desenho; VPP/VPN não generalizam."
   - id: totalseg-pleural-pericard-effusion@plethora
-    status: pending
+    status: measure
     reason: >-
-      pré-especificado em 30/12/2026 antes de qualquer inferência nos 78 casos; aguarda
-      predição (scripts/predict_ct_plethora.py) e a conferência de linhagem contra as 600
-      imagens de treino do Dataset315
+      pré-especificado em 30/12/2026 antes de qualquer inferência nos 78 casos; regras de
+      orientação e de linhagem emendadas antes de qualquer Dice; linhagem conferida contra as
+      600 imagens de treino do Dataset315 sem nenhuma correspondência
     endpoint: segmentation
     dice_column: dice
     model_id: totalseg-pleural-pericard-effusion
@@ -5068,7 +5068,7 @@ jobs:
       - "Orientação das máscaras: conversão fixa RPI -> RAI documentada pelo TCIA (inversão do eixo ântero-posterior), igual nos 78 casos. Emenda de 30/12/2026, antes de qualquer inferência: a regra original (inversão escolhida pela fração de ar na cavidade torácica, unânime, margem >= 0,2) falhou porque o tórax é quase simétrico entre esquerda e direita (margens de 0,07 a 0,2), e critérios por caso (volumes por lado do CSV, contenção na cavidade, densidade de líquido) também não separam as inversões com segurança. Controle de qualidade sem o modelo (orientation.json): mediana de 0,88 dos voxels da referência com -100 a 100 HU; em 4 casos (LUNG1-013, LUNG1-117, LUNG1-195, LUNG1-253) outra inversão casa melhor com a TC por mais de 0,05. Os casos ficam na conta; um desalinhamento residual da referência só pode baixar o Dice."
       - "LUNG1-095: o carregador do produto recusa a série (espaçamento irregular entre cortes, 1 a 3 mm). Conta como abstenção, Dice 0, no denominador."
       - "Sem negativos verificados: os 324 casos com Effusion.Event = 0 foram triados por um estudante de medicina, sem revisão de radiologista. Por isso este item mede segmentação e não detecção; especificidade não é avaliada."
-      - "Linhagem: as 600 TC de treino do Dataset315 (Zenodo 20272295) não identificam a origem por caso. A conferência por imagem (scripts/predict_ct_plethora.py lineage: projeções coronal e sagital em passa-alta, a 1,5 mm, com busca de translação, correlação normalizada >= 0,6 nas duas; controle positivo por caso com a mesma TC reamostrada por outro caminho e recortada). Emenda de 30/12/2026, sem saída do modelo examinada: o critério original (>= 0,9 sem passa-alta) não discriminava, porque a silhueta do tórax fazia quaisquer duas TCs correlacionarem acima de 0,9 (o mesmo caso de treino casava com pacientes diferentes). Em passa-alta, pacientes diferentes ficaram em 0,09 a 0,34 e os controles positivos testados em 0,94 a 0,96 é feita antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem."
+      - "Linhagem: as 600 TC de treino do Dataset315 (Zenodo 20272295) não identificam a origem por caso. A conferência por imagem (scripts/predict_ct_plethora.py lineage: projeções coronal e sagital em passa-alta, a 1,5 mm, com busca de translação, correlação normalizada >= 0,6 nas duas; controle positivo por caso com a mesma TC reamostrada por outro caminho e recortada). Emenda de 30/12/2026, sem saída do modelo examinada: o critério original (>= 0,9 sem passa-alta) não discriminava, porque a silhueta do tórax fazia quaisquer duas TCs correlacionarem acima de 0,9 (o mesmo caso de treino casava com pacientes diferentes). Em passa-alta, pacientes diferentes ficaram em 0,09 a 0,34 e os controles positivos testados em 0,94 a 0,96 é feita antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem.. Resultado (lineage.json): 0 correspondências em 77 TCs conferidas; maior correlação 0,38; 77 de 77 controles positivos acima do limiar (mínimo 0,89). LUNG1-095 não foi conferido (TC recusada pelo carregador) e já conta como Dice 0."
       - "Domínio: TC de planejamento de radioterapia de pacientes com câncer de pulmão não pequenas células, cortes de 3 mm, contraste não conferido por caso; o modelo foi desenvolvido em kernel de partes moles e cortes finos."
   # ------------------------------------------------------------------ Fora de avaliação
   - id: xrv-densenet121-pc@nih-cxr14-sample300
