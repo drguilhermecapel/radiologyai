@@ -46,10 +46,17 @@ def _git(*args: str) -> str:
 
 
 def read_junit(path: Path) -> dict[str, Any]:
-    """Contagens do JUnit e a lista nominal do que falhou ou não rodou."""
-    # Arquivo produzido pelo pytest no mesmo job; não é entrada externa.
-    root = ET.parse(path).getroot()  # noqa: S314
+    """Contagens do JUnit e a lista nominal do que falhou ou não rodou.
+
+    Arquivo ausente ou ilegível (lint reprovado antes do pytest, pytest interrompido)
+    devolve zero testes: o relatório sai reprovado, em vez de não existir.
+    """
     out: dict[str, Any] = {"total": 0, "passed": 0, "failed": [], "skipped": []}
+    # Arquivo produzido pelo pytest no mesmo job; não é entrada externa.
+    try:
+        root = ET.parse(path).getroot()  # noqa: S314
+    except (OSError, ET.ParseError):
+        return out
     for case in root.iter("testcase"):
         name = f"{case.get('classname', '')}::{case.get('name', '')}"
         out["total"] += 1
@@ -60,6 +67,14 @@ def read_junit(path: Path) -> dict[str, Any]:
         else:
             out["passed"] += 1
     return out
+
+
+def read_coverage(path: Path) -> float | None:
+    """Percentual total, ou ``None`` se o arquivo não existe ou está incompleto."""
+    try:
+        return float(json.loads(path.read_text(encoding="utf-8"))["totals"]["percent_covered"])
+    except (OSError, ValueError, KeyError):
+        return None
 
 
 def run_gates() -> list[dict[str, Any]]:
@@ -84,15 +99,17 @@ def run_gates() -> list[dict[str, Any]]:
 
 def build(junit: Path, coverage: Path) -> dict[str, Any]:
     tests = read_junit(junit)
-    percent = float(json.loads(coverage.read_text(encoding="utf-8"))["totals"]["percent_covered"])
+    percent = read_coverage(coverage)
     gates = run_gates()
     dirty = bool(_git("status", "--porcelain", "--untracked-files=no"))
     reasons = []
     if not tests["total"]:
-        reasons.append("nenhum teste no JUnit")
+        reasons.append("nenhum teste no JUnit (ausente, ilegível ou vazio)")
     if tests["failed"]:
         reasons.append(f"{len(tests['failed'])} teste(s) reprovado(s)")
-    if percent < MIN_COVERAGE:
+    if percent is None:
+        reasons.append("cobertura não medida")
+    elif percent < MIN_COVERAGE:
         reasons.append(f"cobertura {percent:.2f}% abaixo de {MIN_COVERAGE:.0f}%")
     reasons += [f"portão reprovado: {g['gate']}" for g in gates if g["exit_code"]]
     if dirty:
@@ -106,7 +123,7 @@ def build(junit: Path, coverage: Path) -> dict[str, Any]:
         "platform": platform.platform(),
         "uv_lock_sha256": hashlib.sha256(lock).hexdigest(),
         "tests": tests,
-        "coverage_percent": round(percent, 2),
+        "coverage_percent": None if percent is None else round(percent, 2),
         "gates": gates,
         "approved": not reasons,
         "reasons": reasons,
@@ -130,7 +147,8 @@ def main() -> int:
     (target / "verification.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    (target / "junit.xml").write_bytes(args.junit.read_bytes())
+    if args.junit.is_file():
+        (target / "junit.xml").write_bytes(args.junit.read_bytes())
     tests = report["tests"]
     print(
         f"{report['git_sha'][:12]}: {tests['passed']} aprovados, {len(tests['failed'])} "

@@ -65,6 +65,24 @@ def test_no_tests_low_coverage_and_failed_gate_reprove(
     assert "portão reprovado: ruim" in reasons
 
 
+@pytest.mark.parametrize("content", [None, "<testsuites><cortado"])
+def test_missing_or_broken_artifacts_still_write_a_reproved_report(
+    script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: str | None
+) -> None:
+    # Lint reprovado antes do pytest: o CI roda este passo sem JUnit nem cobertura.
+    junit, coverage, out = tmp_path / "j.xml", tmp_path / "c.json", tmp_path / "out"
+    if content is not None:
+        junit.write_text(content)
+        coverage.write_text("{")
+    argv = ["x", "--junit", str(junit), "--coverage", str(coverage), "--out", str(out)]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert script.main() == 1
+    report = json.loads((out / ("a" * 40) / "verification.json").read_text(encoding="utf-8"))
+    assert not report["approved"]
+    assert report["coverage_percent"] is None
+    assert {"cobertura não medida"} < set(report["reasons"])
+
+
 def test_modified_tree_is_not_the_commit(
     script: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
