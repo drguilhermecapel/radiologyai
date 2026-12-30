@@ -327,8 +327,12 @@ def _ncc_max(small: Any, big: Any) -> float:
     import numpy as np
     from scipy.signal import fftconvolve
 
-    if small.shape[0] > big.shape[0] or small.shape[1] > big.shape[1]:
+    if small.size > big.size:
         small, big = big, small
+    # o maior precisa cobrir o menor em cada eixo: completa com a média (sem sinal novo)
+    pad = [(0, max(0, small.shape[i] - big.shape[i])) for i in range(2)]
+    if any(p[1] for p in pad):
+        big = np.pad(big, pad, constant_values=float(big.mean()))
     t = small - small.mean()
     tn = float(np.sqrt((t**2).sum()))
     if tn == 0:

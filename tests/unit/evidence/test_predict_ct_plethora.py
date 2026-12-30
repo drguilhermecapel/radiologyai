@@ -149,3 +149,10 @@ def test_mask_members_parses_roles(tmp_path, monkeypatch):
 def test_fixed_conversion_flips_only_the_anteroposterior_axis():
     # TCIA: máscaras em RPI, DICOM em RAI -> só o eixo y (A-P) inverte, igual em todos os casos
     assert mod.RPI_TO_DICOM == (False, True, False)
+
+
+def test_ncc_handles_crossed_shapes():
+    rng = np.random.default_rng(3)
+    a = rng.normal(size=(30, 50)).cumsum(axis=0)
+    b = rng.normal(size=(45, 35)).cumsum(axis=1)
+    assert -1.0 <= mod._ncc_max(a, b) <= 1.0 + 1e-9
