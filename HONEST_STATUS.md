@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **536 itens no plano, 229 registros medidos, 5 exclusões e 302 pendências**.
+O ledger contabiliza **536 itens no plano, 229 registros medidos, 6 exclusões e 301 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -112,7 +112,7 @@ validação clínica**.
 
 ### TBX11K com a sonda v2
 
-A sonda `xr-probe-tb-v2` foi treinada em Shenzhen e Montgomery e avaliada no TBX11K. O item da sonda original permanece pendente. O plano da v2 foi registrado após a inferência. A análise é retrospectiva e de pesquisa.
+A sonda `xr-probe-tb-v2` foi treinada em Shenzhen e Montgomery e avaliada no TBX11K. O item da sonda original foi excluído do plano em 2026-12-30. O plano da v2 foi registrado após a inferência. A análise é retrospectiva e de pesquisa.
 
 Na metade de teste do protocolo, 400 de 4137 imagens eram positivas. O resultado foi AUROC 0,9148 (IC 95% de 0,8995 a 0,9301). O registro `evidence/measured/tbx11k/xr-probe-tb-v2/tuberculosis.json` recebeu o desfecho `aprovado`.
 A versão v2 permanece em nível D, fora da contagem de modelos distribuídos. O adaptador da versão anterior é incompatível com os novos pesos. A revisão exata do codificador ainda precisa ser confirmada.
@@ -503,10 +503,11 @@ cada um estão no ledger.
 
 </details>
 
-- **Aguarda a sonda congelada** o item público `xr-probe-tb@tbx11k`. A seleção reproduzida
-  contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
-  declarados no manifesto. Em 29/12/2026 os metadados foram recuperados com o hash exato; os
-  tensores não, em 12 variantes de ajuste. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
+- **Excluído** o item público `xr-probe-tb@tbx11k`. A inferência exigia os pesos com o hash do
+  manifesto, que não foram recuperados: em 29/12/2026 os metadados saíram com o hash exato; os
+  tensores não, em 12 variantes de ajuste. O motivo é a falta do artefato, não desempenho; quando a
+  exclusão foi decidida, o resultado da v2 no mesmo conjunto já era conhecido.
+  [Datasheet TBX11K](docs/datasheets/tbx11k.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

@@ -32,7 +32,7 @@ MDCG 2020-1: **associação clínica válida** (validade científica), **valida�
 
 | Item | Critério |
 |---|---|
-| Elegibilidade | ≥ 30 positivos e ≥ 30 negativos (G1); proposta de ≥ 100 e ≥ 100 para G2, com novo `protocol_id` |
+| Elegibilidade | ≥ 30 positivos e ≥ 30 negativos (G1); ≥ 100 e ≥ 100 na partição de teste (G2, [`G2-2026-12-v1`](../clinical/protocolo-g2.yaml)) |
 | Discriminação | AUROC ≥ 0,80 e limite inferior do IC95 ≥ 0,75 |
 | Detecção em limiar fixo | limite inferior do IC95 de sensibilidade e de especificidade ≥ 0,80 |
 | Concordância de medida contínua | ICC ≥ 0,75 |

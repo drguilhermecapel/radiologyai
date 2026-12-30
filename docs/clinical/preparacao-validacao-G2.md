@@ -38,10 +38,28 @@ centros, responsáveis, governança, material para o CEP e autorização de cada
 | Referência | Dois radiologistas leem independentemente, cegos à IA e à leitura do par. Terceiro adjudica divergências pela definição pré-registrada | Qualificação, regras de adjudicação, disponibilidade de informação adicional e tratamento de referência indeterminada |
 | Secundário de RX | Derrame pleural, condicionado à existência de referência e amostra adequadas. Outros desfechos entram somente quando qualificados | Definição por condição, mínimos e análise de multiplicidade. Manter a suspensão da decisão de opacidade pulmonar até o desempate de G1 |
 | Validação externa | Reserva independente e inacessível ao desenvolvimento, com participação de ao menos dois centros brasileiros | Separação por paciente e coorte, controle de acesso, limites por centro, incidência e equipamento |
-| Amostra | Calcular por condição e centro antes do teste a partir dos alvos, limites de precisão desejados e prevalência estimada de forma independente | Positivos e negativos de cada estrato, poder ou precisão e método de IC. Registrar perdas, abstenções e elegibilidade |
+| Amostra | Mínimo de 100 pacientes positivos e 100 negativos por condição no teste ([`G2-2026-12-v1`](protocolo-g2.yaml)). 150 e 150 quando o desfecho primário for sensibilidade e especificidade em limiar fixo (ver [precisão e poder](#precisão-e-poder-do-mínimo)) | Desfecho primário e, a partir dele, o alvo por condição e centro, com folga para perdas, abstenções e referência indeterminada. Método de IC |
 | Congelamento | Modelo próprio, código, pesos, limiares, versão de pré-processamento e plano analítico fechados antes de abrir o conjunto reservado | SHA do código e hashes dos pesos, entradas, limiares e conjunto reservado, assinados pelo custodiante |
 | Relato | STARD-AI e CLAIM por condição e centro. Reportar fluxograma, métricas e IC, falhas, abstenções, subgrupos e desvios | Tabela de agregados autorizados e supressão de células conforme decisão do controlador |
 | Ondas seguintes | TC, RM, mamografia, ultrassom e ecocardiografia. Para eco, confirmar referência de volumes e fração de ejeção | Revisão de saídas e licenças, indicação estreita, coorte distinta, protocolo e orçamento próprios por onda |
+
+### Precisão e poder do mínimo
+
+Cálculo de planejamento, sem nenhuma medição: supõe um desempenho real e dá a chance de cumprir os
+critérios do [plano de avaliação](../regulatory/10-clinical-evaluation-plan.md) §2. Os números estão em
+[`g2-sample-size.json`](../../reports/planning/g2-sample-size.json), gerado por
+`scripts/g2_sample_size.py`.
+
+- **Primário AUROC:** 100 e 100 bastam. Um modelo com folga de cinco pontos sobre a barra passa em mais
+  de 9 a cada 10 estudos.
+- **Primário no ponto de operação** (as duas medidas com limite inferior do IC na barra): com 100 e
+  100, um modelo que acerta 9 em cada 10 casos nos dois grupos ainda reprova em 1 de cada 4 a 1 de cada
+  3 estudos. Com 150 e 150, em cerca de 1 de cada 10. Daí a recomendação de 150 e 150 nesse caso.
+- **Modelo perto da barra:** nenhum tamanho até 300 e 300 dá boa chance de aprovação a um modelo com cinco
+  pontos de folga nas duas medidas. Aumentar a amostra não corrige isso.
+
+O cálculo trata os dois grupos como independentes e ignora agrupamento por centro e exames repetidos,
+que reduzem o poder. O definitivo é do estatístico do protocolo.
 
 O teste reservado só é aberto após a assinatura de congelamento. Se um desfecho secundário não
 alcançar a amostra pré-especificada, seu resultado é relatado com a limitação de elegibilidade.
@@ -53,8 +71,9 @@ inventário de versões. [Cobertura G1](../evaluation/cobertura-g1.md)
 No ambiente autorizado, use `scripts/check_g2_cohort.py` com um CSV que contenha
 `center,patient_pseudo,exam_pseudo,split,condition,target`. Use pseudônimos que permitam
 conferência entre os centros nos termos aprovados. O desfecho é `0`, `1` ou `NA` e a partição
-é `train`, `calibration` ou `test`. A equipe do teste fornece os mínimos pré-especificados
-com `--min-positive` e `--min-negative`. O comando verifica sobreposição de pacientes e
+é `train`, `calibration` ou `test`. Os mínimos vêm de
+[`protocolo-g2.yaml`](protocolo-g2.yaml); `--min-positive` e `--min-negative` permitem exigir mais, ou
+ensaiar com menos. Coorte conferida com mínimos menores não pode ser congelada sob `G2-2026-12-v1`. O comando verifica sobreposição de pacientes e
 centros. Cada paciente do teste deve ser atribuído a um único centro. Para cada condição,
 o comando exige referências válidas em pelo menos dois centros de teste e aplica os mínimos
 globais de pacientes positivos e negativos. O relatório contém essas contagens agregadas e o
@@ -66,8 +85,8 @@ Após a confirmação de elegibilidade pelo `check_g2_cohort.py`, execute `scrip
 
 A unidade de planejamento é um exame, com uma leitura por radiologista e uma adjudicação
 quando necessária. As taxas de cada centro e os valores do edital entram como cotações.
-As quantidades abaixo são fórmulas de planejamento. O tamanho amostral será definido no
-protocolo.
+As quantidades abaixo são fórmulas de planejamento. O tamanho amostral parte do mínimo do
+protocolo e do desfecho primário.
 
 | Rubrica | Quantidade | Subtotal a cotar |
 |---|---|---|

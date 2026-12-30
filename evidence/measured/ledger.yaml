@@ -8265,7 +8265,7 @@ entries:
   - AUROC 0.6694 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6215 < auroc_ci_low_min 0.75
 - job: xr-probe-tb@tbx11k
-  outcome: pendente
+  outcome: excluido
   model_id: xr-probe-tb
   dataset_id: tbx11k
   label: tuberculosis
@@ -8278,8 +8278,11 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - pré-especificado em 2026-11-29 antes de qualquer predição; passa a 'measure' só de checkout limpo
-    com as predições completas (scripts/evidence_run.py), sem mudar o resto
+  - 'sonda original não recuperada: o manifesto fixa os bytes dos pesos, que só existiam localmente, e
+    nenhuma das tentativas de refazer o ajuste deu o mesmo hash (docs/datasheets/tbx11k.md; a última,
+    12 variantes em 2026-12-29). Excluído em 2026-12-30 pela falta do artefato, não por desempenho: não
+    há predição nem medição desta sonda no TBX11K no repositório. O resultado da xr-probe-tb-v2 no mesmo
+    conjunto (item próprio) já era conhecido na data. A pré-especificação abaixo fica como estava.'
 - job: xr-probe-tb-v2@tbx11k
   outcome: aprovado
   model_id: xr-probe-tb-v2
