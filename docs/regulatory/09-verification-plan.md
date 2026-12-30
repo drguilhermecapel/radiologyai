@@ -97,9 +97,9 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 |---|---|
 | G0 | `git log --all -- medai_security.db` vazio; gitleaks limpo no histórico completo |
 | G1 | todo registro A reproduz de checkout limpo; `levels.json` regenerado é idêntico |
-| G1 | lateralidade propagada do DICOM (RISK-006) — coberta em RX (REQ-043, `TestXRLaterality`), mamografia (REQ-141) e TC, US e eco (REQ-194); verificação de REQ-043 em pipeline de RX com dado real |
+| G1 | lateralidade propagada do DICOM (RISK-006) — coberta em RX (REQ-043, `TestXRLaterality`), mamografia (REQ-141) e TC, US e eco (REQ-194); REQ-043 e REQ-207 conferidos em 569 radiografias DICOM do LIDC-IDRI em 2026-12-30 (`scripts/verify_xr_projection.py`, `reports/verification/req-207-lidc-idri.json`) |
 | G1 | biomarcador abstém sem pré-condição (RISK-011) — REQ-133, REQ-135, REQ-136, REQ-138 escritos; a verificação deles é exigida antes do fechamento de G1 para TC |
-| G2 | paridade torch ↔ ONNX para o modelo próprio (diferença absoluta máxima < `1e-4`, amostra de 100 exames); conjunto de teste sequestrado com hash registrado antes da avaliação; trava de regressão contra a linha de base `artifacts/eval/xrv-densenet121-pc__20260912T202549Z/metrics.json` |
+| G2 | paridade torch ↔ ONNX para o modelo próprio (diferença absoluta máxima < `1e-4`, amostra de 100 exames): cumprida pelo `xr-own-v1` em 2026-12-30 (`artifacts/eval/xr-own-v1/onnx-parity.json`); conjunto de teste sequestrado com hash registrado antes da avaliação; trava de regressão contra a linha de base `artifacts/eval/xrv-densenet121-pc__20260912T202549Z/metrics.json` |
 | Plataforma | assinatura invalidada por mudança de conteúdo (RISK-018; REQ-156); RBAC por papel (RISK-020; REQ-151); testes ponta a ponta no navegador (`tests/e2e/run-e2e.mjs`): fluxo normal e modo silencioso concluídos em 2026-12-30, com `xrv-densenet121-res224-pc` e um RX público de Shenzhen em DICOM de cabeçalho sintético; no CI pelo job `e2e` |
 
 ---
@@ -112,3 +112,4 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 | v0.2 | 2026-11-25 | Verificações de G1 e da plataforma ligadas aos requisitos REQ-1xx escritos |
 | v0.3 | 2026-11-27 | Consolidação com a v0.1 de `main` (`f45beff`): objetivos, jobs `ml`/`colab`, trava de regressão, segurança/SBOM, `eval.yml`, paridade ONNX, REQ-043 |
 | v0.4 | 2026-12-30 | Jobs `frontend` e `e2e` no CI; relatório de verificação por commit e liberação (REQ-206) |
+| v0.5 | 2026-12-30 | Paridade ONNX do `xr-own-v1` e lateralidade de RX em DICOM real executadas |

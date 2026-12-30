@@ -126,7 +126,11 @@ def image_meta_from_dataset(
 ) -> ImageMeta:
     """Metadados de aquisição a partir de um ``pydicom.Dataset`` (sem identificadores)."""
     from radiologyai.io.deident import has_burned_in_annotation
-    from radiologyai.io.metadata import extract_metadata, resolve_laterality
+    from radiologyai.io.metadata import (
+        chest_projection_issue,
+        extract_metadata,
+        resolve_laterality,
+    )
 
     basic = extract_metadata(ds)
     sex = basic.patient_sex if basic.patient_sex in ("F", "M", "O") else None
@@ -153,6 +157,9 @@ def image_meta_from_dataset(
         "view_position": _view_position(ds, basic.view_position),
         "laterality": laterality if laterality in ("L", "R", "B") else None,
         "laterality_issue": side.status if side.is_problem else None,
+        "projection_issue": chest_projection_issue(basic)
+        if basic.modality.upper() in ("CR", "DX")
+        else None,
         "study_description": _opt_str(ds, "StudyDescription"),
         "series_description": _opt_str(ds, "SeriesDescription"),
         "presentation_intent": _opt_str(ds, "PresentationIntentType"),

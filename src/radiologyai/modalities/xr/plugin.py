@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from radiologyai.io.metadata import PROJECTION_ISSUE_TEXT, chest_projection_issue
 from radiologyai.modalities.base import Dimensionality, ModalityPlugin, ValidationReport
 
 if TYPE_CHECKING:
@@ -47,6 +48,11 @@ class XRPlugin(ModalityPlugin):
         view = (metadata.view_position or "").upper()
         if view and view not in ACCEPTED_VIEWS:
             reasons.append(f"incidência {view!r} fora do escopo; aceitas: {sorted(ACCEPTED_VIEWS)}")
+
+        # REQ-207: sem ViewPosition, um perfil ou uma imagem subtraída passaria despercebido.
+        issue = chest_projection_issue(metadata)
+        if issue is not None:
+            reasons.append(PROJECTION_ISSUE_TEXT[issue])
 
         age = metadata.patient_age_years
         if age is not None and age < MIN_AGE_YEARS:

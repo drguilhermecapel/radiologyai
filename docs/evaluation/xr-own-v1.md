@@ -102,6 +102,16 @@ Open-i. Pesos, limiares e critérios não mudaram.
 | `cxr.pulmonary_edema` | 0,841 [0,815; 0,864] | 474/12255 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pulmonary_edema.json` |
 | `cxr.pulmonary_fibrosis` | 0,755 [0,699; 0,809] | 207/12017 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/fibrosis.json` |
 
+## Paridade PyTorch–ONNX
+
+Exigida no G2 (REG-10 §3.1a, item 5). Em 100 exames do Open-i sorteados com a semente do protocolo, a
+maior diferença absoluta entre PyTorch e ONNX Runtime foi de 6,7e-06 no logit e 4,5e-07 na
+probabilidade, para um limite de 1e-4 (`artifacts/eval/xr-own-v1/onnx-parity.json`). O registro
+guarda o hash do arquivo ONNX, que não está no repositório. O teste compara só a rede, com a mesma
+entrada; não cobre o pré-processamento nem o backend ONNX do produto.
+
+    python scripts/export_onnx.py --work DIR --planes openi.npy
+
 ## Limites e próximos passos
 
 - Rótulos de treino e de teste extraídos de laudo por software, com erro conhecido.

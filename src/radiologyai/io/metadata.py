@@ -70,6 +70,10 @@ class StudyMetadata(BaseModel):
             "enhanced); valores distintos entre quadros ficam unidos por '\\'"
         ),
     )
+    patient_orientation: tuple[str, ...] = Field(
+        default=(), description="DICOM (0020,0020): direção das linhas e das colunas"
+    )
+    image_type: tuple[str, ...] = Field(default=(), description="DICOM (0008,0008) ImageType")
 
     @property
     def is_multiframe(self) -> bool:
@@ -121,7 +125,19 @@ def extract_metadata(ds: Any) -> StudyMetadata:
         laterality=(str(v).strip().upper() if (v := _get(ds, "Laterality")) else None),
         image_laterality=(str(v).strip().upper() if (v := _get(ds, "ImageLaterality")) else None),
         frame_laterality=_frame_laterality(ds),
+        patient_orientation=_codes(ds, "PatientOrientation"),
+        image_type=_codes(ds, "ImageType"),
     )
+
+
+def _codes(ds: Any, name: str) -> tuple[str, ...]:
+    """Tag de códigos com multiplicidade; ``()`` quando ausente ou vazia."""
+    value = _get(ds, name)
+    if value is None:
+        return ()
+    items = [value] if isinstance(value, str) else list(value)
+    codes = tuple("" if v is None else str(v).strip().upper() for v in items)
+    return codes if any(codes) else ()
 
 
 def _frame_laterality(ds: Any) -> str | None:
@@ -225,3 +241,45 @@ def resolve_laterality(metadata: StudyMetadata) -> LateralityResolution:
         return LateralityResolution(value=None, status="unpaired", detail=detail)
     side: Literal["L", "R", "B"] = "L" if code == "L" else "R" if code == "R" else "B"
     return LateralityResolution(value=side, status="known", source=sides[code][0], detail=detail)
+
+
+# --------------------------------------------------------- radiografia de tórax (REQ-207)
+
+ProjectionIssue = Literal["lateral", "mirrored", "rotated", "invalid_orientation", "derived"]
+
+PROJECTION_ISSUE_TEXT: dict[ProjectionIssue, str] = {
+    "lateral": "PatientOrientation indica perfil, fora do escopo (só PA/AP)",
+    "mirrored": "PatientOrientation indica imagem espelhada: direita e esquerda trocadas",
+    "rotated": "PatientOrientation indica imagem girada ou invertida",
+    "invalid_orientation": "PatientOrientation fora do padrão DICOM",
+    "derived": "ImageType indica imagem derivada (por exemplo, subtração de dupla energia), "
+    "não a radiografia original",
+}
+
+_ORIENTATION_CODE = re.compile(r"^[APRLHF]{1,3}$")
+
+#: 4º valor de ``ImageType`` em radiografia comum que o fabricante grava como DERIVED\SECONDARY.
+_ORDINARY_SECONDARY: frozenset[str] = frozenset({"CSA RESAMPLED"})
+
+
+def chest_projection_issue(metadata: StudyMetadata) -> ProjectionIssue | None:
+    """Por que as tags dizem que a imagem não é um tórax frontal na posição convencional.
+
+    A posição convencional é ``L\\F``: a linha cresce para a esquerda do paciente e a coluna, para
+    os pés. Tag ausente não gera problema: não há o que conferir. Nada é corrigido nem deduzido
+    do pixel; a imagem é recusada e a decisão fica com uma pessoa.
+    """
+    kind = metadata.image_type
+    if kind[:2] == ("DERIVED", "SECONDARY") and not _ORDINARY_SECONDARY & set(kind[2:]):
+        return "derived"
+    orientation = metadata.patient_orientation
+    if not orientation:
+        return None
+    if len(orientation) != 2 or not all(_ORIENTATION_CODE.match(c) for c in orientation):
+        return "invalid_orientation"
+    row, column = orientation[0][0], orientation[1][0]
+    if row in "AP" and column in "HF":
+        return "lateral"
+    if (row, column) == ("L", "F"):
+        return None
+    return "mirrored" if (row, column) == ("R", "F") else "rotated"
