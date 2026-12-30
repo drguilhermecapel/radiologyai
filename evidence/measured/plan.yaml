@@ -16773,8 +16773,7 @@ jobs:
 
   # Modelo próprio: declarado antes do treino.
   - id: xr-own-v1@openi-frontal#atelectasis
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: atelectasis
@@ -16805,8 +16804,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#cardiomegaly
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: cardiomegaly
@@ -16837,8 +16835,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#pulmonary_edema
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: pulmonary_edema
@@ -16869,8 +16866,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#pleural_effusion
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: pleural_effusion
@@ -16901,8 +16897,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#emphysema
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: emphysema
@@ -16933,8 +16928,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#fibrosis
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: fibrosis
@@ -16965,8 +16959,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#hernia
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: hernia
@@ -16997,8 +16990,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#infiltration
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: infiltration
@@ -17029,8 +17021,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#mass
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: mass
@@ -17061,8 +17052,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#nodule
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: nodule
@@ -17093,8 +17083,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#pleural_thickening
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: pleural_thickening
@@ -17125,8 +17114,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#pneumonia
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: pneumonia
@@ -17157,8 +17145,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@openi-frontal#pneumothorax
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: openi
     label: pneumothorax
@@ -17189,8 +17176,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#atelectasis
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: atelectasis
@@ -17215,8 +17201,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#cardiomegaly
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: cardiomegaly
@@ -17241,8 +17226,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#pleural_effusion
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: pleural_effusion
@@ -17267,8 +17251,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#infiltration
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: infiltration
@@ -17293,8 +17276,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#mass
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: mass
@@ -17319,8 +17301,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#nodule
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: nodule
@@ -17345,8 +17326,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#pneumonia
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: pneumonia
@@ -17371,8 +17351,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#pneumothorax
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: pneumothorax
@@ -17397,8 +17376,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#consolidation
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: consolidation
@@ -17423,8 +17401,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#pulmonary_edema
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: pulmonary_edema
@@ -17449,8 +17426,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#emphysema
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: emphysema
@@ -17475,8 +17451,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#fibrosis
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: fibrosis
@@ -17501,8 +17476,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#pleural_thickening
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: pleural_thickening
@@ -17527,8 +17501,7 @@ jobs:
     - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
       esses resultados.
   - id: xr-own-v1@nih-cxr14-test#hernia
-    status: pending
-    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    status: measure
     model_id: xr-own-v1
     dataset_id: nih-cxr14
     label: hernia

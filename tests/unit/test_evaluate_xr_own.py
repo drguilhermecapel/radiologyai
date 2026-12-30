@@ -63,3 +63,22 @@ def test_transported_threshold_is_not_refitted(evaluation: ModuleType) -> None:
     assert out["rule_out"]["specificity"]["value"] == pytest.approx(2 / 3)
     assert out["rule_in"]["sensitivity"]["value"] == 0.5
     assert out["rule_in"]["specificity"]["value"] == 1.0
+
+
+def test_nih_test_reads_the_official_table(evaluation: ModuleType, tmp_path: Path) -> None:
+    pytest.importorskip("pandas")
+    (tmp_path / "Data_Entry_2017_v2020.csv").write_text(
+        "Image Index,Finding Labels,Follow-up #,Patient ID,Patient Age,Patient Gender,"
+        "View Position\n"
+        "00000001_000.png,Cardiomegaly|Effusion,0,1,57,M,PA\n"
+        "00000002_000.png,No Finding,0,2,9,F,AP\n"
+        "00000003_000.png,Cardiomegaly,0,3,60,F,PA\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "test_list.txt").write_text("00000001_000.png\n00000002_000.png\n")
+    table = evaluation.nih_test(tmp_path)
+    assert table["image_id"].tolist() == ["00000001_000.png", "00000002_000.png"]
+    assert table["sex"].tolist() == ["M", "F"]
+    assert table["age"].tolist() == [57.0, 9.0]
+    assert table["y_cardiomegaly"].tolist() == [1, 0]
+    assert table["y_pleural_effusion"].tolist() == [1, 0]

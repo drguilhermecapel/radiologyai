@@ -177,7 +177,7 @@ def nih_test(work: Path) -> Any:
         {
             "patient_id": table["Patient ID"].to_numpy(),
             "image_id": table["Image Index"].to_numpy(),
-            "sex": table["Patient Sex"].to_numpy(),
+            "sex": table["Patient Gender"].to_numpy(),
             "age": table["Patient Age"].map(_parse_age).to_numpy(dtype=float),
             "view": table["View Position"].to_numpy(),
             **{
