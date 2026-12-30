@@ -103,9 +103,9 @@ def yaml_spec(own: ModuleType) -> dict[str, Any]:
 def test_interrupted_training_ends_with_the_same_weights(
     own: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _tiny(own, monkeypatch, tmp_path)  # pula o teste sem os extras de ML
     from safetensors.torch import load_file
 
-    _tiny(own, monkeypatch, tmp_path)
     own.train(tmp_path)
     whole = torch.load(tmp_path / "state.pt", weights_only=True)
     with pytest.raises(SystemExit, match="incompleto"):
