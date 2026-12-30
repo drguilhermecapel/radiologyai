@@ -2756,6 +2756,22 @@ entries:
   reasons:
   - pré-especificado em 30/12/2026 antes de qualquer inferência nos 197 casos; aguarda predição (scripts/predict_ct_crlm.py)
     e a conferência de linhagem contra as 842 imagens de treino do Dataset591
+- job: totalseg-liver-vessels@crlm
+  outcome: pendente
+  model_id: totalseg-liver-vessels
+  dataset_id: crlm
+  label: liver_tumor
+  condition_id: ct.focal_liver_lesion
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 30/12/2026 antes de qualquer inferência deste modelo nos 197 casos; aguarda a
+    predição (scripts/predict_ct_crlm.py --model totalseg-liver-vessels predict)
 - job: xrv-densenet121-pc@nih-cxr14-sample300
   outcome: excluido
   model_id: xrv-densenet121-pc

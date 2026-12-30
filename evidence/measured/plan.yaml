@@ -5103,9 +5103,46 @@ jobs:
       - "Dice por paciente na grade de origem da TC. Abstenção, erro, predição vazia ou TC recusada pelo carregador do produto contam como Dice 0 e ficam no denominador. Barra do protocolo: Dice médio >= 0,85."
       - "Análises secundárias, sem julgamento, fixadas agora: por lesão (conectividade 26), sensibilidade = lesões de referência com algum voxel previsto / lesões de referência; componentes previstos sem nenhum voxel de referência contados como falsos positivos; Dice por tercil de volume tumoral da referência. Os falsos positivos podem incluir lesões reais não segmentadas, porque o artigo não diz se todas as lesões visíveis foram segmentadas."
       - "Sem negativos: o critério de inclusão exige tumor visível, então este item mede segmentação e não detecção; especificidade não é avaliável. Todos os tumores são metástases de câncer colorretal; outros tipos de lesão hepática ficam fora."
-      - "Linhagem: as 842 TC de treino do Dataset591 (Zenodo 20272572, CC BY 4.0, Hospital Universitário de Basileia) não identificam a origem por caso, e o MSD Task08 (fígado, MSKCC) é fonte pública plausível de sobreposição. A conferência por imagem usa o critério do PleThora (scripts/predict_ct_crlm.py lineage: projeções coronal e sagital em passa-alta a 1,5 mm, correlação normalizada >= 0,6 nas duas, controle positivo por caso) antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem."
+      - "Linhagem: as 842 TC de treino do Dataset591 (Zenodo 20272572, CC BY 4.0, Hospital Universitário de Basileia) não identificam a origem por caso, e o MSD Task08 (fígado, MSKCC) é fonte pública plausível de sobreposição. A conferência por imagem usa o critério do PleThora (scripts/predict_ct_crlm.py lineage: projeções coronal e sagital em passa-alta a 1,5 mm, correlação normalizada >= 0,6 nas duas, controle positivo por caso) antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem. Emenda de 30/12/2026, antes de qualquer Dice: o MSD Task08 (443 TC portais do MSKCC) cita entre suas fontes a série de que deriva a coleção CRLM (Simpson 2017, doi:10.1245/s10434-017-5896-1). As 443 TC do MSD Task08 são procuradas no Dataset591 pelo mesmo critério (scripts/predict_ct_crlm.py msd08-in-ds591); qualquer correspondência declara o Dataset591 derivado do MSD Task08, e o vazamento passa a conhecido pela linhagem, mesmo sem correspondência direta com o CRLM. Integridade do treino: CRC32 de cada um dos membros do zip conferido; o md5 do arquivo inteiro não, porque o fluxo foi retomado por Range."
       - "Resultado prévio: nenhum para estes pesos. Nicoli et al. 2025 (doi:10.1007/s10278-025-01716-y) avaliam outro modelo (MR+TC, 750 estudos); o README do TotalSegmentator marca a tarefa como treinada em conjuntos pequenos, 'expect them to work less robustly'."
       - "Domínio: TC portal (atraso de 80 s) em GE LightSpeed 16 e VCT, MSKCC (datas DICOM deslocadas pela desidentificação do TCIA, não usadas); 62% após quimioterapia neoadjuvante (lesões tratadas, com fibrose e necrose); espessura de corte variável entre séries."
+  - id: totalseg-liver-vessels@crlm
+    status: pending
+    reason: >-
+      pré-especificado em 30/12/2026 antes de qualquer inferência deste modelo nos 197 casos;
+      aguarda a predição (scripts/predict_ct_crlm.py --model totalseg-liver-vessels predict)
+    endpoint: segmentation
+    dice_column: dice
+    model_id: totalseg-liver-vessels
+    dataset_id: crlm
+    label: liver_tumor
+    condition_id: ct.focal_liver_lesion
+    predictions: totalseg-liver_vessels/crlm/evidence.parquet
+    training_data: [msd-task08-hepaticvessel, totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      Colorectal-Liver-Metastases (Simpson et al. 2024, doi:10.1038/s41597-024-02981-2; TCIA
+      doi:10.7937/QXK2-QG03, CC BY 4.0): os 197 pacientes operados de metástase hepática de
+      câncer colorretal no Memorial Sloan Kettering, todos com tumor visível na TC portal
+      pré-operatória (até 6 semanas antes da ressecção), sem amostragem; uma TC por paciente
+    weights:
+      d008_checkpoint: /root/medai-cache/weights/registry/totalseg-liver-vessels/Dataset008_HepaticVessel__checkpoint_final.pth
+      d008_plans: /root/medai-cache/weights/registry/totalseg-liver-vessels/Dataset008_HepaticVessel__plans.json
+      d008_dataset: /root/medai-cache/weights/registry/totalseg-liver-vessels/Dataset008_HepaticVessel__dataset.json
+      d298_checkpoint: /root/medai-cache/weights/registry/totalseg-liver-vessels/Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth
+      d298_plans: /root/medai-cache/weights/registry/totalseg-liver-vessels/Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json
+      d298_dataset: /root/medai-cache/weights/registry/totalseg-liver-vessels/Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json
+    manifest: totalseg-liver-vessels
+    caveats:
+      - "Vazamento conhecido, declarado antes de medir (teto C): os pesos foram treinados nos 303 casos de treino do MSD Task08 (dataset.json do zip: numTraining 303; formas e espaçamentos do dataset_fingerprint.json casam 303 de 303 com imagesTr), TC portais do MSKCC. O MSD cita como fonte do Task08 Simpson et al. 2017 (doi:10.1245/s10434-017-5896-1, 198 ressecções de CRLM no MSKCC, 2003-2007), e o artigo do CRLM declara ser 'the same data used in' esse trabalho. A conferência por imagem (scripts/predict_ct_crlm.py --model totalseg-liver-vessels lineage; critério do PleThora, contra as 303 de treino, com as 140 de teste só como informação) é descritiva: ausência de correspondência não rebaixa o vazamento, porque outra TC do mesmo paciente não é detectada por imagem."
+      - "Referência: a mesma do item totalseg-liver-lesions@crlm (união dos segmentos de tumor, SNOMED 4147007, do DICOM SEG, postos na grade da TC pelas coordenadas do paciente; 197 de 197 referências, 524 tumores, mediana de 9,5 mL). Segmentação semiautomática (Scout Liver) por um radiologista ou fellow, leitor único."
+      - "Dice por paciente na grade de origem da TC, só do rótulo liver_tumor (o rótulo liver_vessels da mesma saída é ignorado). Abstenção (inclusive o portão totalseg-total-3mm, fígado < 100 mL), erro, predição vazia ou TC recusada pelo carregador do produto contam como Dice 0 e ficam no denominador. Barra do protocolo: Dice médio >= 0,85."
+      - "Análises secundárias, sem julgamento, idênticas às do item liver-lesions: sensibilidade por lesão (conectividade 26), componentes previstos sem voxel de referência e Dice por tercil de volume tumoral da referência."
+      - "Sem negativos: mede segmentação, não detecção; especificidade não avaliável. Todos os tumores são metástases de câncer colorretal."
+      - "Semântica do rótulo de treino: 'Tumour' do MSD Task08 (Simpson et al. 2019, arXiv:1902.09063) mistura tumores primários e metastáticos; o artigo descreve só a segmentação dos vasos e não diz se todas as lesões foram marcadas; 211 dos 303 rótulos de treino têm um único componente tumoral. A tarefa é orientada a vasos, com o tumor como rótulo secundário, e marcada no README do TotalSegmentator como treinada em conjuntos pequenos."
+      - "Afinidade de anotação: treino e referência vêm da mesma instituição e da mesma família de software (Scout), o que pode favorecer o modelo além da sobreposição de pacientes."
+      - "Resultado prévio: nenhum para estes pesos em dados externos; o desafio MSD (Antonelli et al. 2022, doi:10.1038/s41467-022-30695-9) avaliou outros algoritmos no teste do próprio Task08."
+      - "Domínio: TC portal em GE LightSpeed 16 e VCT, MSKCC; 62% após quimioterapia neoadjuvante; o treino tem cortes de 2,5 a 5 mm e 120 kVp, da mesma instituição."
   # ------------------------------------------------------------------ Fora de avaliação
   - id: xrv-densenet121-pc@nih-cxr14-sample300
     status: excluded

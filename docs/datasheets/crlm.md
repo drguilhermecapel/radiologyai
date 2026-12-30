@@ -7,10 +7,13 @@
 
 ## Uso no projeto
 
-Avaliação externa **pré-especificada** da segmentação de lesões hepáticas do
-`totalseg-liver-lesions` (item `totalseg-liver-lesions@crlm`, desfecho `segmentation`, Dice médio
-por paciente contra a união dos tumores segmentados). O item foi escrito em 30/12/2026, antes de
-qualquer inferência nos 197 casos.
+Avaliação externa **pré-especificada** da segmentação de lesões hepáticas por dois modelos, com
+a mesma referência e as mesmas regras (desfecho `segmentation`, Dice médio por paciente contra a
+união dos tumores segmentados):
+
+- `totalseg-liver-lesions@crlm`, escrito em 30/12/2026 antes de qualquer inferência;
+- `totalseg-liver-vessels@crlm` (rótulo `liver_tumor`), escrito no mesmo dia, antes de qualquer
+  inferência desse modelo. O vazamento é conhecido de antemão (ver Linhagem).
 
 ## Ressalvas principais
 
@@ -75,3 +78,18 @@ caso. O MSD Task08, também do MSKCC, é uma fonte pública plausível de sobrep
 critério do PleThora: projeções coronal e sagital em passa-alta a 1,5 mm, correlação normalizada
 ≥ 0,6 nas duas, com controle positivo por caso. Qualquer correspondência torna o vazamento
 conhecido. O treino da rede de recorte (`totalsegmentator-ct`) não é conferido por imagem.
+
+### Linhagem do `liver_vessels`
+
+Os pesos da tarefa de vasos hepáticos foram treinados nos 303 casos de treino do MSD Task08
+(o `dataset_fingerprint.json` do pacote de pesos casa 303 de 303 com as imagens publicadas).
+O MSD Task08 reúne 443 TC portais do MSKCC e cita entre suas fontes Simpson et al. 2017
+(doi:10.1245/s10434-017-5896-1), a mesma série de ressecções que o artigo do CRLM declara ter
+usado. A ligação é documental, então o vazamento é conhecido e o item fica limitado a C. A
+conferência por imagem é só descritiva, porque outra TC do mesmo paciente não seria detectada.
+
+O MSD Task08 foi baixado da distribuição oficial (bucket `msd-for-monai`, AWS Open Data), com
+9.347.254.784 bytes e sha256 `ee880799f12e3b6e1ef2f8645f6626c5b39de77a4f1eae6f496c25fbf306ba04`.
+O mesmo conjunto serve a uma emenda do item `liver_lesions`, escrita antes de qualquer Dice: as
+443 TC do MSD são procuradas no treino do Dataset591, e qualquer correspondência torna o vazamento
+conhecido também para esse modelo.

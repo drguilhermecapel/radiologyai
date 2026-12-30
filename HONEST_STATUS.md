@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **576 itens no plano, 257 registros medidos, 6 exclusões e 313 pendências**.
+O ledger contabiliza **577 itens no plano, 257 registros medidos, 6 exclusões e 314 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -576,6 +576,10 @@ medidos.
   Colorectal-Liver-Metastases (MSKCC), com Dice médio por paciente como desfecho. Não há
   negativos, por isso a especificidade não é medida; a referência tem leitor único.
   [Datasheet CRLM](docs/datasheets/crlm.md)
+- **Pré-especificado, aguarda inferência** o item público `totalseg-liver-vessels@crlm`: o
+  rótulo `liver_tumor` da tarefa de vasos hepáticos na mesma coorte e com a mesma referência.
+  O vazamento é conhecido antes de medir: o treino (MSD Task08, MSKCC) cita a mesma série de
+  ressecções de que deriva o CRLM, então o teto é C. [Datasheet CRLM](docs/datasheets/crlm.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

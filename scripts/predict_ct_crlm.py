@@ -7,13 +7,17 @@ Subcomandos::
     predict_ct_crlm.py download   # baixa a TC e o DICOM SEG de cada paciente do NBIA (TCIA)
     predict_ct_crlm.py reference  # converte os segmentos de tumor do SEG para a grade da TC
     predict_ct_crlm.py lineage    # procura os 197 exames entre as imagens de treino publicadas
+    predict_ct_crlm.py msd08-in-ds591  # procura as 443 TC do MSD Task08 no treino do Dataset591
     predict_ct_crlm.py predict    # roda o adaptador REAL por exame; guarda a máscara prevista
     predict_ct_crlm.py evidence   # Dice por caso -> evidence.parquet (desfecho segmentation)
 
-As regras pré-especificadas ficam no item ``totalseg-liver-lesions@crlm`` de
+``--model`` escolhe o modelo (``totalseg-liver-lesions``, padrão, ou ``totalseg-liver-vessels``)
+para lineage, predict e evidence. As regras pré-especificadas ficam nos itens
+``totalseg-liver-lesions@crlm`` e ``totalseg-liver-vessels@crlm`` de
 ``evidence/measured/plan.yaml`` e no datasheet ``docs/datasheets/crlm.md``.
 
-Grava em ``/root/medai-cache/eval-preds/totalseg-liver_lesions/crlm/``.
+Seleção e referência são da coorte (``COHORT``); predição, linhagem e evidência ficam no
+diretório de cada modelo (``MODELS[...]["out"]``).
 """
 
 from __future__ import annotations
@@ -36,11 +40,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import predict_ct_plethora as shared  # noqa: E402 - utilitários de linhagem e Dice
 
 DATA = Path("/root/medai-cache/datasets/crlm")
-OUT = Path("/root/medai-cache/eval-preds/totalseg-liver_lesions/crlm")
+# seleção (selection.csv) e referência (reference/*.npz) pertencem à coorte
+COHORT = Path("/root/medai-cache/eval-preds/totalseg-liver_lesions/crlm")
+MODELS: dict[str, dict[str, Any]] = {
+    "totalseg-liver-lesions": {
+        "out": COHORT,
+        "label": "liver_lesions",
+        "volume_key": "liver_lesions_volume_ml",
+        "train": "ds591",
+    },
+    "totalseg-liver-vessels": {
+        "out": Path("/root/medai-cache/eval-preds/totalseg-liver_vessels/crlm"),
+        "label": "liver_tumor",
+        "volume_key": "liver_tumor_volume_ml",
+        "train": "msd08",
+    },
+}
+MODEL_ID = "totalseg-liver-lesions"  # main() troca por --model
+OUT = MODELS[MODEL_ID]["out"]
+MSD08_PROJ = Path("/root/medai-cache/datasets/msd-task08/msd08_projections_highpass.npz")
+N_MSD08_TRAIN, N_MSD08_TEST = 303, 140
 NBIA = "https://services.cancerimagingarchive.net/nbia-api/services/v1/"
 COLLECTION = "Colorectal-Liver-Metastases"
 N_EXPECTED = 197
-LABEL = "liver_lesions"
 TRAIN_ZIP_URL = "https://zenodo.org/api/records/20272572/files/Dataset591_liver_lesions.zip/content"
 TRAIN_ZIP_BYTES = 38869495182
 TRAIN_ZIP_MD5 = "011600e99ba0fee03ffc10115df00e30"
@@ -84,8 +106,8 @@ def select() -> list[dict[str, Any]]:
 
 def write_selection() -> Path:
     rows = select()
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / "selection.csv"
+    COHORT.mkdir(parents=True, exist_ok=True)
+    path = COHORT / "selection.csv"
     with path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
         writer.writeheader()
@@ -94,7 +116,7 @@ def write_selection() -> Path:
 
 
 def _selection() -> list[dict[str, str]]:
-    with (OUT / "selection.csv").open(encoding="utf-8") as fh:
+    with (COHORT / "selection.csv").open(encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
 
@@ -245,7 +267,7 @@ def reference() -> Path:
     """Grava a máscara de referência de cada paciente (sem olhar o modelo)."""
     import numpy as np
 
-    out_dir = OUT / "reference"
+    out_dir = COHORT / "reference"
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for row in _selection():
@@ -262,7 +284,7 @@ def reference() -> Path:
         np.savez_compressed(target, ref=np.packbits(mask), shape=mask.shape)
         rows.append({"patient_id": pid, **facts})
         print(json.dumps(rows[-1]), flush=True)
-    path = OUT / "reference.json"
+    path = COHORT / "reference.json"
     path.write_text(json.dumps(rows, indent=1), encoding="utf-8")
     return path
 
@@ -428,6 +450,70 @@ def train_projections(max_attempts: int = 20) -> dict[str, Any]:
     return train
 
 
+def msd08_projections() -> tuple[dict[str, Any], dict[str, Any]]:
+    """(treino, teste) do MSD Task08: {case_id: (coronal, sagital)} em passa-alta a 1,5 mm."""
+    import numpy as np
+
+    z = np.load(MSD08_PROJ, allow_pickle=True)
+    proj, split = dict(z["proj"].item()), dict(z["split"].item())
+    tr = {k: v for k, v in proj.items() if split[k] == "imagesTr"}
+    ts = {k: v for k, v in proj.items() if split[k] == "imagesTs"}
+    if len(tr) != N_MSD08_TRAIN or len(ts) != N_MSD08_TEST:
+        raise SystemExit(f"MSD08: {len(tr)}/{len(ts)}; esperados {N_MSD08_TRAIN}/{N_MSD08_TEST}")
+    return tr, ts
+
+
+def _best(query: tuple[Any, Any], pool: dict[str, Any]) -> list[tuple[float, str]]:
+    cor, sag = query
+    return sorted(
+        (
+            (min(shared._ncc_max(tc, cor), shared._ncc_max(ts, sag)), case)
+            for case, (tc, ts) in pool.items()
+        ),
+        reverse=True,
+    )
+
+
+def msd08_in_ds591() -> Path:
+    """Procura cada TC do MSD Task08 (treino e teste) entre as 842 imagens do Dataset591.
+
+    Mesmo critério da linhagem (min das NCC coronal e sagital em passa-alta >= 0,6). O MSD
+    Task08 inclui a série de ressecções de CRLM do MSKCC de que deriva a coleção CRLM
+    (Simpson 2017, doi:10.1245/s10434-017-5896-1); uma imagem do MSD no Dataset591 liga o
+    treino do liver_lesions a essa série mesmo sem correspondência direta com o CRLM.
+    """
+    import numpy as np
+
+    train = train_projections()
+    tr, ts = msd08_projections()
+    rows = []
+    for split, pool in (("imagesTr", tr), ("imagesTs", ts)):
+        for case, proj in pool.items():
+            scores = _best(proj, train)
+            rows.append(
+                {
+                    "msd08_case": case,
+                    "split": split,
+                    "best_ds591": scores[0][1],
+                    "best_ncc": scores[0][0],
+                    "second_ncc": scores[1][0],
+                    "median_ncc": float(np.median([sc for sc, _ in scores])),
+                    "match": bool(scores[0][0] >= shared.LINEAGE_NCC_MATCH),
+                }
+            )
+            print(json.dumps(rows[-1]), flush=True)
+    result = {
+        "rule": f"min(NCC coronal, NCC sagital) em passa-alta >= {shared.LINEAGE_NCC_MATCH}",
+        "n_msd08": len(rows),
+        "n_matches": sum(r["match"] for r in rows),
+        "max_best_ncc": max(r["best_ncc"] for r in rows),
+        "rows": rows,
+    }
+    path = COHORT / "msd08_in_ds591.json"
+    path.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return path
+
+
 def lineage() -> Path:
     """Procura cada TC da coorte entre as 842 imagens de treino (critério do PleThora).
 
@@ -438,7 +524,13 @@ def lineage() -> Path:
     import numpy as np
     from scipy.ndimage import zoom
 
-    train = train_projections()
+    extra: dict[str, Any] = {}
+    if MODELS[MODEL_ID]["train"] == "ds591":
+        train = train_projections()
+        source = TRAIN_ZIP_URL
+    else:
+        train, extra = msd08_projections()  # imagesTs: informativo, não é treino
+        source = str(MSD08_PROJ)
     rows = []
     for row in _selection():
         pid = row["patient_id"]
@@ -453,13 +545,7 @@ def lineage() -> Path:
         alt = alt[a[0] // 8 : -a[0] // 8, a[1] // 10 : -a[1] // 10, a[2] // 6 :]
         pcor, psag = shared._projections(alt)
         positive = min(shared._ncc_max(pcor, cor), shared._ncc_max(psag, sag))
-        scores = sorted(
-            (
-                (min(shared._ncc_max(tc, cor), shared._ncc_max(ts, sag)), case)
-                for case, (tc, ts) in train.items()
-            ),
-            reverse=True,
-        )
+        scores = _best((cor, sag), train)
         rows.append(
             {
                 "patient_id": pid,
@@ -471,10 +557,13 @@ def lineage() -> Path:
                 "match": bool(scores[0][0] >= shared.LINEAGE_NCC_MATCH),
             }
         )
+        if extra:
+            best_ts = _best((cor, sag), extra)[0]
+            rows[-1]["best_test_case"], rows[-1]["best_test_ncc"] = best_ts[1], best_ts[0]
         print(json.dumps(rows[-1]), flush=True)
     checked = [r for r in rows if "best_ncc" in r]
     result = {
-        "train_zip": TRAIN_ZIP_URL,
+        "train_source": source,
         "n_train_images": len(train),
         "rule": f"min(NCC coronal, NCC sagital) em passa-alta >= {shared.LINEAGE_NCC_MATCH}",
         "n_checked": len(checked),
@@ -510,7 +599,7 @@ def predict_one(pid: str, weights_dir: Path) -> dict[str, Any]:
         raise RuntimeError(f"{upstream_id} não aplicável: {qa_total.reasons}")
     total_out = total.predict(base)
     t_total = time.monotonic() - t0
-    model = registry.load("totalseg-liver-lesions")
+    model = registry.load(MODEL_ID)
     inputs = ModelInputs(
         images=(image,), exam_type=ExamType.CT_ABDOMEN, upstream={upstream_id: total_out}
     )
@@ -529,13 +618,14 @@ def predict_one(pid: str, weights_dir: Path) -> dict[str, Any]:
         out = model.predict(inputs)
         row["seconds_model"] = round(time.monotonic() - t1, 1)
         lm = out.labelmaps[0]
-        code = {v: k for k, v in lm.labels.items()}[LABEL]
+        code = {v: k for k, v in lm.labels.items()}[MODELS[MODEL_ID]["label"]]
         pred = np.asarray(lm.array) == code
         masks = OUT / "masks"
         masks.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(masks / f"{pid}.npz", pred=np.packbits(pred), shape=pred.shape)
         meas = {m.key: m for m in out.measurements}
-        row["liver_lesions_volume_ml"] = meas["liver_lesions_volume_ml"].value
+        key = MODELS[MODEL_ID]["volume_key"]
+        row[key] = meas[key].value
         row["warnings"] = " | ".join(out.warnings)
     registry.unload_all()
     return row
@@ -588,7 +678,7 @@ def evidence() -> Path:
     for row in _selection():
         pid = row["patient_id"]
         pred_row = json.loads((OUT / "rows" / f"{pid}.json").read_text(encoding="utf-8"))
-        ref_path = OUT / "reference" / f"{pid}.npz"
+        ref_path = COHORT / "reference" / f"{pid}.npz"
         ref = _load_packed(ref_path, "ref") if ref_path.is_file() else None
         npz = OUT / "masks" / f"{pid}.npz"
         record: dict[str, Any] = {"patient_id": pid, "image_id": pid}
@@ -606,7 +696,7 @@ def evidence() -> Path:
             record["dice"] = 0.0
             record["status"] = "error" if "error" in pred_row else "abstained"
         record["ref_voxels"] = int(ref.sum()) if ref is not None else None
-        record["pred_volume_ml"] = pred_row.get("liver_lesions_volume_ml")
+        record["pred_volume_ml"] = pred_row.get(MODELS[MODEL_ID]["volume_key"])
         out.append(record)
     frame = pd.DataFrame(out)
     target = OUT / "evidence.parquet"
@@ -616,7 +706,9 @@ def evidence() -> Path:
 
 
 def main() -> int:
+    global MODEL_ID, OUT
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=sorted(MODELS), default="totalseg-liver-lesions")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("select")
     dl = sub.add_parser("download")
@@ -624,12 +716,17 @@ def main() -> int:
     sub.add_parser("reference")
     sub.add_parser("train-projections")
     sub.add_parser("lineage")
+    sub.add_parser("msd08-in-ds591")
     pr = sub.add_parser("predict")
     pr.add_argument("--one", action="append", default=[])
     pr.add_argument("--limit", type=int, default=None)
     pr.add_argument("--weights-dir", type=Path, default=Path("/root/medai-cache/weights/registry"))
     sub.add_parser("evidence")
     args = parser.parse_args()
+    MODEL_ID, OUT = args.model, MODELS[args.model]["out"]
+    cohort_cmds = {"select", "download", "reference", "train-projections", "msd08-in-ds591"}
+    if args.cmd in cohort_cmds and MODEL_ID != "totalseg-liver-lesions":
+        raise SystemExit(f"{args.cmd} é da coorte ou do Dataset591; rode sem --model")
     if args.cmd == "select":
         print(write_selection())
     elif args.cmd == "download":
@@ -640,6 +737,8 @@ def main() -> int:
         print(len(train_projections()))
     elif args.cmd == "lineage":
         print(lineage())
+    elif args.cmd == "msd08-in-ds591":
+        print(msd08_in_ds591())
     elif args.cmd == "predict":
         pids = args.one or [r["patient_id"] for r in _selection()[: args.limit or None]]
         predict(pids, args.weights_dir)

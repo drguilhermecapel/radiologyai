@@ -153,14 +153,47 @@ DATASETS: dict[str, DatasetInfo] = {
             ),
         ),
         DatasetInfo(
-            "crlm",
+            "mskcc-crlm-2003-2007",
             note=(
+                "série de 198 ressecções de metástase hepática de câncer colorretal no MSKCC, "
+                "2003-2007 (Simpson 2017, doi:10.1245/s10434-017-5896-1)"
+            ),
+        ),
+        DatasetInfo(
+            "crlm",
+            ("mskcc-crlm-2003-2007",),
+            (
                 "TCIA Colorectal-Liver-Metastases (MSKCC; Simpson 2024, "
-                "doi:10.1038/s41597-024-02981-2)"
+                "doi:10.1038/s41597-024-02981-2: 'the same data used in' Simpson 2017)"
+            ),
+        ),
+        DatasetInfo(
+            "msd-task08-hepaticvessel",
+            ("mskcc-crlm-2003-2007",),
+            (
+                "Medical Segmentation Decathlon Task08 (443 TC portais do MSKCC; Simpson 2019, "
+                "arXiv:1902.09063, cita Simpson 2017 entre as fontes; Antonelli 2022, "
+                "doi:10.1038/s41467-022-30695-9)"
             ),
         ),
         DatasetInfo("totalsegmentator-mr"),
         DatasetInfo("lidc-idri"),
+        DatasetInfo(
+            "bluemind-1353",
+            ("lidc-idri",),
+            (
+                "treino do Dataset913 (TotalSegmentator lung_nodules), cedido pela BLUEMIND AI: "
+                "1352 casos sem lista pública, 'partly from LIDC-IDRI' segundo o README; o "
+                "dataset_fingerprint.json casa ~800 casos com TC do LIDC-IDRI"
+            ),
+        ),
+        DatasetInfo(
+            "lndb",
+            note=(
+                "LNDb (CHUSJ, Porto; Pedrosa 2019, arXiv:1911.08434; Zenodo 8348419), "
+                "CC BY-NC-ND 4.0"
+            ),
+        ),
         DatasetInfo("brats"),
         # --- mamografia
         DatasetInfo("cbis-ddsm", ("ddsm",), "subconjunto curado do DDSM"),
@@ -220,6 +253,10 @@ NONCOMMERCIAL_TERMS: dict[str, str] = {
 
 POSSIBLE_OVERLAP: frozenset[frozenset[str]] = frozenset(
     {
+        # O dataset_fingerprint.json do Dataset913 tem uma cadeia ordenada de formas e
+        # espaçamentos que casa 45 das 78 TC LUNG1 do cache (controles com <= 21):
+        # inclusão provável, não demonstrada por imagem.
+        frozenset({"bluemind-1353", "nsclc-radiomics"}),
         # BUSI não tem id de paciente e tem duplicatas (Pawłowska 2023,
         # DOI 10.1016/j.dib.2023.109247); sua origem (Baheya, Cairo) não exclui
         # sobreposição com outras coleções egípcias públicas.
