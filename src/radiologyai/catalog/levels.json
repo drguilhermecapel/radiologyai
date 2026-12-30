@@ -15,6 +15,22 @@
       "visibility": "research"
     },
     {
+      "basis": [
+        "measured:openi:xr-own-v1:atelectasis:discrimination"
+      ],
+      "condition_id": "cxr.atelectasis",
+      "distributed": false,
+      "headline": "refutado por medição própria em openi: AUROC 0.7842 < auroc_min 0.8; limite inferior do IC da AUROC 0.7437 < auroc_ci_low_min 0.75",
+      "label": "atelectasis",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": true,
+      "visibility": "research"
+    },
+    {
       "basis": [],
       "condition_id": "cxr.atelectasis",
       "distributed": true,
@@ -121,6 +137,22 @@
       "level": "D",
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [
+        "measured:openi:xr-own-v1:cardiomegaly:discrimination"
+      ],
+      "condition_id": "cxr.cardiomegaly",
+      "distributed": false,
+      "headline": "limitado a D (a medição sustentaria A) · A: auroc 0.830 [0.806, 0.856] · openi · n=2027",
+      "label": "cardiomegaly",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
       "refuted_by_measurement": false,
       "visibility": "research"
     },
@@ -240,6 +272,20 @@
     {
       "basis": [],
       "condition_id": "cxr.consolidation",
+      "distributed": false,
+      "headline": null,
+      "label": "consolidation",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.consolidation",
       "distributed": true,
       "headline": null,
       "label": "consolidation",
@@ -339,6 +385,22 @@
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
       "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [
+        "measured:openi:xr-own-v1:emphysema:discrimination"
+      ],
+      "condition_id": "cxr.emphysema",
+      "distributed": false,
+      "headline": "refutado por medição própria em openi: AUROC 0.6504 < auroc_min 0.8; limite inferior do IC da AUROC 0.5864 < auroc_ci_low_min 0.75",
+      "label": "emphysema",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": true,
       "visibility": "research"
     },
     {
@@ -505,6 +567,20 @@
     {
       "basis": [],
       "condition_id": "cxr.hernia",
+      "distributed": false,
+      "headline": null,
+      "label": "hernia",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.hernia",
       "distributed": true,
       "headline": null,
       "label": "hernia",
@@ -548,6 +624,22 @@
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
       "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [
+        "measured:openi:xr-own-v1:infiltration:discrimination"
+      ],
+      "condition_id": "cxr.infiltration",
+      "distributed": false,
+      "headline": "refutado por medição própria em openi: AUROC 0.6068 < auroc_min 0.8; limite inferior do IC da AUROC 0.5520 < auroc_ci_low_min 0.75",
+      "label": "infiltration",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": true,
       "visibility": "research"
     },
     {
@@ -668,6 +760,20 @@
     {
       "basis": [],
       "condition_id": "cxr.lung_mass",
+      "distributed": false,
+      "headline": null,
+      "label": "mass",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.lung_mass",
       "distributed": true,
       "headline": null,
       "label": "mass",
@@ -718,6 +824,20 @@
       "level": "D",
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.lung_nodule",
+      "distributed": false,
+      "headline": null,
+      "label": "nodule",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
       "refuted_by_measurement": false,
       "visibility": "research"
     },
@@ -847,6 +967,22 @@
     },
     {
       "basis": [
+        "measured:openi:xr-own-v1:pleural_effusion:discrimination"
+      ],
+      "condition_id": "cxr.pleural_effusion",
+      "distributed": false,
+      "headline": "limitado a D (a medição sustentaria A) · A: auroc 0.869 [0.826, 0.912] · openi · n=2027",
+      "label": "pleural_effusion",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [
         "measured:openi:xrv-densenet121-res224-all:pleural_effusion:discrimination"
       ],
       "condition_id": "cxr.pleural_effusion",
@@ -960,6 +1096,20 @@
     {
       "basis": [],
       "condition_id": "cxr.pleural_thickening",
+      "distributed": false,
+      "headline": null,
+      "label": "pleural_thickening",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.pleural_thickening",
       "distributed": true,
       "headline": null,
       "label": "pleural_thickening",
@@ -1010,6 +1160,20 @@
       "level": "D",
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.pneumonia",
+      "distributed": false,
+      "headline": null,
+      "label": "pneumonia",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
       "refuted_by_measurement": false,
       "visibility": "research"
     },
@@ -1102,6 +1266,22 @@
       "level": "D",
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [
+        "measured:nih-cxr14:xr-own-v1:pneumothorax:discrimination"
+      ],
+      "condition_id": "cxr.pneumothorax",
+      "distributed": false,
+      "headline": "limitado a D (a medição sustentaria C) · C: auroc 0.842 [0.822, 0.862] · nih-cxr14 · n=12109",
+      "label": "pneumothorax",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
       "refuted_by_measurement": false,
       "visibility": "research"
     },
@@ -1214,6 +1394,22 @@
       "visibility": "research"
     },
     {
+      "basis": [
+        "measured:nih-cxr14:xr-own-v1:pulmonary_edema:discrimination"
+      ],
+      "condition_id": "cxr.pulmonary_edema",
+      "distributed": false,
+      "headline": "limitado a D (a medição sustentaria C) · C: auroc 0.841 [0.815, 0.864] · nih-cxr14 · n=12255",
+      "label": "pulmonary_edema",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
       "basis": [],
       "condition_id": "cxr.pulmonary_edema",
       "distributed": true,
@@ -1302,6 +1498,20 @@
       "level": "D",
       "limited_by": [],
       "model_id": "xrv-resnet50-res512-all",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.pulmonary_fibrosis",
+      "distributed": false,
+      "headline": null,
+      "label": "fibrosis",
+      "level": "D",
+      "limited_by": [
+        "modelo 'xr-own-v1' sem manifesto no registro de modelos: não é artefato distribuído; nível limitado a D e fora de qualquer contagem"
+      ],
+      "model_id": "xr-own-v1",
       "refuted_by_measurement": false,
       "visibility": "research"
     },
@@ -1664,6 +1874,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "1901869d59cdeb4060a8bd9efb1648a77b03484330fe68f51119b4b96dc87c8a",
+  "evidence_digest": "bf6684364214620eed679d571a24487d0dd2a26d9d6a1c1cd4862527be9d4004",
   "protocol_id": "2026-11-v1"
 }

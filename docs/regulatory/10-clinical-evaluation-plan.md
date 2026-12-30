@@ -1,7 +1,7 @@
 ---
 doc_id: REG-10
 title: Plano de Avaliação Clínica
-status: RASCUNHO — v0.2
+status: RASCUNHO — v0.4
 date: 2026-11
 author: Dr. Guilherme Capel Pasqua (CRM-SP 175873)
 depends_on: [REG-01, REG-04]
@@ -105,7 +105,9 @@ Critérios de aceitação pré-especificados (METAS, não resultados):
 
 **Execução:** a primeira rodada é o `xr-own-v1`. O Open-i, de acesso aberto, é medido antes como
 avaliação externa intermediária e **não substitui** o VinDr-CXR: seus rótulos são extraídos do laudo.
-Pesos e limiares ficam fixos entre as duas medições.
+Pesos e limiares ficam fixos entre as duas medições. No Open-i, a margem foi respeitada em derrame
+pleural e **não** em cardiomegalia; pneumotórax ficou sem decisão
+([relatório](../evaluation/xr-own-v1.md)).
 
 **Desvios:** qualquer mudança de arquitetura, hiperparâmetro, limiar de abstenção ou exclusão de
 exames depois da exposição ao teste externo invalida o caráter confirmatório e é registrada como
@@ -188,3 +190,4 @@ confirmada com o CEP da instituição parceira.
 | v0.1 | 2026-11 | Criação; critérios iguais ao protocolo `2026-11-v1` |
 | v0.2 | 2026-11-27 | Consolidação com a v0.1 de `main`: pré-especificação do modelo próprio de RX (§3.1a) e ligação aos relatos exploratórios sem artefato |
 | v0.3 | 2026-12-30 | §3.1a: margem de piora fixada em número antes do treino; Open-i como avaliação externa intermediária, sem substituir o VinDr-CXR |
+| v0.4 | 2026-12-30 | §3.1a: resultado intermediário do `xr-own-v1` no Open-i, sem mudança de critério |

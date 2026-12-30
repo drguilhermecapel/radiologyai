@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **229 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **256 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **574 itens no plano, 229 registros medidos, 6 exclusões e 339 pendências**.
+O ledger contabiliza **574 itens no plano, 256 registros medidos, 6 exclusões e 312 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -400,6 +400,57 @@ Como ler:
 | `cxr.pulmonary_fibrosis` | `nih` | none | 0,906 [0,851; 0,961] | 7/2026 | não elegível | `evidence/measured/openi/xrv-densenet121-res224-nih/fibrosis.json` |
 | `cxr.pulmonary_fibrosis` | `pc` | none | 0,744 [0,575; 0,893] | 7/2026 | não elegível | `evidence/measured/openi/xrv-densenet121-res224-pc/fibrosis.json` |
 
+## Modelo próprio `xr-own-v1`
+
+Primeiro modelo treinado neste projeto, só para pesquisa. Na avaliação externa intermediária
+(Open-i), foi superior ao `pc` em derrame pleural (0,869 contra 0,798) e **inferior em cardiomegalia**
+(0,830 contra 0,874), onde não respeitou a margem de 0,05 fixada antes do treino. Pneumotórax ficou
+sem decisão. Os limiares do NIH não mantiveram a sensibilidade de exclusão de cardiomegalia no Open-i.
+O desfecho primário, no VinDr-CXR, continua pendente. O modelo não é distribuído e fica em nível D.
+[Relatório](docs/evaluation/xr-own-v1.md).
+
+<details>
+<summary>27 registros</summary>
+
+Open-i, externo:
+
+| Condição | AUROC [IC 95%] | positivos/n (teste) | Protocolo | Registro |
+|---|---|---|---|---|
+| `cxr.atelectasis` | 0,784 [0,744; 0,823] | 185/2026 | reprovado | `evidence/measured/openi/xr-own-v1/atelectasis.json` |
+| `cxr.cardiomegaly` | 0,830 [0,806; 0,856] | 138/2027 | aprovado | `evidence/measured/openi/xr-own-v1/cardiomegaly.json` |
+| `cxr.emphysema` | 0,650 [0,586; 0,709] | 52/2026 | reprovado | `evidence/measured/openi/xr-own-v1/emphysema.json` |
+| `cxr.hernia` | 0,770 [0,669; 0,863] | 30/2026 | não elegível | `evidence/measured/openi/xr-own-v1/hernia.json` |
+| `cxr.infiltration` | 0,607 [0,552; 0,659] | 60/2026 | reprovado | `evidence/measured/openi/xr-own-v1/infiltration.json` |
+| `cxr.lung_mass` | 0,814 [0,627; 0,999] | 5/2025 | não elegível | `evidence/measured/openi/xr-own-v1/mass.json` |
+| `cxr.lung_nodule` | 0,654 [0,541; 0,766] | 36/2028 | não elegível | `evidence/measured/openi/xr-own-v1/nodule.json` |
+| `cxr.pleural_effusion` | 0,869 [0,826; 0,912] | 92/2027 | aprovado | `evidence/measured/openi/xr-own-v1/pleural_effusion.json` |
+| `cxr.pleural_thickening` | 0,848 [0,701; 0,957] | 14/2026 | não elegível | `evidence/measured/openi/xr-own-v1/pleural_thickening.json` |
+| `cxr.pneumonia` | 0,656 [0,562; 0,759] | 40/2028 | não elegível | `evidence/measured/openi/xr-own-v1/pneumonia.json` |
+| `cxr.pneumothorax` | 0,716 [0,590; 0,846] | 12/2025 | não elegível | `evidence/measured/openi/xr-own-v1/pneumothorax.json` |
+| `cxr.pulmonary_edema` | 0,872 [0,821; 0,916] | 45/2027 | não elegível | `evidence/measured/openi/xr-own-v1/pulmonary_edema.json` |
+| `cxr.pulmonary_fibrosis` | 0,829 [0,741; 0,923] | 7/2026 | não elegível | `evidence/measured/openi/xr-own-v1/fibrosis.json` |
+
+Teste oficial do NIH, mesma instituição do treino:
+
+| Condição | AUROC [IC 95%] | positivos/n (teste) | Protocolo | Registro |
+|---|---|---|---|---|
+| `cxr.atelectasis` | 0,754 [0,735; 0,772] | 1672/12113 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/atelectasis.json` |
+| `cxr.cardiomegaly` | 0,895 [0,875; 0,912] | 602/12176 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/cardiomegaly.json` |
+| `cxr.consolidation` | 0,742 [0,722; 0,760] | 891/12235 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/consolidation.json` |
+| `cxr.emphysema` | 0,835 [0,808; 0,859] | 511/12059 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/emphysema.json` |
+| `cxr.hernia` | 0,846 [0,769; 0,912] | 45/12043 | não elegível | `evidence/measured/nih-cxr14/xr-own-v1/hernia.json` |
+| `cxr.infiltration` | 0,695 [0,680; 0,709] | 2813/12222 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/infiltration.json` |
+| `cxr.lung_mass` | 0,790 [0,759; 0,822] | 864/12153 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/mass.json` |
+| `cxr.lung_nodule` | 0,711 [0,674; 0,742] | 777/12318 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/nodule.json` |
+| `cxr.pleural_effusion` | 0,831 [0,818; 0,844] | 2284/12204 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pleural_effusion.json` |
+| `cxr.pleural_thickening` | 0,742 [0,714; 0,769] | 479/11998 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/pleural_thickening.json` |
+| `cxr.pneumonia` | 0,675 [0,639; 0,709] | 262/12457 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/pneumonia.json` |
+| `cxr.pneumothorax` | 0,842 [0,822; 0,862] | 1197/12109 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pneumothorax.json` |
+| `cxr.pulmonary_edema` | 0,841 [0,815; 0,864] | 474/12255 | aprovado | `evidence/measured/nih-cxr14/xr-own-v1/pulmonary_edema.json` |
+| `cxr.pulmonary_fibrosis` | 0,755 [0,699; 0,809] | 207/12017 | reprovado | `evidence/measured/nih-cxr14/xr-own-v1/fibrosis.json` |
+
+</details>
+
 ## Resultados ChestX-Det
 
 Os 54 registros exploratórios preservam as estimativas e a comparação histórica com as barras numéricas. A divisão e o bootstrap usaram a imagem como unidade. Sem identificação de paciente, o ledger marca todos como inelegíveis para o catálogo. A tabela mostra a comparação numérica registrada em cada artefato.
@@ -491,14 +542,12 @@ cada um estão no ledger.
 
 
 <details>
-<summary>Ids pendentes do modelo próprio, declarados antes do treino (38)</summary>
+<summary>Ids pendentes do modelo próprio, declarados antes do treino (11)</summary>
 
 O `xr-own-v1` está especificado em [`configs/train/xr-own-v1.yaml`](configs/train/xr-own-v1.yaml). O
-desfecho primário é o VinDr-CXR, à espera de credenciamento. O Open-i é a avaliação externa
-intermediária, de acesso aberto. O teste do NIH é da mesma instituição do treino.
+desfecho primário é o VinDr-CXR, à espera de credenciamento. O Open-i e o teste do NIH já foram
+medidos.
 
-- `openi-frontal` (13): `xr-own-v1@openi-frontal#atelectasis`, `xr-own-v1@openi-frontal#cardiomegaly`, `xr-own-v1@openi-frontal#pulmonary_edema`, `xr-own-v1@openi-frontal#pleural_effusion`, `xr-own-v1@openi-frontal#emphysema`, `xr-own-v1@openi-frontal#fibrosis`, `xr-own-v1@openi-frontal#hernia`, `xr-own-v1@openi-frontal#infiltration`, `xr-own-v1@openi-frontal#mass`, `xr-own-v1@openi-frontal#nodule`, `xr-own-v1@openi-frontal#pleural_thickening`, `xr-own-v1@openi-frontal#pneumonia`, `xr-own-v1@openi-frontal#pneumothorax`
-- `nih-cxr14-test` (14): `xr-own-v1@nih-cxr14-test#atelectasis`, `xr-own-v1@nih-cxr14-test#cardiomegaly`, `xr-own-v1@nih-cxr14-test#pleural_effusion`, `xr-own-v1@nih-cxr14-test#infiltration`, `xr-own-v1@nih-cxr14-test#mass`, `xr-own-v1@nih-cxr14-test#nodule`, `xr-own-v1@nih-cxr14-test#pneumonia`, `xr-own-v1@nih-cxr14-test#pneumothorax`, `xr-own-v1@nih-cxr14-test#consolidation`, `xr-own-v1@nih-cxr14-test#pulmonary_edema`, `xr-own-v1@nih-cxr14-test#emphysema`, `xr-own-v1@nih-cxr14-test#fibrosis`, `xr-own-v1@nih-cxr14-test#pleural_thickening`, `xr-own-v1@nih-cxr14-test#hernia`
 - `vindr-cxr-test` (11): `xr-own-v1@vindr-cxr-test#atelectasis`, `xr-own-v1@vindr-cxr-test#cardiomegaly`, `xr-own-v1@vindr-cxr-test#consolidation`, `xr-own-v1@vindr-cxr-test#emphysema`, `xr-own-v1@vindr-cxr-test#fibrosis`, `xr-own-v1@vindr-cxr-test#infiltration`, `xr-own-v1@vindr-cxr-test#pleural_effusion`, `xr-own-v1@vindr-cxr-test#pleural_thickening`, `xr-own-v1@vindr-cxr-test#pneumonia`, `xr-own-v1@vindr-cxr-test#pneumothorax`, `xr-own-v1@vindr-cxr-test#pulmonary_edema`
 
 </details>

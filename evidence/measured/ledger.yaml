@@ -8298,410 +8298,424 @@ entries:
   n_positive: 400
   reasons: []
 - job: xr-own-v1@openi-frontal#atelectasis
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: openi
   label: atelectasis
   condition_id: cxr.atelectasis
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/atelectasis.json
+  kind: measured_external
+  leakage: none
+  n_total: 2026
+  n_positive: 185
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7842 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.7437 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#cardiomegaly
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: openi
   label: cardiomegaly
   condition_id: cxr.cardiomegaly
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/openi/xr-own-v1/cardiomegaly.json
+  kind: measured_external
+  leakage: none
+  n_total: 2027
+  n_positive: 138
+  reasons: []
 - job: xr-own-v1@openi-frontal#pulmonary_edema
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: pulmonary_edema
   condition_id: cxr.pulmonary_edema
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/pulmonary_edema.json
+  kind: measured_external
+  leakage: none
+  n_total: 2027
+  n_positive: 45
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 27 < min_positive 30'
 - job: xr-own-v1@openi-frontal#pleural_effusion
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: openi
   label: pleural_effusion
   condition_id: cxr.pleural_effusion
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/openi/xr-own-v1/pleural_effusion.json
+  kind: measured_external
+  leakage: none
+  n_total: 2027
+  n_positive: 92
+  reasons: []
 - job: xr-own-v1@openi-frontal#emphysema
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: openi
   label: emphysema
   condition_id: cxr.emphysema
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/emphysema.json
+  kind: measured_external
+  leakage: none
+  n_total: 2026
+  n_positive: 52
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.6504 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5864 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#fibrosis
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: fibrosis
   condition_id: cxr.pulmonary_fibrosis
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/fibrosis.json
+  kind: measured_external
+  leakage: none
+  n_total: 2026
+  n_positive: 7
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 7 < min_positive 30'
+  - limite inferior do IC da AUROC 0.7409 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#hernia
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: hernia
   condition_id: cxr.hernia
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/hernia.json
+  kind: measured_external
+  leakage: none
+  n_total: 2026
+  n_positive: 30
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 19 < min_positive 30'
+  - AUROC 0.7703 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6686 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#infiltration
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: openi
   label: infiltration
   condition_id: cxr.infiltration
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/infiltration.json
+  kind: measured_external
+  leakage: none
+  n_total: 2026
+  n_positive: 60
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.6068 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5520 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#mass
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: mass
   condition_id: cxr.lung_mass
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/mass.json
+  kind: measured_external
+  leakage: none
+  n_total: 2025
+  n_positive: 5
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 3 < min_positive 30'
+  - limite inferior do IC da AUROC 0.6273 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#nodule
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: nodule
   condition_id: cxr.lung_nodule
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/nodule.json
+  kind: measured_external
+  leakage: none
+  n_total: 2028
+  n_positive: 36
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 25 < min_positive 30'
+  - AUROC 0.6537 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5413 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#pleural_thickening
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: pleural_thickening
   condition_id: cxr.pleural_thickening
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/pleural_thickening.json
+  kind: measured_external
+  leakage: none
+  n_total: 2026
+  n_positive: 14
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 10 < min_positive 30'
+  - limite inferior do IC da AUROC 0.7013 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#pneumonia
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: pneumonia
   condition_id: cxr.pneumonia
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/pneumonia.json
+  kind: measured_external
+  leakage: none
+  n_total: 2028
+  n_positive: 40
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 25 < min_positive 30'
+  - AUROC 0.6564 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5616 < auroc_ci_low_min 0.75
 - job: xr-own-v1@openi-frontal#pneumothorax
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: openi
   label: pneumothorax
   condition_id: cxr.pneumothorax
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/openi/xr-own-v1/pneumothorax.json
+  kind: measured_external
+  leakage: none
+  n_total: 2025
+  n_positive: 12
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 8 < min_positive 30'
+  - AUROC 0.7165 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.5898 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#atelectasis
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: atelectasis
   condition_id: cxr.atelectasis
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/atelectasis.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12113
+  n_positive: 1672
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7541 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.7354 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#cardiomegaly
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: cardiomegaly
   condition_id: cxr.cardiomegaly
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/nih-cxr14/xr-own-v1/cardiomegaly.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12176
+  n_positive: 602
+  reasons: []
 - job: xr-own-v1@nih-cxr14-test#pleural_effusion
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: pleural_effusion
   condition_id: cxr.pleural_effusion
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/nih-cxr14/xr-own-v1/pleural_effusion.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12204
+  n_positive: 2284
+  reasons: []
 - job: xr-own-v1@nih-cxr14-test#infiltration
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: infiltration
   condition_id: cxr.infiltration
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/infiltration.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12222
+  n_positive: 2813
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.6954 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6798 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#mass
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: mass
   condition_id: cxr.lung_mass
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/mass.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12153
+  n_positive: 864
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7902 < auroc_min 0.8
 - job: xr-own-v1@nih-cxr14-test#nodule
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: nodule
   condition_id: cxr.lung_nodule
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/nodule.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12318
+  n_positive: 777
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7111 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6741 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#pneumonia
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: pneumonia
   condition_id: cxr.pneumonia
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/pneumonia.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12457
+  n_positive: 262
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.6754 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6385 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#pneumothorax
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: pneumothorax
   condition_id: cxr.pneumothorax
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/nih-cxr14/xr-own-v1/pneumothorax.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12109
+  n_positive: 1197
+  reasons: []
 - job: xr-own-v1@nih-cxr14-test#consolidation
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: consolidation
   condition_id: cxr.consolidation
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/consolidation.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12235
+  n_positive: 891
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7418 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.7223 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#pulmonary_edema
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: pulmonary_edema
   condition_id: cxr.pulmonary_edema
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/nih-cxr14/xr-own-v1/pulmonary_edema.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12255
+  n_positive: 474
+  reasons: []
 - job: xr-own-v1@nih-cxr14-test#emphysema
-  outcome: pendente
+  outcome: aprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: emphysema
   condition_id: cxr.emphysema
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
-  reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  record: measured/nih-cxr14/xr-own-v1/emphysema.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12059
+  n_positive: 511
+  reasons: []
 - job: xr-own-v1@nih-cxr14-test#fibrosis
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: fibrosis
   condition_id: cxr.pulmonary_fibrosis
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/fibrosis.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12017
+  n_positive: 207
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7555 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.6991 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#pleural_thickening
-  outcome: pendente
+  outcome: reprovado
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: pleural_thickening
   condition_id: cxr.pleural_thickening
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/pleural_thickening.json
+  kind: measured_internal
+  leakage: known
+  n_total: 11998
+  n_positive: 479
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - AUROC 0.7415 < auroc_min 0.8
+  - limite inferior do IC da AUROC 0.7139 < auroc_ci_low_min 0.75
 - job: xr-own-v1@nih-cxr14-test#hernia
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xr-own-v1
   dataset_id: nih-cxr14
   label: hernia
   condition_id: cxr.hernia
   endpoint: discrimination
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/nih-cxr14/xr-own-v1/hernia.json
+  kind: measured_internal
+  leakage: known
+  n_total: 12043
+  n_positive: 45
   reasons:
-  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+  - 'não elegível: pacientes positivos 16 < min_positive 30'
 - job: xr-own-v1@vindr-cxr-test#atelectasis
   outcome: pendente
   model_id: xr-own-v1

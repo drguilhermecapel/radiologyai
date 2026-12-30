@@ -18,7 +18,7 @@ Conjunto documental em construção para a trajetória SaMD/ANVISA descrita em
 | 07 | [Descrição da Arquitetura (62304 §5.3)](07-architecture.md) | rascunho v0.3 — núcleo (incl. ONNX, Platt, trava de regressão), análise, fábrica de evidência e plataforma conferidos contra a árvore |
 | 08 | [Lista SOUP](08-soup-list.md) | **gerada** por `scripts/soup.py`, verificada no CI |
 | 09 | [Plano de Verificação](09-verification-plan.md) | rascunho v0.4 |
-| 10 | [Plano de Avaliação Clínica](10-clinical-evaluation-plan.md) | rascunho v0.2 — critérios = [protocolo pré-registrado](../protocolo-evidencia.md); modelo próprio de RX pré-especificado |
+| 10 | [Plano de Avaliação Clínica](10-clinical-evaluation-plan.md) | rascunho v0.4 — critérios = [protocolo pré-registrado](../protocolo-evidencia.md); modelo próprio de RX pré-especificado |
 | 11 | [Cibersegurança + LGPD/DPIA](11-cybersecurity-lgpd.md) | rascunho v0.5 — plano de vulnerabilidades proposto; expurgo de `medai_security.db` do histórico pendente |
 | 12 | [Rotulagem / IFU (pt-BR)](12-labeling-ifu.md) | rascunho v0.2 — versão de pesquisa; rota legada e trilha de auditoria descritas |
 | 13 | [Matriz de Rastreabilidade](13-traceability.md) | **gerada** por `scripts/trace.py`, verificada no CI |
