@@ -45,8 +45,8 @@ Conferência das unidades Hounsfield em 17 séries (2.507 cortes), a menor de ca
 `reports/verification/risk-005-ct-mg.json`:
 
 - HU igual à leitura direta dos bytes, sem diferença, e cortes em ordem geométrica em todas.
-- Pico do ar entre −1005 e −990 HU em 15 séries. Nas outras duas, com pouco ar na faixa analisada, o
-  pico caiu na borda do histograma (−945) e não serve de conferência.
+- Pico do ar entre −1005 e −990 HU em 14 séries. Nas outras 3, o pico caiu na borda do
+  histograma (−945) e não serve de conferência.
 - 4 séries GE preenchem fora do círculo de reconstrução com −3024 HU. O plugin de TC as recusava; o
   limite foi corrigido (REQ-137).
 - 1 série é de paciente de 14 anos segundo o cabeçalho, recusada pelo escopo de adultos.

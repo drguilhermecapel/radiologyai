@@ -1,0 +1,93 @@
+{
+ "ct": {
+  "source": "LIDC-IDRI (TCIA), menor série de cada modelo de tomógrafo",
+  "n_series": 17,
+  "n_slices": 2507,
+  "files_sha256": "da827f937c1b01474d2ae1d066ae4a958459c16b346648a4542fb11f799998f8",
+  "scanner_models": [
+   "GE MEDICAL SYSTEMS LightSpeed Plus",
+   "GE MEDICAL SYSTEMS LightSpeed Power",
+   "GE MEDICAL SYSTEMS LightSpeed Pro 16",
+   "GE MEDICAL SYSTEMS LightSpeed QX/i",
+   "GE MEDICAL SYSTEMS LightSpeed Ultra",
+   "GE MEDICAL SYSTEMS LightSpeed VCT",
+   "GE MEDICAL SYSTEMS LightSpeed16",
+   "Philips Brilliance 16P",
+   "Philips Brilliance 40",
+   "Philips Brilliance 64",
+   "Philips Brilliance16",
+   "SIEMENS Definition",
+   "SIEMENS Emotion 6",
+   "SIEMENS Emotion Duo",
+   "SIEMENS Sensation 16",
+   "SIEMENS Sensation 64",
+   "TOSHIBA Aquilion"
+  ],
+  "refused_series": {},
+  "out_of_scope": {
+   "paciente com 14.0 anos; população pediátrica fora do escopo": 1
+  },
+  "preprocess": {
+   "aceito": 17
+  },
+  "max_error_hu": 0.0,
+  "ordered_by_position": 17,
+  "minimum_hu": [
+   -3024.0,
+   -1000.0
+  ],
+  "maximum_hu": [
+   1537.0,
+   8155.0
+  ],
+  "air_peak_hu": [
+   -1005,
+   -1005,
+   -1005,
+   -1005,
+   -1000,
+   -1000,
+   -1000,
+   -1000,
+   -1000,
+   -1000,
+   -1000,
+   -1000,
+   -1000,
+   -990,
+   -945,
+   -945,
+   -945
+  ],
+  "soft_tissue_peak_hu": [
+   -20,
+   -20,
+   20,
+   30,
+   35,
+   35,
+   40,
+   40,
+   40,
+   45,
+   45,
+   50,
+   50,
+   50,
+   65,
+   65,
+   70
+  ]
+ },
+ "mg": {
+  "source": "CMMD (TCIA), 40 séries sorteadas",
+  "n_images": 116,
+  "files_sha256": "0db073d3a5217907751d321a72a8f631a31727e9d4e96fa2e0b00074a5ea029d",
+  "voi_function": "SIGMOID",
+  "max_error": 1.1102230246251565e-16,
+  "error_if_linear_window": 0.11920292202211755,
+  "side_and_view_read": 116
+ },
+ "git_sha": "cc19b1cc4b5f21910829eb7c359b3e73dcc0f619",
+ "git_dirty": false
+}

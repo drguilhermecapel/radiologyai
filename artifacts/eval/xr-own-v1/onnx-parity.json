@@ -2,22 +2,22 @@
  "model": "xr-own-v1",
  "weights_sha256": "7d03931333b45fe716bdee28b915074e1dd8ee0a4d1273268f22c52a28b80554",
  "onnx": {
-  "bytes": 28215017,
-  "sha256": "59f035ed739440f2e23a72a93206a422419da4ada07857f8100f776446fedbff",
+  "bytes": 28229766,
+  "sha256": "65aebb327bf667defa0a4b7bf21921c042038ebb130ad5909cc200ddb399ea51",
   "opset": 17
  },
  "dataset": "openi-frontal",
  "n_exams": 100,
  "tolerance": 0.0001,
  "max_abs_difference": {
-  "logit": 6.67572021484375e-06,
-  "probability": 4.4845998102560625e-07
+  "logit": 5.245208740234375e-06,
+  "probability": 4.830257120391757e-07
  },
  "passed": true,
  "versions": {
   "torch": "2.15.0+cpu",
   "onnxruntime": "1.32.0"
  },
- "git_sha": "22581968a72c1e349c9a6ee16a875f15eba2b460",
+ "git_sha": "cc19b1cc4b5f21910829eb7c359b3e73dcc0f619",
  "git_dirty": false
 }

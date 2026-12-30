@@ -105,14 +105,14 @@ Open-i. Pesos, limiares e critérios não mudaram.
 ## Paridade PyTorch–ONNX
 
 Exigida no G2 (REG-10 §3.1a, item 5). Em 100 exames do Open-i sorteados com a semente do protocolo, a
-maior diferença absoluta entre PyTorch e ONNX Runtime foi de 6,7e-06 no logit e 4,5e-07 na
+maior diferença absoluta entre PyTorch e ONNX Runtime foi de 5,2e-06 no logit e 4,8e-07 na
 probabilidade, para um limite de 1e-4 (`artifacts/eval/xr-own-v1/onnx-parity.json`). O registro
 guarda o hash do arquivo ONNX, que não está no repositório. Esse teste compara só a rede, com a mesma
 entrada.
 
 O caminho completo do produto (leitura do DICOM, escopo, pré-processamento e backend ONNX) foi
 rodado nas 284 radiografias do LIDC-IDRI aceitas pelo escopo. A maior diferença de probabilidade para
-o caminho da avaliação em PyTorch foi de PRODDIFF (`artifacts/eval/xr-own-v1/onnx-backend.json`).
+o caminho da avaliação em PyTorch foi de 5,5e-07 (`artifacts/eval/xr-own-v1/onnx-backend.json`).
 Não é avaliação de desempenho: essas imagens não têm rótulo aqui.
 
 Essa conferência encontrou dois defeitos, corrigidos em seguida. A rota `/analyze` esticava o contraste
