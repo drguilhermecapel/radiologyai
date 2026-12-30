@@ -16770,3 +16770,785 @@ jobs:
       (pasta tb/, caixas ''ObsoletePulmonaryTuberculosis'') conta como positiva.'
     - 'Imagens redimensionadas pelos autores para 512x512 sem manter a proporção (originais ~3000 px, ex.
       1761x2022 no XML): geometria distorcida em relação ao treino da sonda.'
+
+  # Modelo próprio: declarado antes do treino.
+  - id: xr-own-v1@openi-frontal#atelectasis
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#cardiomegaly
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#pulmonary_edema
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: pulmonary_edema
+    condition_id: cxr.pulmonary_edema
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: pulmonary_edema
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#pleural_effusion
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#emphysema
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: emphysema
+    condition_id: cxr.emphysema
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: emphysema
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#fibrosis
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: fibrosis
+    condition_id: cxr.pulmonary_fibrosis
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: fibrosis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#hernia
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: hernia
+    condition_id: cxr.hernia
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: hernia
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#infiltration
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: infiltration
+    condition_id: cxr.infiltration
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: infiltration
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#mass
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: mass
+    condition_id: cxr.lung_mass
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: mass
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#nodule
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: nodule
+    condition_id: cxr.lung_nodule
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: nodule
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#pleural_thickening
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: pleural_thickening
+    condition_id: cxr.pleural_thickening
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: pleural_thickening
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#pneumonia
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: pneumonia
+    condition_id: cxr.pneumonia
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: pneumonia
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@openi-frontal#pneumothorax
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: openi
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xr-own-v1/openi-frontal/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#atelectasis
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#cardiomegaly
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#pleural_effusion
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#infiltration
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: infiltration
+    condition_id: cxr.infiltration
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: infiltration
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#mass
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: mass
+    condition_id: cxr.lung_mass
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: mass
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#nodule
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: nodule
+    condition_id: cxr.lung_nodule
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: nodule
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#pneumonia
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: pneumonia
+    condition_id: cxr.pneumonia
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: pneumonia
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#pneumothorax
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#consolidation
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: consolidation
+    condition_id: cxr.consolidation
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: consolidation
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#pulmonary_edema
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: pulmonary_edema
+    condition_id: cxr.pulmonary_edema
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: pulmonary_edema
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#emphysema
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: emphysema
+    condition_id: cxr.emphysema
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: emphysema
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#fibrosis
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: fibrosis
+    condition_id: cxr.pulmonary_fibrosis
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: fibrosis
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#pleural_thickening
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: pleural_thickening
+    condition_id: cxr.pleural_thickening
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: pleural_thickening
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.
+  - id: xr-own-v1@nih-cxr14-test#hernia
+    status: pending
+    reason: especificado em configs/train/xr-own-v1.yaml, ainda em treino
+    model_id: xr-own-v1
+    dataset_id: nih-cxr14
+    label: hernia
+    condition_id: cxr.hernia
+    predictions: xr-own-v1/nih-cxr14-test/evidence.parquet
+    label_column: hernia
+    score_scale: logit
+    training_data:
+    - nih-cxr14
+    internal_holdout: true
+    reference_standard: report_nlp
+    population: NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt,
+      25596 imagens, pacientes disjuntos do split oficial de treino)
+    weights:
+      model: /root/medai-cache/weights/registry/xr-own-v1/xr-own-v1.safetensors
+    caveats:
+    - Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.
+    - O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente);
+      IC por bootstrap agrupado por paciente.
+    - Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml),
+      publicados no git antes do treino.
+    - O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou
+      esses resultados.

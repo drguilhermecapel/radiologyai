@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **536 itens no plano, 229 registros medidos, 6 exclusões e 301 pendências**.
+O ledger contabiliza **563 itens no plano, 229 registros medidos, 6 exclusões e 328 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -489,6 +489,18 @@ cada um estão no ledger.
   o split/rótulos. `nih`/`all`: vazamento `known` por linhagem NIH; os outros quatro:
   `none` apenas pela linhagem declarada. Todos permanecem pendentes, sem métricas.
 
+
+<details>
+<summary>Ids pendentes do modelo próprio, declarados antes do treino (27)</summary>
+
+O `xr-own-v1` está especificado em [`configs/train/xr-own-v1.yaml`](configs/train/xr-own-v1.yaml). O
+desfecho primário é cardiomegalia no Open-i; os demais são secundários. O teste do NIH é da mesma
+instituição do treino.
+
+- `openi-frontal` (13): `xr-own-v1@openi-frontal#atelectasis`, `xr-own-v1@openi-frontal#cardiomegaly`, `xr-own-v1@openi-frontal#pulmonary_edema`, `xr-own-v1@openi-frontal#pleural_effusion`, `xr-own-v1@openi-frontal#emphysema`, `xr-own-v1@openi-frontal#fibrosis`, `xr-own-v1@openi-frontal#hernia`, `xr-own-v1@openi-frontal#infiltration`, `xr-own-v1@openi-frontal#mass`, `xr-own-v1@openi-frontal#nodule`, `xr-own-v1@openi-frontal#pleural_thickening`, `xr-own-v1@openi-frontal#pneumonia`, `xr-own-v1@openi-frontal#pneumothorax`
+- `nih-cxr14-test` (14): `xr-own-v1@nih-cxr14-test#atelectasis`, `xr-own-v1@nih-cxr14-test#cardiomegaly`, `xr-own-v1@nih-cxr14-test#pleural_effusion`, `xr-own-v1@nih-cxr14-test#infiltration`, `xr-own-v1@nih-cxr14-test#mass`, `xr-own-v1@nih-cxr14-test#nodule`, `xr-own-v1@nih-cxr14-test#pneumonia`, `xr-own-v1@nih-cxr14-test#pneumothorax`, `xr-own-v1@nih-cxr14-test#consolidation`, `xr-own-v1@nih-cxr14-test#pulmonary_edema`, `xr-own-v1@nih-cxr14-test#emphysema`, `xr-own-v1@nih-cxr14-test#fibrosis`, `xr-own-v1@nih-cxr14-test#pleural_thickening`, `xr-own-v1@nih-cxr14-test#hernia`
+
+</details>
 
 <details>
 <summary>Ids pendentes por credenciamento (301)</summary>

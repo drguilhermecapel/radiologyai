@@ -8297,3 +8297,408 @@ entries:
   n_total: 4137
   n_positive: 400
   reasons: []
+- job: xr-own-v1@openi-frontal#atelectasis
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#cardiomegaly
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#pulmonary_edema
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#pleural_effusion
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#emphysema
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#fibrosis
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#hernia
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: hernia
+  condition_id: cxr.hernia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#infiltration
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#mass
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: mass
+  condition_id: cxr.lung_mass
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#nodule
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: nodule
+  condition_id: cxr.lung_nodule
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#pleural_thickening
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#pneumonia
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@openi-frontal#pneumothorax
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: openi
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#atelectasis
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#cardiomegaly
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#pleural_effusion
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#infiltration
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#mass
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: mass
+  condition_id: cxr.lung_mass
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#nodule
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: nodule
+  condition_id: cxr.lung_nodule
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#pneumonia
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#pneumothorax
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#consolidation
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: consolidation
+  condition_id: cxr.consolidation
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#pulmonary_edema
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#emphysema
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#fibrosis
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#pleural_thickening
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino
+- job: xr-own-v1@nih-cxr14-test#hernia
+  outcome: pendente
+  model_id: xr-own-v1
+  dataset_id: nih-cxr14
+  label: hernia
+  condition_id: cxr.hernia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - especificado em configs/train/xr-own-v1.yaml, ainda em treino

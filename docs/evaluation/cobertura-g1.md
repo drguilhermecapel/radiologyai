@@ -33,6 +33,8 @@ das predições, da referência e do protocolo.
 | `mimic-cxr` | 8 | 21 | 59 |
 | `mimic-cxr-test-radiologist` | 8 | 21 | 59 |
 | `rsna-pneumonia` | 1 | 4 | 6 |
+| `nih-cxr14` | 0 | 0 | 14 |
+| `openi` | 0 | 0 | 13 |
 | `rsna-screening-mammo` | 0 | 0 | 1 |
 
 ## Condições e saídas do modelo

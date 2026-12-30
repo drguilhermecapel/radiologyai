@@ -13,9 +13,6 @@ import pytest
 np = pytest.importorskip("numpy")
 pd = pytest.importorskip("pandas")
 torch = pytest.importorskip("torch")
-pytest.importorskip("torchxrayvision")
-pytest.importorskip("safetensors")
-pytest.importorskip("scipy")
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -34,6 +31,8 @@ def own(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 
 def _tiny(own: ModuleType, monkeypatch: pytest.MonkeyPatch, work: Path) -> dict[str, Any]:
     """Dois rótulos fáceis (mancha à esquerda, mancha à direita), imagens de 64 pixels."""
+    pytest.importorskip("torchxrayvision")
+    pytest.importorskip("safetensors")
     spec = own.load_spec()
     spec["labels"] = ["Cardiomegaly", "Effusion"]
     spec["data"] |= {"validation_fraction": 0.25, "calibration_fraction": 0.25}

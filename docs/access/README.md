@@ -4,7 +4,7 @@ Este guia é o **pacote de credenciamento**: o que o responsável precisa fazer,
 próprio nome, para que o projeto possa medir os modelos em VinDr-CXR, MIMIC-CXR-JPG,
 CheXpert (validação e teste) e RSNA (Pneumonia e Screening Mammography), e os comandos
 exatos para rodar depois. As medições já estão **pré-especificadas** em
-`evidence/measured/plan.yaml` com `status: pending` (301 itens; lista no
+`evidence/measured/plan.yaml` com `status: pending` (301 dos 328; os outros 27 são do modelo próprio em treino; lista no
 [HONEST_STATUS](../../HONEST_STATUS.md)) — escritas antes de qualquer acesso ao dado.
 
 Por que importa: a primeira linha de base mediu AUROC 0,664 (`artifacts/eval/xrv-densenet121-pc__20260912T215742Z/metrics.json`)
