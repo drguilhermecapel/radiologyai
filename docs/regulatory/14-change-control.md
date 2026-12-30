@@ -47,7 +47,8 @@ com motivo, arquivos afetados e impacto em requisitos e riscos.
    M2, artefato de avaliação novo em `artifacts/eval/`.
 5. **Revisão e aprovação**: revisão de PR; para M2/M3, aprovação do responsável registrada na PR.
 6. **Integração** em `main`; matriz de rastreabilidade e lista SOUP regeneradas pelos scripts.
-7. **Liberação** (quando houver): etiqueta, notas de versão com as mudanças por classe.
+7. **Liberação** (quando houver): etiqueta `v<versão>` em commit da `main`; `release.yml` monta o
+   rascunho com os artefatos do CI (REQ-206); uma pessoa escreve as mudanças por classe e publica.
 
 ## 3. Gestão de configuração
 
@@ -113,3 +114,4 @@ Problema que afeta evidência já publicada (ex.: vazamento descoberto depois): 
 | v0.1 | 2026-11 | Criação |
 | v0.2 | 2026-11-27 | Consolidação com `14-change-control-and-problem-resolution.md` de `main` (removido): escopo, lista de impacto, classes de problema, não recorrência, transição para QMS |
 | v0.3 | 2026-12-29 | Modelos de issue e PR; regras de proteção da `main` transcritas, com a lacuna de CI não obrigatório |
+| v0.4 | 2026-12-30 | Passo de liberação ligado a `release.yml` (REQ-206) |

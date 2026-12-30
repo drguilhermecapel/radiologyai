@@ -83,6 +83,7 @@ _NON_IMAGE_SOP_PREFIXES = (
     "1.2.840.10008.5.1.4.1.1.88.",  # SR
     "1.2.840.10008.5.1.4.1.1.11.",  # estados de apresentação
 )
+_SECONDARY_CAPTURE = "1.2.840.10008.5.1.4.1.1.7"  # e as multiframe, `.7.1` a `.7.4`
 
 
 class IngestRejectedError(IngestionError):
@@ -555,6 +556,22 @@ def _prepare(
     return prepared, study_uid, patient_pseudo
 
 
+def _may_have_burned_in_text(image: ImageData) -> bool:
+    """REQ-205: declarado no cabeçalho, ou não declarado numa origem que costuma ter texto.
+
+    Origens: US, captura secundária (telas e documentos digitalizados) e PNG/JPEG, que não
+    têm onde declarar. ``BurnedInAnnotation = NO`` é aceito como declarado.
+    """
+    declared = image.meta.burned_in_annotation
+    if declared is not None:
+        return declared
+    return (
+        image.modality.value == "US"
+        or image.meta.source_format == "raster"
+        or f"{image.meta.sop_class_uid}.".startswith(f"{_SECONDARY_CAPTURE}.")
+    )
+
+
 def ingest(
     items: list[tuple[str, Path]],
     *,
@@ -625,9 +642,7 @@ def ingest(
         else:
             chosen, origin = infer_exam_type(images), "metadata"
         for image in images:
-            if image.meta.burned_in_annotation or (
-                image.modality.value == "US" and image.meta.burned_in_annotation is None
-            ):
+            if _may_have_burned_in_text(image):
                 warnings.append(
                     "possível texto gravado no pixel (BurnedInAnnotation); a des-identificação "
                     "não remove texto da imagem (perigo H-09)"

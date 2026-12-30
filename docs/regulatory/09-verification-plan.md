@@ -29,6 +29,7 @@ simulada, hash inválido) pode ser reintroduzido; (3) os controles de risco do
 | Sistema | executores de avaliação e testes ponta a ponta | resultados reproduzíveis com a mesma semente; nenhum resultado sem modelo real |
 | Requisito | testes com `@pytest.mark.requirement("REQ-NNN")` | todo requisito tem ao menos um teste verificador (`scripts/trace.py --check`) |
 | Estático | ruff, mypy `--strict`, `scripts/check_honesty.py`, bandit | zero violações |
+| Ponta a ponta | job `e2e` de `.github/workflows/ci.yml` | fluxo normal (envio, análise com pesos reais, revisão, assinatura, PDF, auditoria) e modo silencioso concluídos no navegador |
 | Interface | job `frontend` de `.github/workflows/ci.yml` | tipos, testes unitários, tipos do cliente iguais ao contrato OpenAPI e build aprovados |
 | Pesos reais | jobs `ml` (Python 3.11) e `colab` (Python 3.13, torch mais recente) de `.github/workflows/ci.yml` | testes do backend, do Grad-CAM e da linha de base aprovados; sha256 do card conferido |
 | Trava de regressão | `tests/evaluation/test_baseline_regression.py`; `radiologyai check-regression` | queda de AUROC macro acima da tolerância, menos rótulos avaliados ou dataset não externo ao treino ⇒ reprovação |
@@ -85,7 +86,10 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 - `scripts/verification_report.py` grava `<git_sha>/verification.json` e o JUnit: testes aprovados,
   reprovados e pulados (com motivo), cobertura, resultado de cada portão e hash do `uv.lock`. O CI
   publica um por versão de Python como artefato `verification-py<versão>`.
-- Pendente: anexar o relatório a cada liberação (ainda não há release; o artefato do Actions expira).
+- `.github/workflows/release.yml` monta o rascunho da liberação com os relatórios, wheel, sdist,
+  SBOM e `SHA256SUMS` do CI do commit etiquetado (REQ-206). Nenhuma liberação foi feita ainda, e o
+  workflow só foi ensaiado localmente, com os artefatos reais do CI. O artefato do Actions expira
+  em 90 dias por padrão: etiquetar antes disso.
 
 ## 6. Verificações planejadas por portão
 
@@ -96,7 +100,7 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 | G1 | lateralidade propagada do DICOM (RISK-006) — coberta em RX (REQ-043, `TestXRLaterality`), mamografia (REQ-141) e TC, US e eco (REQ-194); verificação de REQ-043 em pipeline de RX com dado real |
 | G1 | biomarcador abstém sem pré-condição (RISK-011) — REQ-133, REQ-135, REQ-136, REQ-138 escritos; a verificação deles é exigida antes do fechamento de G1 para TC |
 | G2 | paridade torch ↔ ONNX para o modelo próprio (diferença absoluta máxima < `1e-4`, amostra de 100 exames); conjunto de teste sequestrado com hash registrado antes da avaliação; trava de regressão contra a linha de base `artifacts/eval/xrv-densenet121-pc__20260912T202549Z/metrics.json` |
-| Plataforma | assinatura invalidada por mudança de conteúdo (RISK-018; REQ-156); RBAC por papel (RISK-020; REQ-151); testes ponta a ponta no navegador (`tests/e2e/run-e2e.mjs`): fluxo normal e modo silencioso concluídos em 2026-12-30, com `xrv-densenet121-res224-pc` e um RX público de Shenzhen em DICOM de cabeçalho sintético; ainda **fora do CI**, que não tem os pesos nem o exame |
+| Plataforma | assinatura invalidada por mudança de conteúdo (RISK-018; REQ-156); RBAC por papel (RISK-020; REQ-151); testes ponta a ponta no navegador (`tests/e2e/run-e2e.mjs`): fluxo normal e modo silencioso concluídos em 2026-12-30, com `xrv-densenet121-res224-pc` e um RX público de Shenzhen em DICOM de cabeçalho sintético; no CI pelo job `e2e` |
 
 ---
 
@@ -107,3 +111,4 @@ verificação de um requisito: o relatório de verificação registra onde cada 
 | v0.1 | 2026-11 | Criação |
 | v0.2 | 2026-11-25 | Verificações de G1 e da plataforma ligadas aos requisitos REQ-1xx escritos |
 | v0.3 | 2026-11-27 | Consolidação com a v0.1 de `main` (`f45beff`): objetivos, jobs `ml`/`colab`, trava de regressão, segurança/SBOM, `eval.yml`, paridade ONNX, REQ-043 |
+| v0.4 | 2026-12-30 | Jobs `frontend` e `e2e` no CI; relatório de verificação por commit e liberação (REQ-206) |

@@ -12,17 +12,17 @@ Conjunto documental em construção para a trajetória SaMD/ANVISA descrita em
 | 01 | [Uso Pretendido / Indicações de Uso](01-intended-use.md) | rascunho v0.2 — pesquisa multimodal, sem alegação clínica |
 | 02 | [Classificação de Segurança do Software](02-software-safety-classification.md) | rascunho v0.1 — Classe C |
 | 03 | [Plano de Gestão de Risco (ISO 14971)](03-risk-management-plan.md) | rascunho v0.2 — matriz estrita; divergência com a v0.1 de `main` registrada |
-| 04 | [Arquivo de Risco / Análise de Perigos](04-risk-file.md) | rascunho vivo v0.3 — RISK-001…RISK-020, FMEA H-01…H-10 com testes verificadores, RISK-006 com REQ-043; nenhum residual aceito |
-| 05 | [Plano de Desenvolvimento de Software (62304 §5.1)](05-development-plan.md) | rascunho v0.2 |
+| 04 | [Arquivo de Risco / Análise de Perigos](04-risk-file.md) | rascunho vivo v0.6 — RISK-001…RISK-020, FMEA H-01…H-10 com testes verificadores, RISK-006 com REQ-043; nenhum residual aceito |
+| 05 | [Plano de Desenvolvimento de Software (62304 §5.1)](05-development-plan.md) | rascunho v0.3 |
 | 06 | [Especificação de Requisitos](06-requirements/) | requisitos `REQ-NNN.md`; contagem e verificação na matriz 13 |
 | 07 | [Descrição da Arquitetura (62304 §5.3)](07-architecture.md) | rascunho v0.3 — núcleo (incl. ONNX, Platt, trava de regressão), análise, fábrica de evidência e plataforma conferidos contra a árvore |
 | 08 | [Lista SOUP](08-soup-list.md) | **gerada** por `scripts/soup.py`, verificada no CI |
-| 09 | [Plano de Verificação](09-verification-plan.md) | rascunho v0.3 |
+| 09 | [Plano de Verificação](09-verification-plan.md) | rascunho v0.4 |
 | 10 | [Plano de Avaliação Clínica](10-clinical-evaluation-plan.md) | rascunho v0.2 — critérios = [protocolo pré-registrado](../protocolo-evidencia.md); modelo próprio de RX pré-especificado |
-| 11 | [Cibersegurança + LGPD/DPIA](11-cybersecurity-lgpd.md) | rascunho v0.4 — plano de vulnerabilidades proposto; expurgo de `medai_security.db` do histórico pendente |
+| 11 | [Cibersegurança + LGPD/DPIA](11-cybersecurity-lgpd.md) | rascunho v0.5 — plano de vulnerabilidades proposto; expurgo de `medai_security.db` do histórico pendente |
 | 12 | [Rotulagem / IFU (pt-BR)](12-labeling-ifu.md) | rascunho v0.2 — versão de pesquisa; rota legada e trilha de auditoria descritas |
 | 13 | [Matriz de Rastreabilidade](13-traceability.md) | **gerada** por `scripts/trace.py`, verificada no CI |
-| 14 | [Controle de Mudanças e Resolução de Problemas](14-change-control.md) | rascunho v0.3 |
+| 14 | [Controle de Mudanças e Resolução de Problemas](14-change-control.md) | rascunho v0.4 |
 | 15 | [Plano de Vigilância Pós-Mercado](15-post-market-surveillance.md) | rascunho v0.2 — plano para o portão G6 |
 | 16 | Model Cards e Dataset Datasheets | manifestos de modelo em `src/radiologyai/analysis/manifests/` ([índice](../model-cards/README.md)); [`docs/datasheets/`](../datasheets/); inventário de licenças em [`MODEL_LICENSES.md`](../../MODEL_LICENSES.md) |
 

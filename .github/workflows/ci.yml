@@ -132,6 +132,56 @@ jobs:
       - run: npm run check:api
       - run: npm run build
 
+  e2e:
+    # Navegador real contra backend, worker e pesos reais (REG-09 §6). O roteiro sai com 77
+    # quando falta o exame ou os pesos, então ausência reprova o job em vez de passar calada.
+    # Sem upload de capturas nem cache: elas mostram um RX cujos termos vedam redistribuir.
+    name: Ponta a ponta no navegador (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: fluxo normal
+            shadow: ""
+          - mode: modo silencioso
+            shadow: "1"
+    env:
+      E2E_ASSETS: ${{ github.workspace }}/../e2e-assets
+      PLAYWRIGHT_VERSION: "1.63.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv python install 3.11
+      - run: >-
+          uv sync --locked --python 3.11 --extra api --extra platform --extra imaging
+          --extra ml --extra cpu
+      - name: Compilar a interface
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Navegador
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" "playwright@$PLAYWRIGHT_VERSION"
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Pesos e RX público, conferidos por sha256
+        run: uv run --no-sync python tests/e2e/prepare_assets.py "$E2E_ASSETS"
+      - name: Roteiro ponta a ponta
+        env:
+          E2E_SHADOW: ${{ matrix.shadow }}
+          E2E_MODELS: xrv-densenet121-res224-pc
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          export MEDAI_WEIGHTS_DIR="$E2E_ASSETS/weights" E2E_DICOM="$E2E_ASSETS/cxr.dcm"
+          node tests/e2e/run-e2e.mjs
+
   ml:
     name: Backend de inferência (pesos reais)
     runs-on: ubuntu-latest

@@ -149,9 +149,12 @@ Exceções abertas em 2026-12-29:
    travado (`uv export` do `uv.lock`) e **bloqueia** o build — estrito no conjunto do CI; em todos
    os extras, sem `--strict` só porque torch/torchvision `+cpu` não são auditáveis pelo PyPI.
    Exceções explícitas e justificadas no próprio workflow e listadas na §4c.
-3. Limpeza de texto gravado no pixel para US/eco ainda não implementada.
+3. Limpeza de texto gravado no pixel ainda não implementada; a ingestão avisa em US, captura
+   secundária e PNG/JPEG (REQ-205).
 4. RBAC, autenticação e sessão da plataforma: escritos (REQ-150, REQ-151); sessão descrita na §4b, com expiração por inatividade (REQ-203); falta revisão de segurança independente.
-5. SBOM é gerado no CI; falta anexá-lo a cada liberação.
+5. SBOM do produto gerada do `uv.lock` (todos os extras, menos `dev`) e exigida em cada liberação
+   (REQ-206). Até 2026-12-30 a SBOM do CI descrevia o ambiente de testes e as ferramentas de
+   auditoria, sem FastAPI, SQLAlchemy nem torch: as anteriores não servem como SBOM do produto.
 6. Plano de tratamento de vulnerabilidades proposto na §4c; faltam a aprovação dos prazos e a
    ativação do relato privado no GitHub.
 
@@ -165,3 +168,4 @@ Exceções abertas em 2026-12-29:
 | v0.2 | 2026-11-25 | Estado dos controles da plataforma ligado aos requisitos REQ-150…REQ-155 |
 | v0.3 | 2026-11-27 | Consolidação com `11-cybersecurity-and-lgpd-dpia.md` de `main` (removido): superfície por fronteira, segredos, contêiner não-root, bloqueio de pixel no git, governança para operação futura |
 | v0.4 | 2026-12-29 | §4b sessões como implementadas, com inatividade (REQ-203); §4c proposta de tratamento de vulnerabilidades; exceções abertas |
+| v0.5 | 2026-12-30 | SBOM corrigida para descrever o produto; aviso de texto gravado ampliado (REQ-205) |

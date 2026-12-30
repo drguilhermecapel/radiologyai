@@ -144,8 +144,10 @@ requisito inexistente.
 | **REQ-202** Sessões do estudo de leitores MRMC | safety | RISK-001, RISK-007 | implemented | `test_reader_workflow`<br>`test_study_setup_and_shadow_guards` |
 | **REQ-203** Sessão expira por inatividade | security | RISK-020, RISK-018 | implemented | `test_idle_session_rejected_and_not_revived` |
 | **REQ-204** Evidência publicada só conta com citação literal, mesmo modelo e barra do protocolo | safety | RISK-019, RISK-015 | implemented | `TestGeneratedRecords`<br>`TestJudge` |
+| **REQ-205** Ingestão avisa quando a imagem pode ter texto gravado no pixel | safety | RISK-009 | implemented | `TestBurnedInTextWarning` |
+| **REQ-206** Liberação só reúne artefatos do CI aprovado do próprio commit | safety | RISK-020 | implemented | `test_bad_report_refuses`<br>`test_complete_bundle_has_everything`<br>`test_main_writes_checksums_or_nothing`<br>`test_missing_pieces_are_all_named`<br>`test_sbom_of_the_test_environment_is_refused`<br>`test_wheel_of_another_version_is_refused` |
 
-**128 requisitos · 569 verificações.**
+**130 requisitos · 576 verificações.**
 
 > Os controles de risco (RISK-xxx) serão detalhados em
 > `04-risk-file.md`. As sementes H-01…H-10 estão em `ROADMAP.md` §6.3.
