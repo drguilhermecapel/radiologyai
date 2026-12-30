@@ -37,3 +37,16 @@ desenvolvimento, sem leitura de radiologista.
 - Coleção de centros dos EUA, com predomínio de GE; não representa o parque brasileiro.
 - Não há imagem espelhada nem lado preenchido, então esses casos só têm teste sintético.
 - Ao menos uma radiografia está girada 90° com `PatientOrientation` vazia, e o sistema não detecta.
+
+## TC da mesma coleção (2026-12-30)
+
+Conferência das unidades Hounsfield em 17 séries (2.507 cortes), a menor de cada modelo de tomógrafo
+(GE, Philips, Siemens e Toshiba). Mesma fonte e licença. Resultado em
+`reports/verification/risk-005-ct-mg.json`:
+
+- HU igual à leitura direta dos bytes, sem diferença, e cortes em ordem geométrica em todas.
+- Pico do ar entre −1005 e −990 HU em 15 séries. Nas outras duas, com pouco ar na faixa analisada, o
+  pico caiu na borda do histograma (−945) e não serve de conferência.
+- 4 séries GE preenchem fora do círculo de reconstrução com −3024 HU. O plugin de TC as recusava; o
+  limite foi corrigido (REQ-137).
+- 1 série é de paciente de 14 anos segundo o cabeçalho, recusada pelo escopo de adultos.

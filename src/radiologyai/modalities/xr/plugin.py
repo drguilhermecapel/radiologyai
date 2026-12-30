@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from radiologyai.errors import UnsupportedInputError
 from radiologyai.io.metadata import PROJECTION_ISSUE_TEXT, chest_projection_issue
 from radiologyai.modalities.base import Dimensionality, ModalityPlugin, ValidationReport
 
@@ -81,9 +82,12 @@ class XRPlugin(ModalityPlugin):
     def preprocess(
         self,
         array: npt.NDArray[np.floating[Any]],
-        metadata: StudyMetadata,  # noqa: ARG002 - parte do contrato do plugin
+        metadata: StudyMetadata,
     ) -> npt.NDArray[np.float32]:
-        """Normaliza para [0, 1] em float32, preservando a faixa dinâmica.
+        """Normaliza para [0, 1] pela faixa do formato, como na avaliação dos modelos (REQ-209).
+
+        Nunca pelo mínimo e máximo da imagem: esticar o contraste por exame muda a
+        entrada em relação à medição de onde vêm os limiares.
 
         Não quantiza para uint8 em momento algum — esse era o defeito do legado.
         O redimensionamento para a resolução do modelo é responsabilidade do
@@ -95,7 +99,16 @@ class XRPlugin(ModalityPlugin):
         if arr.ndim != 2:
             raise ValueError(f"radiografia deve ser 2D, recebido shape {arr.shape}")
 
-        lo, hi = float(arr.min()), float(arr.max())
-        if hi <= lo:
-            return np.zeros_like(arr, dtype=np.float32)
-        return ((arr - lo) / (hi - lo)).astype(np.float32)
+        if metadata.value_range is None:
+            raise UnsupportedInputError(
+                "faixa de valores do formato desconhecida (BitsStored ausente ou inválido)"
+            )
+        lo, hi = metadata.value_range
+        if not np.isfinite(arr).all():
+            raise UnsupportedInputError("imagem com pixels não finitos")
+        tolerance = 1e-3 * (hi - lo)
+        if float(arr.min()) < lo - tolerance or float(arr.max()) > hi + tolerance:
+            raise UnsupportedInputError(
+                f"pixels fora da faixa do formato [{lo:g}, {hi:g}]; nada é recortado em silêncio"
+            )
+        return np.asarray(np.clip((arr - lo) / (hi - lo), 0.0, 1.0), dtype=np.float32)

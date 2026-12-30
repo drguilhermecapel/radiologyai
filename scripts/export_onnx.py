@@ -46,13 +46,25 @@ def main() -> int:
     model, report = load_own(args.work)
     model.eval()
     path = args.work / f"{MODEL}.onnx"
+
+    class Product(torch.nn.Module):  # type: ignore[misc]
+        """Contrato do backend: imagem em [0, 1] na entrada, probabilidade na 1ª saída."""
+
+        def __init__(self) -> None:
+            super().__init__()
+            self.network = model
+
+        def forward(self, image: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+            logits = self.network(image * 2048.0 - 1024.0)
+            return torch.sigmoid(logits), logits
+
     torch.onnx.export(
-        model,
+        Product().eval(),
         (torch.zeros(1, 1, 224, 224),),
         str(path),
         input_names=["image"],
-        output_names=["logits"],
-        dynamic_axes={"image": {0: "batch"}, "logits": {0: "batch"}},
+        output_names=["probability", "logits"],
+        dynamic_axes={k: {0: "batch"} for k in ("image", "probability", "logits")},
         opset_version=17,
         dynamo=False,
     )
@@ -62,10 +74,13 @@ def main() -> int:
     sample = np.asarray(planes[chosen], dtype=np.float32)
     session = onnxruntime.InferenceSession(str(path), providers=["CPUExecutionProvider"])
     # Um exame por vez, como no produto.
-    exported = np.concatenate([session.run(None, {"image": x[None, None]})[0] for x in sample])
+    unit = (sample + 1024.0) / 2048.0
+    runs = [session.run(None, {"image": x[None, None]}) for x in unit]
+    exported = np.concatenate([r[1] for r in runs])
+    probabilities = np.concatenate([r[0] for r in runs])
     reference = infer(model, sample)
     logit = float(np.abs(exported - reference).max())
-    probability = float(np.abs(sigmoid(exported) - sigmoid(reference)).max())
+    probability = float(np.abs(probabilities - sigmoid(reference)).max())
     passed = max(logit, probability) < TOLERANCE
     sha, dirty = git_state(scope=None)
     write_json(

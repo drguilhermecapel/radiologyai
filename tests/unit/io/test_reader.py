@@ -78,6 +78,15 @@ class TestMonochrome1:
 
 
 class TestVOI:
+    @pytest.mark.requirement("REQ-006")
+    def test_window_is_applied_before_monochrome1_inversion(self, monochrome1_dataset):
+        raw = to_pixel_array(monochrome1_dataset, scale="stored")
+        monochrome1_dataset.WindowCenter = float(raw.min()) + 10.0
+        monochrome1_dataset.WindowWidth = 20.0
+        out = to_pixel_array(monochrome1_dataset, scale="voi")
+        assert out[raw == raw.min()].min() > 0.9
+        assert out[raw == raw.max()].max() == 0.0
+
     def test_multivalue_window_uses_first_pair(self, windowed_dataset):
         """MultiValue de WindowCenter/Width não pode quebrar a leitura."""
         arr = to_pixel_array(windowed_dataset, scale="voi")

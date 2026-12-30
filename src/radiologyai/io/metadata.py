@@ -74,6 +74,10 @@ class StudyMetadata(BaseModel):
         default=(), description="DICOM (0020,0020): direção das linhas e das colunas"
     )
     image_type: tuple[str, ...] = Field(default=(), description="DICOM (0008,0008) ImageType")
+    value_range: tuple[float, float] | None = Field(
+        default=None,
+        description="CR/DX: faixa representável após a Modality LUT, por BitsStored (REQ-209)",
+    )
 
     @property
     def is_multiframe(self) -> bool:
@@ -127,7 +131,20 @@ def extract_metadata(ds: Any) -> StudyMetadata:
         frame_laterality=_frame_laterality(ds),
         patient_orientation=_codes(ds, "PatientOrientation"),
         image_type=_codes(ds, "ImageType"),
+        value_range=_projection_range(ds),
     )
+
+
+def _projection_range(ds: Any) -> tuple[float, float] | None:
+    """Faixa do formato em radiografia; ``None`` quando não há como calculá-la."""
+    if str(_get(ds, "Modality") or "").upper() not in ("CR", "DX") or not _get(ds, "BitsStored"):
+        return None
+    from radiologyai.io.series import representable_range
+
+    try:
+        return representable_range(ds)
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def _codes(ds: Any, name: str) -> tuple[str, ...]:

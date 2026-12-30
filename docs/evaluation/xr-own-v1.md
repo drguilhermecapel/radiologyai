@@ -107,10 +107,22 @@ Open-i. Pesos, limiares e critérios não mudaram.
 Exigida no G2 (REG-10 §3.1a, item 5). Em 100 exames do Open-i sorteados com a semente do protocolo, a
 maior diferença absoluta entre PyTorch e ONNX Runtime foi de 6,7e-06 no logit e 4,5e-07 na
 probabilidade, para um limite de 1e-4 (`artifacts/eval/xr-own-v1/onnx-parity.json`). O registro
-guarda o hash do arquivo ONNX, que não está no repositório. O teste compara só a rede, com a mesma
-entrada; não cobre o pré-processamento nem o backend ONNX do produto.
+guarda o hash do arquivo ONNX, que não está no repositório. Esse teste compara só a rede, com a mesma
+entrada.
+
+O caminho completo do produto (leitura do DICOM, escopo, pré-processamento e backend ONNX) foi
+rodado nas 284 radiografias do LIDC-IDRI aceitas pelo escopo. A maior diferença de probabilidade para
+o caminho da avaliação em PyTorch foi de PRODDIFF (`artifacts/eval/xr-own-v1/onnx-backend.json`).
+Não é avaliação de desempenho: essas imagens não têm rótulo aqui.
+
+Essa conferência encontrou dois defeitos, corrigidos em seguida. A rota `/analyze` esticava o contraste
+de cada imagem, o que mudaria a probabilidade em até 0,30 no pior caso e 0,0001 na mediana (REQ-209).
+O backend ONNX aceitaria logits como se fossem probabilidade (REQ-208). As avaliações publicadas não
+usam essa rota, e nenhum resultado muda.
 
     python scripts/export_onnx.py --work DIR --planes openi.npy
+    python scripts/verify_onnx_backend.py --work DIR --dicom-root DIR --source LIDC-IDRI \
+        --output artifacts/eval/xr-own-v1/onnx-backend.json
 
 ## Limites e próximos passos
 

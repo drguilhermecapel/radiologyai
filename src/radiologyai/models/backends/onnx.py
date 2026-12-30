@@ -71,7 +71,35 @@ class OnnxBackend(InferenceBackend):
     def labels(self) -> tuple[str, ...]:
         return self._card.labels
 
+    def _fit(self, plane: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+        """Center-crop and resize a 2D image to the input side declared in the card."""
+        height, width = self._card.input_shape[-2:]
+        if plane.shape == (height, width):
+            return plane
+        if height != width:
+            raise ValueError(f"Cannot fit image to non-square input {height}x{width}.")
+        import numpy as np
+
+        from radiologyai.analysis.adapters.xr_common import (
+            XRV_SCALE,
+            crop_and_resize,
+            require_backend,
+        )
+
+        require_backend("skimage", extra="xray")
+        # The resize pads borders with 0, which is mid-gray in the [-1024, 1024] scale used
+        # for training and evaluation but black in [0, 1]. Resize in the former, as they do.
+        scaled = crop_and_resize((2.0 * plane - 1.0) * np.float32(XRV_SCALE), height)
+        fitted = np.clip((scaled / np.float32(XRV_SCALE) + 1.0) / 2.0, 0.0, 1.0)
+        return np.asarray(fitted, dtype=np.float32)
+
     def predict(self, image: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:
+        """Probabilities, one per label, for a 2D image in [0, 1].
+
+        The first graph output must already be a probability. Values outside [0, 1]
+        (typically logits) are refused: thresholds and reports read them as
+        probabilities (REQ-208).
+        """
         import numpy as np
 
         arr = np.asarray(image, dtype=np.float32)
@@ -79,7 +107,7 @@ class OnnxBackend(InferenceBackend):
             raise ValueError("Input image contains NaN or Inf values.")
 
         if arr.ndim == 2:
-            batch = arr[np.newaxis, np.newaxis, ...]
+            batch = self._fit(arr)[np.newaxis, np.newaxis, ...]
         elif arr.ndim == 3:
             batch = np.expand_dims(arr, axis=0)
         else:
@@ -99,6 +127,13 @@ class OnnxBackend(InferenceBackend):
         expected = len(self._card.labels)
         if probs.shape != (expected,):
             raise ValueError(f"Expected {expected} outputs, got shape {probs.shape}.")
+
+        low, high = float(probs.min()), float(probs.max())
+        if low < 0.0 or high > 1.0:
+            raise ValueError(
+                f"ONNX model output [{low:g}, {high:g}] is not a probability; "
+                "export the graph with the sigmoid included."
+            )
 
         return probs.astype(np.float32, copy=False)
 

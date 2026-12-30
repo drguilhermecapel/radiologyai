@@ -223,3 +223,42 @@ def test_onnx_backend_missing_onnxruntime_raises_import_error(
     monkeypatch.setattr(importlib, "import_module", _fake_import)
     with pytest.raises(ImportError, match="onnxruntime"):
         OnnxBackend(card, weights_path)
+
+
+@pytest.mark.requirement("REQ-208")
+class TestOnnxProbabilityContract:
+    @pytest.mark.parametrize("raw", [[-2.3, 0.4], [0.4, 1.7]])
+    def test_logits_are_refused(self, tmp_path: Path, raw: list[float]) -> None:
+        card, weights_path = _make_card_and_weights(tmp_path)
+        session = _FakeSession(outputs=[np.array([raw], dtype=np.float32)])
+        backend = OnnxBackend(card, weights_path, session_factory=lambda _p, _prov: session)
+        with pytest.raises(ValueError, match="not a probability"):
+            backend.predict(np.zeros((8, 8), dtype=np.float32))
+
+    def test_full_size_image_is_fitted_without_mirroring(self, tmp_path: Path) -> None:
+        pytest.importorskip("skimage")
+        card, weights_path = _make_card_and_weights(tmp_path)
+        seen: list[npt.NDArray[np.float32]] = []
+
+        class _Recorder(_FakeSession):
+            def run(self, output_names: Any, input_feed: Any) -> Any:
+                seen.append(input_feed["input"])
+                return super().run(output_names, input_feed)
+
+        backend = OnnxBackend(card, weights_path, session_factory=lambda _p, _prov: _Recorder())
+        image = np.zeros((40, 32), dtype=np.float32)
+        image[:, 16:] = 1.0
+        backend.predict(image)
+        assert seen[0].shape == (1, 1, 8, 8)
+        assert seen[0][0, 0, 2:6, 1:3].max() < 0.1
+        assert seen[0][0, 0, 2:6, 5:7].min() > 0.9
+
+    def test_fitted_image_equals_evaluation_input(self, tmp_path: Path) -> None:
+        pytest.importorskip("skimage")
+        from radiologyai.analysis.adapters.xr_common import crop_and_resize
+
+        card, weights_path = _make_card_and_weights(tmp_path)
+        backend = OnnxBackend(card, weights_path, session_factory=lambda _p, _prov: _FakeSession())
+        image = np.linspace(0.0, 1.0, 40 * 32, dtype=np.float32).reshape(40, 32)
+        expected = crop_and_resize(image * 2048 - 1024, 8)
+        assert np.allclose(backend._fit(image) * 2048 - 1024, expected, atol=1e-2)

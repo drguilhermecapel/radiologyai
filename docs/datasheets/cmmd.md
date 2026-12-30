@@ -68,3 +68,10 @@ registrado: `none`.
 
 Dataset público já des-identificado pelo distribuidor (TCIA). CC BY 4.0 permite redistribuição com
 atribuição, mas nenhuma imagem é versionada aqui.
+
+## Conferência da janela VOI (2026-12-30)
+
+116 imagens de 40 séries sorteadas da TCIA (CC BY 4.0, DOI 10.7937/tcia.eqde-4b16), só para conferir
+a leitura do DICOM. Todas declaram `VOILUTFunction = SIGMOID`, centro 128, largura 256 e 8 bits. A
+saída do produto é igual à fórmula do padrão, e lado e incidência foram lidos em todas. Contagens e
+hash em `reports/verification/risk-005-ct-mg.json`. Não cobre janela linear nem `VOILUTSequence`.

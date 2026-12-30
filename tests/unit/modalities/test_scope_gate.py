@@ -126,3 +126,40 @@ class TestXRLaterality:
         img[:, :128] = 100.0
         out = XRPlugin().preprocess(img, extract_metadata(cr_dataset))
         assert float(out[:, :128].mean()) > float(out[:, 128:].mean())
+
+
+@pytest.mark.requirement("REQ-209")
+class TestSameScaleAsEvaluation:
+    """A rota /analyze entrega ao modelo a mesma escala com que os limiares foram medidos."""
+
+    @pytest.mark.parametrize("photometric", ["MONOCHROME1", "MONOCHROME2"])
+    def test_preprocess_matches_analysis_path(self, cr_dataset, tmp_path, photometric):
+        import numpy as np
+
+        from radiologyai.analysis.adapters.xr_common import xrv_normalize
+        from radiologyai.analysis.imaging import load_dicom
+        from radiologyai.io.reader import read_dicom, to_pixel_array
+
+        cr_dataset.PhotometricInterpretation = photometric
+        pixels = np.linspace(500, 2500, 512 * 512).reshape(512, 512).astype(np.uint16)
+        cr_dataset.PixelData = pixels.tobytes()
+        path = tmp_path / "rx.dcm"
+        cr_dataset.save_as(path, enforce_file_format=True)
+        ds = read_dicom(path)
+        out = XRPlugin().preprocess(to_pixel_array(ds), extract_metadata(ds))
+        assert np.allclose(out * 2048 - 1024, xrv_normalize(load_dicom(path)), atol=1e-2)
+        assert float(out.min()) > 0.05
+        assert float(out.max()) < 0.95
+
+    def test_unknown_or_exceeded_range_is_refused(self, cr_dataset):
+        import numpy as np
+
+        from radiologyai.errors import UnsupportedInputError
+
+        meta = extract_metadata(cr_dataset)
+        with pytest.raises(UnsupportedInputError, match="fora da faixa"):
+            XRPlugin().preprocess(np.full((256, 256), 1e6), meta)
+        with pytest.raises(UnsupportedInputError, match="desconhecida"):
+            XRPlugin().preprocess(
+                np.zeros((256, 256)), meta.model_copy(update={"value_range": None})
+            )
