@@ -52,13 +52,13 @@ se divergir):
 <!-- kpi-levels:inicio (gerado de src/radiologyai/catalog/levels.json) -->
 | Modalidade (prefixo) | A | B | C | D | Refutadas |
 |---|---:|---:|---:|---:|---:|
-| `ct` | 0 | 0 | 0 | 1 | 1 |
+| `ct` | 0 | 0 | 0 | 2 | 2 |
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 1 | 0 | 0 | 1 | 1 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 3 | 0 | 2 | 25 | 18 |
+| **Todas** | 3 | 0 | 2 | 26 | 19 |
 <!-- kpi-levels:fim -->
 
 Os registros medidos foram gerados a partir de um commit, sem código sujo. O nível **A** inclui
@@ -69,7 +69,7 @@ Open-i, `evidence/measured/openi/xrv-densenet121-res224-pc/cardiomegaly.json`, 0
 0,905] — ver HONEST_STATUS) e opacidade pulmonar
 (`evidence/measured/nih-cxr14-google/xrv-densenet121-res224-chex/lung_opacity.json`, AUROC 0,872
 [0,848; 0,894], rótulo adjudicado); **C** para tuberculose (`xr-probe-tb`, hold-out interno);
-fratura, câncer de mama em mamografia e 13 condições de tórax **refutadas** em todos os modelos
+fratura, câncer de mama em mamografia, hemorragia intracraniana e derrame pleural em TC e 13 condições de tórax **refutadas** em todos os modelos
 medidos (a coluna "Refutadas" do KPI conta 15 em `cxr` porque inclui a cardiomegalia, A com `pc` e
 refutada com `chex` e `mimic_*`)
 (`evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json`,
@@ -95,7 +95,7 @@ O código legado (v1) foi removido da árvore e continua recuperável no histór
 | API FastAPI — gate de escopo por HTTP, sem métrica fabricada | funcional, testada |
 | Catálogo de condições: esquema, regra de nível, protocolo pré-registrado | funcional, testado; 63 condições em `conditions.yaml`, níveis em `levels.json` (KPI acima) |
 | Camada de análise multimodal (`src/radiologyai/analysis/`) — manifestos por modelo, adaptadores RX/TC/RM/MG/US/eco, biomarcadores de TC com pré-condições, sondas lineares | código presente, verificação em andamento; inventário de modelos em [`MODEL_LICENSES.md`](MODEL_LICENSES.md) |
-| Fábrica de evidência (`src/radiologyai/evidence/`) — predições → medição → registro com proveniência → `levels.json` | 574 itens no plano, 256 registros medidos, 6 exclusões e 312 pendências. Resultados e motivos em `evidence/measured/ledger.yaml` |
+| Fábrica de evidência (`src/radiologyai/evidence/`) — predições → medição → registro com proveniência → `levels.json` | 579 itens no plano, 257 registros medidos, 6 exclusões e 316 pendências. Resultados e motivos em `evidence/measured/ledger.yaml` |
 | Plataforma web (API, banco, fila, laudo preliminar PDF/DICOM SR/FHIR, assinatura vinculada ao hash, RBAC, DICOMweb, frontend) | código presente, verificação em andamento |
 | **Modelo próprio treinado** | **nenhum de ponta a ponta**; sondas lineares sobre RAD-DINO e BiomedCLIP congelados (TB, fratura, achados de punho, lesão mamária e hepática em US, esteatose), medidas sob o protocolo — avaliação retrospectiva da sonda `xr-probe-tb-v2` no TBX11K (fora da contagem dos modelos distribuídos, `evidence/measured/tbx11k/xr-probe-tb-v2/tuberculosis.json`); fratura reprovada no GRAZPEDWRI-DX (ver HONEST_STATUS.md) |
 | **Validação clínica** | **nenhuma** |

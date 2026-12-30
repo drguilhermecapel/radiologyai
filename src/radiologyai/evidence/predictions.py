@@ -251,3 +251,62 @@ def read_continuous(
         dataset_sha256=dataset_sha,
         predictions_sha256=predictions_sha,
     )
+
+
+@dataclass(frozen=True)
+class DicePredictions:
+    """Dice por caso entre a máscara do modelo e a máscara de referência."""
+
+    patient_ids: list[str]
+    image_ids: list[str]
+    dice: npt.NDArray[np.float64]  # NaN = referência e predição vazias (excluído da média)
+    dataset_sha256: str  # manifesto: ids
+    predictions_sha256: str  # manifesto + Dice
+
+
+def read_dice(path: str | Path, *, dice_column: str = "dice") -> DicePredictions:
+    """Lê o Dice por caso já calculado contra a máscara de referência.
+
+    O Dice de abstenção, erro ou predição vazia é gravado pelo script de predição
+    conforme a regra pré-especificada (normalmente 0); aqui só se valida o intervalo.
+
+    Raises:
+        EvidenceError: colunas ausentes, ``image_id`` duplicado, Dice fora de [0, 1].
+    """
+    import numpy as np
+
+    pd = _require_pandas()
+    p = Path(path)
+    if not p.is_file():
+        raise EvidenceError(f"parquet de predições não encontrado: {p}")
+    df = pd.read_parquet(p)
+    missing = [c for c in (*REQUIRED, dice_column) if c not in df.columns]
+    if missing:
+        raise EvidenceError(f"{p}: colunas obrigatórias ausentes: {missing}")
+    if df["image_id"].duplicated().any():
+        raise EvidenceError(f"{p}: image_id duplicado")
+    if df["patient_id"].isna().any():
+        raise EvidenceError(f"{p}: patient_id ausente em alguma linha")
+    rows: list[dict[str, Any]] = []
+    for rec in df[[*REQUIRED, dice_column]].to_dict(orient="records"):
+        raw = rec[dice_column]
+        value = float("nan") if raw is None else float(raw)
+        if np.isfinite(value) and not 0.0 <= value <= 1.0:
+            raise EvidenceError(f"{p}: Dice {value} fora de [0, 1] em {rec['image_id']!r}")
+        if np.isinf(value):
+            raise EvidenceError(f"{p}: Dice infinito em {rec['image_id']!r}")
+        rows.append(
+            {
+                "image_id": str(rec["image_id"]),
+                "patient_id": str(rec["patient_id"]),
+                "dice": None if np.isnan(value) else value,
+            }
+        )
+    manifest_cols = ["image_id", "patient_id"]
+    return DicePredictions(
+        patient_ids=[r["patient_id"] for r in rows],
+        image_ids=[r["image_id"] for r in rows],
+        dice=np.array([np.nan if r["dice"] is None else r["dice"] for r in rows], dtype=np.float64),
+        dataset_sha256=canonical_rows_sha256(rows, manifest_cols),
+        predictions_sha256=canonical_rows_sha256(rows, [*manifest_cols, "dice"]),
+    )

@@ -126,8 +126,95 @@ DATASETS: dict[str, DatasetInfo] = {
         ),
         DatasetInfo("rsna-ich"),
         DatasetInfo("totalsegmentator-ct"),
+        DatasetInfo(
+            "usb-thorax-effusion",
+            note=(
+                "treino do Dataset315 (TotalSegmentator pleural_pericard_effusion): 600 TC "
+                "publicadas sem origem por caso (Zenodo 20272295); Sexauer 2022 "
+                "(doi:10.1097/RLI.0000000000000869) descreve TC do Hospital Universitário "
+                "de Basileia e usa o PleThora só como teste externo"
+            ),
+        ),
+        DatasetInfo(
+            "nsclc-radiomics",
+            note="TCIA NSCLC-Radiomics (Maastro), TC de planejamento de radioterapia",
+        ),
+        DatasetInfo(
+            "plethora",
+            ("nsclc-radiomics",),
+            "máscaras de derrame e cavidade torácica (Kiser 2020) sobre TC do NSCLC-Radiomics",
+        ),
+        # Declarado derivado do CRLM pela regra de linhagem pré-registrada no item
+        # totalseg-liver-lesions@crlm: 22 das 197 TC casam (NCC em passa-alta >= 0,6).
+        # As correspondências se concentram em 5 imagens de treino (uma casa com 13
+        # pacientes), então boa parte é inespecífica; a regra, fixada antes, prevalece.
+        DatasetInfo(
+            "totalseg-liver-lesions-842",
+            ("crlm",),
+            (
+                "treino do Dataset591 (TotalSegmentator liver_lesions): 842 TC publicadas sem "
+                "origem por caso (Zenodo 20272572, Hospital Universitário de Basileia); Nicoli "
+                "2025 (doi:10.1007/s10278-025-01716-y) descreve outro modelo, MR+TC"
+            ),
+        ),
+        DatasetInfo(
+            "mskcc-crlm-2003-2007",
+            note=(
+                "série de 198 ressecções de metástase hepática de câncer colorretal no MSKCC, "
+                "2003-2007 (Simpson 2017, doi:10.1245/s10434-017-5896-1)"
+            ),
+        ),
+        DatasetInfo(
+            "crlm",
+            ("mskcc-crlm-2003-2007",),
+            (
+                "TCIA Colorectal-Liver-Metastases (MSKCC; Simpson 2024, "
+                "doi:10.1038/s41597-024-02981-2: 'the same data used in' Simpson 2017)"
+            ),
+        ),
+        DatasetInfo(
+            "msd-task08-hepaticvessel",
+            ("mskcc-crlm-2003-2007",),
+            (
+                "Medical Segmentation Decathlon Task08 (443 TC portais do MSKCC; Simpson 2019, "
+                "arXiv:1902.09063, cita Simpson 2017 entre as fontes; Antonelli 2022, "
+                "doi:10.1038/s41467-022-30695-9)"
+            ),
+        ),
+        DatasetInfo(
+            "totalseg-kidney-cyst-501",
+            ("totalsegmentator-ct",),
+            (
+                "treino do Dataset789 (TotalSegmentator kidney_cysts, sem asterisco no README): "
+                "as 501 formas do dataset_fingerprint.json casam exatamente com TC do "
+                "TotalSegmentator v3 (Zenodo 22688904); nenhuma do KiTS23"
+            ),
+        ),
+        DatasetInfo(
+            "kits23",
+            note=(
+                "KiTS23, treino público (M Health Fairview, Universidade de Minnesota, "
+                "2010-2022; arXiv:2307.01984), CC BY-NC-SA 4.0"
+            ),
+        ),
         DatasetInfo("totalsegmentator-mr"),
         DatasetInfo("lidc-idri"),
+        DatasetInfo(
+            "bluemind-1353",
+            ("lidc-idri",),
+            (
+                "treino do Dataset913 (TotalSegmentator lung_nodules), cedido pela BLUEMIND AI: "
+                "1352 casos sem lista pública, 'partly from LIDC-IDRI' segundo o README; o "
+                "dataset_fingerprint.json casa ~800 casos com TC do LIDC-IDRI"
+            ),
+        ),
+        DatasetInfo(
+            "lndb",
+            note=(
+                "LNDb (CHUSJ, Porto; Pedrosa 2019, arXiv:1911.08434; Zenodo 8348419), "
+                "CC BY-NC-ND 4.0"
+            ),
+        ),
         DatasetInfo("brats"),
         # --- mamografia
         DatasetInfo("cbis-ddsm", ("ddsm",), "subconjunto curado do DDSM"),
@@ -183,10 +270,21 @@ NONCOMMERCIAL_TERMS: dict[str, str] = {
     "chexpert": "Stanford Research Use Agreement (não comercial)",
     "camus": "CC BY-NC-SA 4.0",
     "mimic-cxr": "PhysioNet Credentialed Health Data License (uso sob o DUA)",
+    "lndb": "CC BY-NC-ND 4.0 (a mais restritiva entre as licenças declaradas no Zenodo)",
+    "kits23": "CC BY-NC-SA 4.0",
 }
 
 POSSIBLE_OVERLAP: frozenset[frozenset[str]] = frozenset(
     {
+        # O dataset_fingerprint.json do Dataset913 tem uma cadeia ordenada de formas e
+        # espaçamentos que casa 45 das 78 TC LUNG1 do cache (controles com <= 21):
+        # inclusão provável, não demonstrada por imagem.
+        frozenset({"bluemind-1353", "nsclc-radiomics"}),
+        # O treino do Dataset913 é privado (BlueMind AI, 1352 TC sem lista de casos) e
+        # ~550 casos não têm origem identificada; o LNDb é coleção pública de nódulos. A
+        # conferência por metadados não achou inclusão, mas não exclui recorte ou
+        # reamostragem não isotrópica.
+        frozenset({"bluemind-1353", "lndb"}),
         # BUSI não tem id de paciente e tem duplicatas (Pawłowska 2023,
         # DOI 10.1016/j.dib.2023.109247); sua origem (Baheya, Cairo) não exclui
         # sobreposição com outras coleções egípcias públicas.

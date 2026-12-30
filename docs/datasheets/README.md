@@ -26,3 +26,7 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [CMMD](cmmd.md) | mamografia | CC BY 4.0 (TCIA, LICENSE no zip) | avaliação externa do mammoscreen (benigno x maligno) |
 | [CBIS-DDSM](cbis-ddsm.md) | mamografia | CC BY 3.0 (TCIA, LICENSE no zip) | pré-treino do mammoscreen — **não** é externo para ele; só portões de RX |
 | [CDD-CESM](cdd-cesm.md) | mamografia (CESM, baixa energia) | CC BY 4.0 (página da TCIA) | quatro medições reconciliadas. Densidade binária em A com Mammoscreen, MONAI limitado a D. Ambos os desfechos de malignidade reprovados |
+| [KiTS23](kits23.md) | TC abdome | CC BY-NC-SA 4.0 | avaliação externa pré-especificada da segmentação de cistos renais do `totalseg-kidney-cysts` |
+| [LNDb](lndb.md) | TC tórax | CC BY-NC-ND 4.0 (licença conflitante; vale a mais restritiva) | avaliação externa pré-especificada da detecção de nódulo pulmonar do `totalseg-lung-nodules` |
+| [PleThora](plethora.md) | TC tórax | máscaras CC BY 3.0; TC do NSCLC-Radiomics CC BY-NC 3.0 | segmentação de derrame pleural do `totalseg-pleural-pericard-effusion`: medida e reprovada |
+| [Colorectal-Liver-Metastases](crlm.md) | TC abdome | CC BY 4.0 (NBIA, por série) | avaliação externa pré-especificada da segmentação de lesões hepáticas do `totalseg-liver-lesions` |

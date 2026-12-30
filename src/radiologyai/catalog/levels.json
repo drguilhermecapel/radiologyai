@@ -16,6 +16,20 @@
     },
     {
       "basis": [
+        "measured:plethora:totalseg-pleural-pericard-effusion:pleural_effusion:segmentation"
+      ],
+      "condition_id": "ct.pleural_effusion",
+      "distributed": true,
+      "headline": "refutado por medição própria em plethora: Dice médio 0.4017 < segmentation_dice_min 0.85",
+      "label": "pleural_effusion",
+      "level": "D",
+      "limited_by": [],
+      "model_id": "totalseg-pleural-pericard-effusion",
+      "refuted_by_measurement": true,
+      "visibility": "research"
+    },
+    {
+      "basis": [
         "measured:openi:xr-own-v1:atelectasis:discrimination"
       ],
       "condition_id": "cxr.atelectasis",
@@ -1874,6 +1888,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "bf6684364214620eed679d571a24487d0dd2a26d9d6a1c1cd4862527be9d4004",
+  "evidence_digest": "8ef71ae298a7613d157aa170b16049fe37434e803b5e6f04929deafeb2d4244d",
   "protocol_id": "2026-11-v1"
 }
