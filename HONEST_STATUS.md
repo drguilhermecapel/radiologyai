@@ -574,8 +574,9 @@ medidos.
 - **Pré-especificado, aguarda inferência** o item público `totalseg-liver-lesions@crlm`:
   segmentação de metástases hepáticas de câncer colorretal em TC portal nos 197 pacientes do
   Colorectal-Liver-Metastases (MSKCC), com Dice médio por paciente como desfecho. Não há
-  negativos, por isso a especificidade não é medida; a referência tem leitor único.
-  [Datasheet CRLM](docs/datasheets/crlm.md)
+  negativos, por isso a especificidade não é medida; a referência tem leitor único. A
+  conferência de linhagem, pela regra fixada antes, deu vazamento conhecido (teto C), embora o
+  padrão indique correspondências em boa parte inespecíficas. [Datasheet CRLM](docs/datasheets/crlm.md)
 - **Pré-especificado, aguarda inferência** o item público `totalseg-liver-vessels@crlm`: o
   rótulo `liver_tumor` da tarefa de vasos hepáticos na mesma coorte e com a mesma referência.
   O vazamento é conhecido antes de medir: o treino (MSD Task08, MSKCC) cita a mesma série de

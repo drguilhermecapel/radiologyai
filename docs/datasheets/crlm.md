@@ -79,6 +79,21 @@ critério do PleThora: projeções coronal e sagital em passa-alta a 1,5 mm, cor
 ≥ 0,6 nas duas, com controle positivo por caso. Qualquer correspondência torna o vazamento
 conhecido. O treino da rede de recorte (`totalsegmentator-ct`) não é conferido por imagem.
 
+### Resultado da conferência do `liver_lesions` (30/12/2026, antes de qualquer Dice)
+
+Pela regra pré-registrada, 22 das 197 TC casaram com uma imagem de treino do Dataset591 (NCC
+mínima entre as duas projeções de 0,75 a 0,86); os 197 controles positivos passaram. O
+vazamento fica **conhecido** e o item, limitado a C. A regra prevalece, mas o padrão indica que
+boa parte dessas correspondências é inespecífica:
+
+- as 22 caem em só 5 imagens de treino, e uma delas casa com 13 pacientes diferentes, o que não
+  pode ser identidade;
+- a segunda melhor imagem de treino fica quase tão alta quanto a primeira em todos os 22 casos,
+  ao contrário de uma duplicata verdadeira;
+- os 22 são TC de cortes finos (mediana de 121 imagens, contra 53 nos demais).
+
+Uma confirmação por comparação 3D dos pares fica como análise descritiva e não muda o rótulo.
+
 ### Linhagem do `liver_vessels`
 
 Os pesos da tarefa de vasos hepáticos foram treinados nos 303 casos de treino do MSD Task08

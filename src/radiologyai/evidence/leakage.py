@@ -144,9 +144,14 @@ DATASETS: dict[str, DatasetInfo] = {
             ("nsclc-radiomics",),
             "máscaras de derrame e cavidade torácica (Kiser 2020) sobre TC do NSCLC-Radiomics",
         ),
+        # Declarado derivado do CRLM pela regra de linhagem pré-registrada no item
+        # totalseg-liver-lesions@crlm: 22 das 197 TC casam (NCC em passa-alta >= 0,6).
+        # As correspondências se concentram em 5 imagens de treino (uma casa com 13
+        # pacientes), então boa parte é inespecífica; a regra, fixada antes, prevalece.
         DatasetInfo(
             "totalseg-liver-lesions-842",
-            note=(
+            ("crlm",),
+            (
                 "treino do Dataset591 (TotalSegmentator liver_lesions): 842 TC publicadas sem "
                 "origem por caso (Zenodo 20272572, Hospital Universitário de Basileia); Nicoli "
                 "2025 (doi:10.1007/s10278-025-01716-y) descreve outro modelo, MR+TC"
