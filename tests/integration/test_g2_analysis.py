@@ -159,11 +159,31 @@ def test_center_file_has_no_patient_level_data(study: Any) -> None:
     text = json.dumps(result)
     rows = study["centers"]["HOSP-A"]
     assert not any(row["patient_pseudo"] in text for row in rows)
-    assert result["patients"]["indeterminate"] == "<5"
-    assert result["patients"]["without_output"] == "<5"
+    # Dedutíveis de k/n: publicadas, não fingidas como suprimidas.
+    assert result["patients"]["indeterminate"] == 1
+    assert result["patients"]["without_output"] == 1
+
+
+def test_small_view_cell_takes_its_metrics_with_it(
+    study: Any, monkeypatch: pytest.MonkeyPatch, g2: ModuleType
+) -> None:
+    small = g2.load_protocol().model_copy(update={"min_positive": 20, "min_negative": 20})
+    monkeypatch.setattr(g2, "load_protocol", lambda: small)
+    rows = study["centers"]["HOSP-A"]
+    assert {"auroc_PA", "auroc_AP"} <= set(study["run"]("HOSP-A")["metrics"])
     rare = [{**row, "view": "AP" if i in (3, 5) else "PA"} for i, row in enumerate(rows)]
-    views = study["run"]("HOSP-A", rare)["views"]
-    assert views["PA"]["positive"] == views["AP"]["positive"] == "suprimido"
+    result = study["run"]("HOSP-A", rare)
+    assert {n for view in result["views"].values() for n in view.values()} == {"suprimido"}
+    assert not {"auroc_PA", "auroc_AP"} & set(result["metrics"])
+
+
+def test_verdict_is_decided_before_rounding(g2: ModuleType, study: Any) -> None:
+    parts = [study["run"](center) for center in study["centers"]]
+    for part in parts:
+        part["metrics"]["auroc"] |= {"estimate": 0.79996, "replicates": [0.79996] * 2000}
+    result = g2.combine(parts, freeze=study["freeze"], cohort=study["cohort"])
+    assert result["combined"]["auroc"]["estimate"] == 0.8
+    assert result["meets_primary_criterion"] is False
 
 
 def test_sampling_weights_recover_the_unsampled_auroc(g2: ModuleType, study: Any) -> None:
@@ -204,6 +224,13 @@ def test_refusals(g2: ModuleType, study: Any) -> None:
         g2.combine([fewer, parts[1]], **args)
     with pytest.raises(ValueError, match="divergem em freeze_digest"):
         g2.combine([{**parts[0], "freeze_digest": "0" * 64}, parts[1]], **args)
+    # Mesmo hospital analisado duas vezes, com as contagens do que ficou de fora.
+    disguised = study["run"]("HOSP-B", study["centers"]["HOSP-A"])
+    with pytest.raises(ValueError, match="diferem da coorte congelada"):
+        g2.combine([parts[0], disguised], **args)
+    swapped = study["run"]("HOSP-B", [{**r, "score": 0.5} for r in study["centers"]["HOSP-A"]])
+    with pytest.raises(ValueError, match="diferem da coorte congelada"):
+        g2.combine([swapped, study["run"]("HOSP-A", study["centers"]["HOSP-B"])], **args)
     twice = study["centers"]["HOSP-A"]
     with pytest.raises(ValueError, match="repetido"):
         study["run"]("HOSP-A", [*twice, twice[5]])

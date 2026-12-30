@@ -60,6 +60,7 @@ def test_cohort_checks_centers_patients_and_eligibility(tmp_path):
     result = subprocess.run(command, check=False, capture_output=True, text=True)
     assert result.returncode == 3
     condition = json.loads(result.stdout)["test_conditions"]["cxr.cardiomegaly"]
+    assert len(condition.pop("center_digests")) == 1
     assert condition == {
         "positive_patients": 1,
         "negative_patients": 1,

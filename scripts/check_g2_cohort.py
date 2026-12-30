@@ -23,6 +23,12 @@ def load_protocol(path: Path = PROTOCOL) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+def reference_digest(center: str, reference: dict[str, int]) -> str:
+    """Hash do centro com ``pseudônimo -> referência (0/1)``; não expõe o nome nem as contagens."""
+    rows = [f"{patient}\t{value}\n" for patient, value in sorted(reference.items())]
+    return hashlib.sha256("".join([f"{center}\n", *rows]).encode()).hexdigest()
+
+
 def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
     if min_positive < 1 or min_negative < 1:
         raise ValueError("mínimos de positivos e negativos devem ser inteiros positivos")
@@ -78,6 +84,18 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
             "positive_patients": positive,
             "negative_patients": negative,
             "test_centers_with_reference": n_reference_centers,
+            # Contagens iguais não distinguem dois hospitais; o hash dos pacientes, sim.
+            "center_digests": sorted(
+                reference_digest(
+                    center,
+                    {
+                        patient: int("1" in targets)
+                        for patient, targets in by_patient.items()
+                        if test_patient_center[patient] == center
+                    },
+                )
+                for center in reference_centers[condition]
+            ),
             "eligible": (
                 n_reference_centers >= 2 and positive >= min_positive and negative >= min_negative
             ),

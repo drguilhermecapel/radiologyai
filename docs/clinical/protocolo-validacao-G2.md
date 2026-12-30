@@ -174,7 +174,14 @@ critério não for atingido.
 **Por que combinar em vez de juntar.** Uma AUROC única exigiria reunir escore e referência de cada
 paciente fora do hospital. Também misturaria comparações entre centros, que refletem diferenças de
 equipamento e prevalência, e não a capacidade de separar doentes de não doentes. Na combinação, só saem
-estimativas, réplicas de bootstrap e contagens, com as pequenas suprimidas.
+estimativas, réplicas de bootstrap, contagens e um hash que prende o resultado ao centro, aos pacientes e à
+referência da coorte congelada.
+
+**Contagens pequenas.** Positivos e negativos por incidência abaixo de 5 são suprimidos, com as métricas de
+PA e AP daquele centro, de onde seriam deduzidos. Já o número de indeterminados e de exames sem saída é
+publicado exato, mesmo que seja 1: a sensibilidade é uma fração de pacientes analisados e já o revela, e as
+diretrizes de relato (STARD) pedem que ele conste. O controlador precisa aceitar isso **antes** do
+congelamento; se não aceitar, o desfecho primário daquele centro não pode ser exportado.
 
 **Ponto para o estatístico.** Em simulação com 100 e 100, o IC percentílico foi um pouco mais permissivo que
 o nominal no limite inferior; o intervalo na escala logit com variância de DeLong ficou no nominal, com
@@ -203,7 +210,9 @@ legítimo **até** o congelamento.
    tempo.
 5. Dois leitores e um adjudicador têm horas disponíveis? Qual o custo e quem paga?
 6. O CEP costuma aceitar dispensa de TCLE em estudo retrospectivo de imagem? Quais documentos pede?
-7. O centro prefere ser coordenador ou coparticipante? Como ficam autoria e publicação de resultado
+7. O controlador aceita exportar o número exato de indeterminados e de exames sem saída, mesmo pequeno
+   (§7)?
+8. O centro prefere ser coordenador ou coparticipante? Como ficam autoria e publicação de resultado
    negativo?
 
 **Decisão a buscar:** um responsável local e a autorização para a contagem do item 3. Ela define a

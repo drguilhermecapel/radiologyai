@@ -3,7 +3,9 @@
 
 1. ``digest``  imprime o hash do código de análise. O plano de análise congelado tem de contê-lo.
 2. ``center``  roda dentro de cada hospital e grava só agregados: estimativas, réplicas de
-   bootstrap e contagens (as pequenas, suprimidas).
+   bootstrap e contagens. Indeterminados e exames sem saída saem com o número exato: ele é
+   dedutível das próprias estimativas (k/n), e o STARD pede que seja relatado. Contagem pequena
+   por incidência é suprimida, com tudo que permitiria deduzi-la.
 3. ``combine`` roda na coordenação: média das estimativas dos centros e o critério do primário.
 
 A AUROC compara positivos e negativos do MESMO centro. O peso de cada centro é o número de pares
@@ -28,6 +30,7 @@ from typing import Any
 import numpy as np
 from check_g2_cohort import PROTOCOL as G2_PROTOCOL
 from check_g2_cohort import load_protocol as load_g2_protocol
+from check_g2_cohort import reference_digest
 from freeze_g2_manifest import verify_freeze_manifest
 
 import radiologyai.evaluation.metrics as metrics
@@ -75,7 +78,9 @@ def _read_cases(path: Path) -> dict[str, np.ndarray]:
     if weighted != ("stratum" in fields):
         raise ValueError("stratum e sampling_probability vêm juntos")
     patients: set[str] = set()
-    out: dict[str, list[Any]] = {k: [] for k in ("view", "ref", "score", "stratum", "weight")}
+    out: dict[str, list[Any]] = {
+        k: [] for k in ("patient", "view", "ref", "score", "stratum", "weight")
+    }
     for line, row in enumerate(rows, start=2):
         patient, view, ref = (
             (row[k] or "").strip() for k in ("patient_pseudo", "view", "reference")
@@ -92,6 +97,7 @@ def _read_cases(path: Path) -> dict[str, np.ndarray]:
         probability = float(row["sampling_probability"] or "nan") if weighted else 1.0
         if not 0 < probability <= 1:
             raise ValueError(f"probabilidade de sorteio fora de (0, 1] na linha {line}")
+        out["patient"].append(patient)
         out["view"].append(view)
         out["ref"].append(-1 if ref == "NA" else int(ref))
         out["score"].append(score)
@@ -121,10 +127,10 @@ class _Center:
             samples = np.concatenate([block[name] for block in blocks])
             low, high = metrics.percentile_ci(samples, self.level)
             self.metrics[name] = {
-                "estimate": round(float(point[name][0]), 6),
-                "ci95": [round(low, 6), round(high, 6)],
+                "estimate": float(point[name][0]),
+                "ci95": [low, high],
                 "combination_weight": center_weight,
-                "replicates": [round(float(x), 6) for x in samples],
+                "replicates": [float(x) for x in samples],
             }
 
 
@@ -198,26 +204,26 @@ def analyze_center(
             {name: pairs(filled)}, filled, score[has_output], subset(has_output), auroc_of(name)
         )
 
-    def count(mask: Any) -> int | str:
-        n = int(mask.sum())
-        return f"<{min_cell}" if 0 < n < min_cell else n
-
-    views = {}
-    for view in VIEWS:
+    # PA e AP somam um total publicado: suprimir uma obriga a suprimir a outra, e também as
+    # métricas por incidência, de onde a contagem seria deduzida. Conta quem tem referência,
+    # com ou sem saída, para as métricas do subgrupo não dependerem de quem falhou.
+    counts = {
+        view: [int(((ref == value) & (data["view"] == view)).sum()) for value in (1, 0)]
+        for view in VIEWS
+    }
+    hide = any(0 < n < min_cell for pair in counts.values() for n in pair)
+    views = {
+        view: {"positive": "suprimido", "negative": "suprimido"}
+        if hide
+        else {"positive": positive, "negative": negative}
+        for view, (positive, negative) in counts.items()
+    }
+    for view, (positive, negative) in counts.items():
         mask = analyzed & (data["view"] == view)
-        y_view = ref[mask]
-        views[view] = {"positive": (y_view == 1).sum(), "negative": (y_view == 0).sum()}
-        if (y_view == 1).sum() >= protocol.min_positive and (
-            y_view == 0
-        ).sum() >= protocol.min_negative:
+        enough = positive >= protocol.min_positive and negative >= protocol.min_negative
+        if not hide and enough and pairs(ref[mask]):
             name = f"auroc_{view}"
-            run.add({name: pairs(y_view)}, y_view, score[mask], subset(mask), auroc_of(name))
-
-    # PA e AP somam um total publicado: suprimir só uma permitiria calcular a outra.
-    for side in ("positive", "negative"):
-        hide = any(0 < views[view][side] < min_cell for view in VIEWS)
-        for view in VIEWS:
-            views[view][side] = "suprimido" if hide else int(views[view][side])
+            run.add({name: pairs(ref[mask])}, ref[mask], score[mask], subset(mask), auroc_of(name))
 
     calibration = None
     if s.min() >= 0 and s.max() <= 1:
@@ -234,11 +240,14 @@ def analyze_center(
         "freeze_digest": frozen["freeze_digest"],
         "analysis_code_digest": digest,
         "threshold": threshold,
+        "reference_digest": reference_digest(
+            center, {p: int(r) for p, r in zip(data["patient"], ref, strict=True) if r >= 0}
+        ),
         "patients": {
             "positive": int((ref == 1).sum()),
             "negative": int((ref == 0).sum()),
-            "indeterminate": count(ref < 0),
-            "without_output": count(~has_output),
+            "indeterminate": int((ref < 0).sum()),
+            "without_output": int((~has_output).sum()),
         },
         "views": views,
         "calibration": calibration,
@@ -265,9 +274,10 @@ def combine(results: list[dict[str, Any]], *, freeze: Path, cohort: Path) -> dic
 
     # Nenhum centro nem paciente some entre o congelamento e o resultado.
     row = commitment["test_conditions"][first["condition"]]
-    if len(centers) != row["test_centers_with_reference"]:
+    if sorted(result["reference_digest"] for result in results) != row["center_digests"]:
         raise ValueError(
-            f"{len(centers)} centro(s) informado(s), {row['test_centers_with_reference']} na coorte"
+            "centros, pacientes ou referência diferem da coorte congelada "
+            f"({len(centers)} centro(s) informado(s), {len(row['center_digests'])} na coorte)"
         )
     totals = {
         side: sum(result["patients"][side] for result in results)
@@ -287,8 +297,8 @@ def combine(results: list[dict[str, Any]], *, freeze: Path, cohort: Path) -> dic
         samples = weight @ np.asarray([part["replicates"] for part in parts], dtype=float)
         low, high = metrics.percentile_ci(samples, protocol.ci_level)
         combined[name] = {
-            "estimate": round(float(weight @ [part["estimate"] for part in parts]), 4),
-            "ci95": [round(low, 4), round(high, 4)],
+            "estimate": float(weight @ [part["estimate"] for part in parts]),
+            "ci95": [low, high],
         }
 
     def passes(name: str) -> bool:
@@ -297,6 +307,13 @@ def combine(results: list[dict[str, Any]], *, freeze: Path, cohort: Path) -> dic
             value["estimate"] >= protocol.auroc_min
             and value["ci95"][0] >= protocol.auroc_ci_low_min
         )
+
+    def shown(value: dict[str, Any]) -> dict[str, Any]:
+        """Arredonda só para apresentar; ``passes`` decide com a precisão inteira."""
+        return {
+            "estimate": round(value["estimate"], 4),
+            "ci95": [round(limit, 4) for limit in value["ci95"]],
+        }
 
     checks = [name for name in combined if name.startswith(("auroc_missing", "auroc_indet"))]
     return {
@@ -312,16 +329,13 @@ def combine(results: list[dict[str, Any]], *, freeze: Path, cohort: Path) -> dic
         "meets_primary_criterion": passes("auroc"),
         # Não muda o veredito; falso obriga a explicar no relatório.
         "holds_in_sensitivity_analyses": {name: passes(name) for name in checks},
-        "combined": combined,
+        "combined": {name: shown(value) for name, value in combined.items()},
         "by_center": {
             result["center"]: {
                 "patients": result["patients"],
                 "views": result["views"],
                 "calibration": result["calibration"],
-                "metrics": {
-                    name: {"estimate": value["estimate"], "ci95": value["ci95"]}
-                    for name, value in result["metrics"].items()
-                },
+                "metrics": {name: shown(value) for name, value in result["metrics"].items()},
             }
             for result in results
         },
@@ -344,7 +358,7 @@ def main() -> int:
     one.add_argument("--freeze", type=Path, required=True)
     one.add_argument("--thresholds", type=Path, required=True)
     one.add_argument("--analysis-plan", type=Path, required=True)
-    one.add_argument("--min-cell", type=int, default=5, help="contagem menor que isso é suprimida")
+    one.add_argument("--min-cell", type=int, default=5, help="suprime PA/AP abaixo disso")
     many = commands.add_parser("combine", help="combina os agregados dos centros")
     many.add_argument("--results", type=Path, nargs="+", required=True)
     many.add_argument("--freeze", type=Path, required=True)
