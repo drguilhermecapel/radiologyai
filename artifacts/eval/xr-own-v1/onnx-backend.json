@@ -1,0 +1,18 @@
+{
+ "model": "xr-own-v1",
+ "weights_sha256": "7d03931333b45fe716bdee28b915074e1dd8ee0a4d1273268f22c52a28b80554",
+ "onnx_sha256": "65aebb327bf667defa0a4b7bf21921c042038ebb130ad5909cc200ddb399ea51",
+ "source": "LIDC-IDRI",
+ "n_images": 569,
+ "n_accepted": 284,
+ "tolerance": 0.0001,
+ "max_abs_difference_probability": 5.460569185988806e-07,
+ "passed": true,
+ "per_image_stretch_shift_probability": {
+  "median": 0.0001,
+  "p95": 0.0135,
+  "max": 0.2982
+ },
+ "git_sha": "0b3cea099f411d50cdd3aa1406324b3f9bbbb686",
+ "git_dirty": false
+}

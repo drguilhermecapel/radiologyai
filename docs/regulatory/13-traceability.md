@@ -20,7 +20,7 @@ requisito inexistente.
 | **REQ-002** Nenhum número gerado aleatoriamente | safety | RISK-007 | implemented | `test_no_random_in_non_evaluation_code` |
 | **REQ-003** Toda verificação declarada é executada | safety | RISK-007 | implemented | `test_nenhum_diretorio_de_teste_casa_com_norecursedirs`<br>`test_todo_arquivo_de_teste_foi_importado` |
 | **REQ-005** Aplicar Modality LUT sem perda de faixa | functional | RISK-005 | implemented | `TestModalityLUT` |
-| **REQ-006** Inverter MONOCHROME1 | safety | RISK-005 | implemented | `TestMonochrome1` |
+| **REQ-006** Inverter MONOCHROME1 | safety | RISK-005 | implemented | `TestMonochrome1`<br>`test_window_is_applied_before_monochrome1_inversion` |
 | **REQ-010** Pseudo-identificadores determinísticos | safety | RISK-009 | implemented | `TestDeterminism` |
 | **REQ-011** Cobertura de des-identificação | safety | RISK-009 | implemented | `TestTagRemoval` |
 | **REQ-020** Integridade verificável dos pesos | safety | RISK-004 | implemented | `TestSha256Validation` |
@@ -76,7 +76,7 @@ requisito inexistente.
 | **REQ-134** Limiares de biomarcadores só de fontes verificadas, citadas no ponto de operação | safety | RISK-019, RISK-007 | implemented | `test_biomarker_thresholds_match_verified_evidence`<br>`test_every_derived_label_has_sourced_operating_point` |
 | **REQ-135** Diâmetro aórtico medido perpendicular à linha central, por região | safety | RISK-011, RISK-007 | implemented | `TestAorta` |
 | **REQ-136** Volume de órgão cortado pelo campo de visão não é relatado | safety | RISK-011 | implemented | `test_ctmr_biomarker_adapter_predict_runs_every_enabled_biomarker`<br>`TestOrganVolume` |
-| **REQ-137** Plugins de TC e RM recusam entrada volumétrica fora do escopo antes do modelo | safety | RISK-003, RISK-005 | implemented | `test_ct_accepts_in_scope_series`<br>`test_ct_missing_age_is_not_rejected_here`<br>`test_ct_preprocess_keeps_hu`<br>`test_ct_preprocess_rejects`<br>`test_ct_rejects_out_of_scope`<br>`test_mr_preprocess`<br>`test_mr_scope`<br>`test_registered_and_implemented` |
+| **REQ-137** Plugins de TC e RM recusam entrada volumétrica fora do escopo antes do modelo | safety | RISK-003, RISK-005 | implemented | `test_ct_accepts_in_scope_series`<br>`test_ct_missing_age_is_not_rejected_here`<br>`test_ct_padding_outside_field_of_view_is_accepted`<br>`test_ct_preprocess_keeps_hu`<br>`test_ct_preprocess_rejects`<br>`test_ct_rejects_out_of_scope`<br>`test_mr_preprocess`<br>`test_mr_scope`<br>`test_registered_and_implemented` |
 | **REQ-138** Índice de Evans só em crânio inteiro, plano axial e adulto | safety | RISK-011, RISK-016 | implemented | `TestEvans`<br>`test_ctmr_ventricles_volume_and_evans_paths` |
 | **REQ-139** Modelos de RM que não rodam de verdade ficam planejados com motivo preciso | safety | RISK-007, RISK-016 | implemented | `test_mr_models_planned_with_reason`<br>`test_total_mr_measures_complete_organs_only`<br>`test_total_mr_on_real_mr` |
 | **REQ-140** Mamografia usa a VOI completa do DICOM (inclusive SIGMOID) ou é recusada | safety | RISK-005, RISK-003 | implemented | `test_mg_applicability_accepts_partial_views_and_rejects_processing`<br>`test_mg_constant_image_refused`<br>`test_mg_dicom_without_voi_is_refused`<br>`test_mg_raster_8bit_passes_through_and_16bit_refused`<br>`test_mg_sigmoid_differs_from_linear_window`<br>`test_mg_to_uint8_matches_original_algorithm`<br>`test_mg_unknown_voi_function_rejected`<br>`test_mg_voi_from_dataset_round_trip` |
@@ -147,8 +147,10 @@ requisito inexistente.
 | **REQ-205** Ingestão avisa quando a imagem pode ter texto gravado no pixel | safety | RISK-009 | implemented | `TestBurnedInTextWarning` |
 | **REQ-206** Liberação só reúne artefatos do CI aprovado do próprio commit | safety | RISK-020 | implemented | `test_bad_report_refuses`<br>`test_complete_bundle_has_everything`<br>`test_main_writes_checksums_or_nothing`<br>`test_missing_pieces_are_all_named`<br>`test_sbom_of_the_test_environment_is_refused`<br>`test_wheel_of_another_version_is_refused` |
 | **REQ-207** Radiografia que as tags indicam não ser tórax frontal convencional é recusada | safety | RISK-003, RISK-006 | implemented | `TestChestProjection` |
+| **REQ-208** Backend ONNX só devolve probabilidade e recusa saída em outra escala | safety | RISK-004 | implemented | `TestOnnxProbabilityContract` |
+| **REQ-209** Radiografia chega ao modelo na mesma escala da avaliação | safety | RISK-005, RISK-007 | implemented | `TestSameScaleAsEvaluation` |
 
-**131 requisitos · 577 verificações.**
+**133 requisitos · 581 verificações.**
 
 > Os controles de risco (RISK-xxx) serão detalhados em
 > `04-risk-file.md`. As sementes H-01…H-10 estão em `ROADMAP.md` §6.3.

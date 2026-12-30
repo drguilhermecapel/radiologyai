@@ -56,7 +56,7 @@ Invariantes estruturais (vindas da v0.1 deste documento em `main` e mantidas):
 | `io/reader.py`, `io/windowing.py`, `io/metadata.py` | leitura DICOM sem quantização: Modality LUT, VOI LUT, MONOCHROME1; metadados tipados | REQ-005, REQ-006 |
 | `io/deident.py` | des-identificação (subconjunto PS3.15) com pseudo-ID HMAC determinístico | REQ-010, REQ-011 |
 | `modalities/` (`base.py`, `registry.py`, `xr/`, `ct/`, `mr/`, `us/`) | plugin por modalidade descoberto por *entry point*; `validate()` rejeita entrada fora do escopo antes do modelo | REQ-031, REQ-042 |
-| `models/card.py`, `models/registry.py`, `models/backends/` | model card com sha256 validado; backend TorchXRayVision (`xrv.py`); backend ONNX Runtime (`onnx.py`) com verificação de sha256, integrado em `build_backend` — ainda não executado sobre dado real | REQ-020, REQ-021 |
+| `models/card.py`, `models/registry.py`, `models/backends/` | model card com sha256 validado; backend TorchXRayVision (`xrv.py`); backend ONNX Runtime (`onnx.py`) com verificação de sha256, integrado em `build_backend`, recusa saída que não seja probabilidade; executado em DICOM real em 2026-12-30 (`artifacts/eval/xr-own-v1/onnx-backend.json`) | REQ-020, REQ-021, REQ-208 |
 | `inference/engine.py`, `inference/types.py` | inferência falha-fechada; tipos de resultado congelados; nunca afirma normalidade | REQ-030, REQ-063 |
 | `calibration/temperature.py`, `platt.py`, `reliability.py`, `abstention.py`, `decision.py` | calibração por temperatura e por Platt (ambas monotônicas, preservam a ordenação; piso de saída `1e-12` no Platt); ECE e diagrama de confiabilidade; abstenção em três bandas; decisão só com ponto de operação de origem declarada. Platt e diagrama ainda não integrados à rota `/api/v1/analyze`, que devolve escore bruto (`calibrated=False`) | REQ-061, REQ-062, REQ-092 |
 | `catalog/` (`schema.py`, `catalog.py`, `conditions.yaml`, `protocol.yaml`) | catálogo de condições; registros de evidência; `compute_level`; protocolo pré-registrado | REQ-090, REQ-091, REQ-093 |
@@ -179,3 +179,4 @@ proposta a avaliar quando houver necessidade.
 | v0.1 | 2026-11 | Criação: núcleo implementado; camadas de análise e plataforma em construção |
 | v0.2 | 2026-11-25 | Conferido contra a árvore: itens da análise, fábrica de evidência e plataforma com requisitos |
 | v0.3 | 2026-11-27 | Consolidação com `07-software-architecture.md` de `main` (removido): invariantes, backend ONNX, Platt e diagrama de confiabilidade, trava de regressão, trilha da rota legada, contêiner; segregação B/C por item registrada como não adotada |
+| v0.4 | 2026-12-30 | Backend ONNX executado em dado real (REQ-208); escala única entre `/analyze` e a avaliação (REQ-209) |

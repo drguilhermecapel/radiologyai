@@ -43,8 +43,9 @@ if TYPE_CHECKING:
 CT_IMAGE_STORAGE = "1.2.840.10008.5.1.4.1.1.2"
 MIN_MATRIX = 64
 MIN_AGE_YEARS = 18.0
-#: faixa física plausível de HU após a Modality LUT (ar ≈ -1000; metal satura ~3071+)
-HU_PLAUSIBLE = (-2048.0, 32767.0)
+#: Faixa aceita após a Modality LUT (ar ≈ -1000; metal satura ~3071+). O limite inferior não é
+#: físico: tomógrafos GE preenchem fora do círculo de reconstrução com -2000, que vira -3024 HU.
+HU_PLAUSIBLE = (-4096.0, 32767.0)
 
 
 def volumetric_scope(

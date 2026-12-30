@@ -99,6 +99,16 @@ def test_ct_preprocess_rejects(vol):
 
 
 @pytest.mark.requirement("REQ-137")
+def test_ct_padding_outside_field_of_view_is_accepted():
+    vol = np.full((3, 8, 8), -1000.0, dtype=np.float32)
+    vol[:, 0, 0] = -3024.0  # GE: preenchimento -2000 com RescaleIntercept -1024
+    assert float(CTPlugin().preprocess(vol, _meta()).min()) == -3024.0
+    vol[:, 0, 0] = -5000.0
+    with pytest.raises(UnsupportedInputError, match="incompatível com HU"):
+        CTPlugin().preprocess(vol, _meta())
+
+
+@pytest.mark.requirement("REQ-137")
 def test_mr_preprocess():
     vol = np.arange(2 * 4 * 4, dtype=np.float64).reshape(2, 4, 4)
     out = MRPlugin().preprocess(vol, _meta(modality="MR"))
