@@ -179,6 +179,10 @@ class ImageMeta(_Frozen):
     # REQ-194: por que o cabeçalho não decide o lado (tags em conflito ou código inválido).
     # Só o motivo, nunca o valor lido: uma tag fora do padrão pode conter dado pessoal.
     laterality_issue: Literal["conflict", "invalid"] | None = None
+    # REQ-207: por que as tags dizem que a radiografia não é um tórax frontal convencional.
+    projection_issue: (
+        Literal["lateral", "mirrored", "rotated", "invalid_orientation", "derived"] | None
+    ) = None
     study_description: str | None = None
     series_description: str | None = None
     sequence_role: str | None = None  # RM: t1 / t1c / t2 / flair / dwi / adc ...

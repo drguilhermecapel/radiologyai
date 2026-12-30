@@ -1,0 +1,678 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": true,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "nih-cxr14"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "n_missing_label_excluded": 0,
+    "plan_job": "xr-own-v1@nih-cxr14-test#pleural_thickening",
+    "predictions_file": "xr-own-v1/nih-cxr14-test/evidence.parquet",
+    "predictions_sha256": "a96b47e8995ff6e59a2adfb415cf154a465ecb7ac1876e7a4e02ba767d4c6c6a",
+    "score_column": "y_score__pleural_thickening"
+  },
+  "operating_points": [
+    {
+      "direction": "ge",
+      "evidence_ref": "evidence/measured/nih-cxr14/xr-own-v1/pleural_thickening.json#report",
+      "name": "pleural_thickening:rule_out",
+      "on": "logit",
+      "role": "rule_out",
+      "source": "protocolo 2026-11-v1: sensibilidade alvo 0.9 ajustado na metade de calibração de nih-cxr14",
+      "threshold": -4.40625
+    },
+    {
+      "direction": "ge",
+      "evidence_ref": "evidence/measured/nih-cxr14/xr-own-v1/pleural_thickening.json#report",
+      "name": "pleural_thickening:rule_in",
+      "on": "logit",
+      "role": "rule_in",
+      "source": "protocolo 2026-11-v1: especificidade alvo 0.9 ajustado na metade de calibração de nih-cxr14",
+      "threshold": -2.28125
+    }
+  ],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "Limiares e temperatura ajustados na metade de calibração (1399 pacientes) e métricas reportadas na metade de teste (1398 pacientes), split determinístico por paciente.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster), estratificado por presença de positivo; B=2000, seed=20261124.",
+      "Rótulos do NIH minerados de laudos por NLP; erro de rótulo documentado na literatura.",
+      "O split oficial de teste é enriquecido em pacientes com seguimento (várias imagens por paciente); IC por bootstrap agrupado por paciente.",
+      "Treino, época, temperatura e limiares definidos só no train_val do NIH (configs/train/xr-own-v1.yaml), publicados no git antes do treino.",
+      "O Open-i já tinha sido medido com modelos de terceiros neste projeto; nenhuma escolha de treino usou esses resultados.",
+      "Padrão de referência minerado de laudos por NLP (rótulo ruidoso)."
+    ],
+    "condition_id": "cxr.pleural_thickening",
+    "dataset": "nih-cxr14",
+    "endpoint": "discrimination",
+    "failure_reasons": [
+      "AUROC 0.7415 < auroc_min 0.8",
+      "limite inferior do IC da AUROC 0.7139 < auroc_ci_low_min 0.75"
+    ],
+    "id": "measured:nih-cxr14:xr-own-v1:pleural_thickening:discrimination",
+    "kind": "measured_internal",
+    "label": "pleural_thickening",
+    "leakage": "known",
+    "leakage_note": "dataset de avaliação compartilha linhagem com o treino: nih-cxr14 (linhagem comum: nih-cxr14)",
+    "metrics": {
+      "auprc": {
+        "ci_high": 0.12748797374251922,
+        "ci_low": 0.08500676457956499,
+        "value": 0.10335903060498555
+      },
+      "auroc": {
+        "ci_high": 0.7688794807356664,
+        "ci_low": 0.7139141265027613,
+        "value": 0.7415353158011969
+      },
+      "ece_after_calibration": {
+        "ci_high": 0.01411967948192983,
+        "ci_low": 0.006273731900193013,
+        "value": 0.009086228850226741
+      },
+      "ece_before_calibration": {
+        "ci_high": 0.016623081380918923,
+        "ci_low": 0.008245508574134922,
+        "value": 0.01220122000465397
+      },
+      "rule_in_sensitivity": {
+        "ci_high": 0.3446207447038011,
+        "ci_low": 0.23381358899689286,
+        "value": 0.2860125260960334
+      },
+      "rule_in_specificity": {
+        "ci_high": 0.921398709312478,
+        "ci_low": 0.8858670715144432,
+        "value": 0.9041583470787394
+      },
+      "rule_out_sensitivity": {
+        "ci_high": 0.9089233419465976,
+        "ci_low": 0.8322964227441625,
+        "value": 0.872651356993737
+      },
+      "rule_out_specificity": {
+        "ci_high": 0.46884390758577066,
+        "ci_low": 0.3955226394804685,
+        "value": 0.4312874381456724
+      }
+    },
+    "model_id": "xr-own-v1",
+    "n_positive": 479,
+    "n_total": 11998,
+    "passes_protocol": false,
+    "population": "NIH Clinical Center (Bethesda, EUA); split oficial de teste do ChestX-ray14 (test_list.txt, 25596 imagens, pacientes disjuntos do split oficial de treino)",
+    "provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --cache-root /tmp/claude-0/s/616517955159/scratchpad/medai --job 'xr-own-v1@nih-cxr14-test#consolidation' --job 'xr-own-v1@nih-cxr14-test#infiltration' --job 'xr-own-v1@nih-cxr14-test#pleural_thickening' --job 'xr-own-v1@openi-frontal#atelectasis' --job 'xr-own-v1@openi-frontal#hernia' --job 'xr-own-v1@openi-frontal#pleural_effusion' --job 'xr-own-v1@openi-frontal#pulmonary_edema'",
+      "created_at": "2026-12-30T13:12:05.096366Z",
+      "dataset_id": "nih-cxr14",
+      "dataset_sha256": "1dcfbaf4abc588e265f351d520ea111bbf588fb89c6eae6899c4f228c23f0d7b",
+      "git_sha": "769840dc61c282517d60ebd4a06373f2f4f31b6b",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "xr-own-v1.safetensors": "7d03931333b45fe716bdee28b915074e1dd8ee0a4d1273268f22c52a28b80554"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "report_nlp",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "known"
+  },
+  "report": {
+    "auprc": {
+      "ci_high": 0.12748797374251922,
+      "ci_low": 0.08500676457956499,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.10335903060498555
+    },
+    "auroc": {
+      "ci_high": 0.7688794807356664,
+      "ci_low": 0.7139141265027613,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.7415353158011969
+    },
+    "calibration": {
+      "n_fit_samples": 13598,
+      "nll_after": 0.17564178741725545,
+      "nll_before": 0.17918664774647122,
+      "temperature": 1.1618380243668252
+    },
+    "calibration_error": null,
+    "ci_level": 0.95,
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster), estratificado por presença de positivo; B=2000, seed=20261124",
+    "counts": {
+      "n_images": 11998,
+      "n_neg": 11519,
+      "n_neg_patients": 1175,
+      "n_patients": 1398,
+      "n_pos": 479,
+      "n_pos_patients": 223
+    },
+    "ece_after": {
+      "ci_high": 0.01411967948192983,
+      "ci_low": 0.006273731900193013,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.009086228850226741
+    },
+    "ece_before": {
+      "ci_high": 0.016623081380918923,
+      "ci_low": 0.008245508574134922,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.01220122000465397
+    },
+    "label": "pleural_thickening",
+    "operating_point_errors": [],
+    "prevalence": 0.03992332055342557,
+    "protocol_id": "2026-11-v1",
+    "rule_in": {
+      "calibration_sensitivity": 0.3433734939759036,
+      "calibration_specificity": 0.9000309262409154,
+      "npv": {
+        "ci_high": 0.9722960813206636,
+        "ci_low": 0.963668502190736,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9682067490936135
+      },
+      "ppv": {
+        "ci_high": 0.13259747178004844,
+        "ci_low": 0.09042050016206647,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.11039484286865431
+      },
+      "role": "rule_in",
+      "score_scale": "logit",
+      "sensitivity": {
+        "ci_high": 0.3446207447038011,
+        "ci_low": 0.23381358899689286,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.2860125260960334
+      },
+      "specificity": {
+        "ci_high": 0.921398709312478,
+        "ci_low": 0.8858670715144432,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9041583470787394
+      },
+      "target": 0.9,
+      "target_metric": "specificity",
+      "threshold": -2.28125
+    },
+    "rule_out": {
+      "calibration_sensitivity": 0.9006024096385542,
+      "calibration_specificity": 0.4169630431421061,
+      "npv": {
+        "ci_high": 0.9911567975153565,
+        "ci_low": 0.9842766125959939,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.9878703519586399
+      },
+      "ppv": {
+        "ci_high": 0.06755523217875205,
+        "ci_low": 0.052615717156825975,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.059979911034581716
+      },
+      "role": "rule_out",
+      "score_scale": "logit",
+      "sensitivity": {
+        "ci_high": 0.9089233419465976,
+        "ci_low": 0.8322964227441625,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.872651356993737
+      },
+      "specificity": {
+        "ci_high": 0.46884390758577066,
+        "ci_low": 0.3955226394804685,
+        "n_defined_replicates": 2000,
+        "n_replicates": 2000,
+        "value": 0.4312874381456724
+      },
+      "target": 0.9,
+      "target_metric": "sensitivity",
+      "threshold": -4.40625
+    },
+    "score_scale": "logit",
+    "split": {
+      "calibration": {
+        "n_images": 13598,
+        "n_neg": 12934,
+        "n_neg_patients": 1175,
+        "n_patients": 1399,
+        "n_pos": 664,
+        "n_pos_patients": 224
+      },
+      "calibration_fraction": 0.5,
+      "method": "sha256(seed:patient_id), estratificado por paciente com positivo",
+      "seed": 20261124,
+      "test": {
+        "n_images": 11998,
+        "n_neg": 11519,
+        "n_neg_patients": 1175,
+        "n_patients": 1398,
+        "n_pos": 479,
+        "n_pos_patients": 223
+      }
+    },
+    "subgroups": [
+      {
+        "attribute": "sex",
+        "auroc": {
+          "ci_high": 0.7921473792970478,
+          "ci_low": 0.7203708501753213,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.7576410331716688
+        },
+        "counts": {
+          "n_images": 4966,
+          "n_neg": 4754,
+          "n_neg_patients": 520,
+          "n_patients": 608,
+          "n_pos": 212,
+          "n_pos_patients": 88
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.37556873578160543,
+          "ci_low": 0.212286270526494,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.29245283018867924
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.9386729373402399,
+          "ci_low": 0.8808379773812661,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.9114429953723181
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.9307367632367632,
+          "ci_low": 0.8159203980099502,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8773584905660378
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.5293942144737208,
+          "ci_low": 0.4138594063384626,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.4697097181320993
+        },
+        "value": "F"
+      },
+      {
+        "attribute": "sex",
+        "auroc": {
+          "ci_high": 0.7672033515897096,
+          "ci_low": 0.6912769100203576,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.7302645529008917
+        },
+        "counts": {
+          "n_images": 7032,
+          "n_neg": 6765,
+          "n_neg_patients": 655,
+          "n_patients": 790,
+          "n_pos": 267,
+          "n_pos_patients": 135
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.35870785270629985,
+          "ci_low": 0.2100827164721688,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.2808988764044944
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.9194018376325311,
+          "ci_low": 0.8754346872304546,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8990391722099039
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.9152602052995942,
+          "ci_low": 0.8134157400249747,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8689138576779026
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.4478221731754337,
+          "ci_low": 0.3604222916338538,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.4042867701404287
+        },
+        "value": "M"
+      },
+      {
+        "attribute": "age_band",
+        "auroc": null,
+        "counts": {
+          "n_images": 404,
+          "n_neg": 397,
+          "n_neg_patients": 60,
+          "n_patients": 65,
+          "n_pos": 7,
+          "n_pos_patients": 5
+        },
+        "eligible": false,
+        "note": "menos de 10 imagens positivas ou negativas: apenas contagens",
+        "rule_in_sensitivity": null,
+        "rule_in_specificity": null,
+        "rule_out_sensitivity": null,
+        "rule_out_specificity": null,
+        "value": "<18"
+      },
+      {
+        "attribute": "age_band",
+        "auroc": {
+          "ci_high": 0.8100919049422886,
+          "ci_low": 0.6816882719881271,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.7502733221922002
+        },
+        "counts": {
+          "n_images": 3064,
+          "n_neg": 2978,
+          "n_neg_patients": 413,
+          "n_patients": 460,
+          "n_pos": 86,
+          "n_pos_patients": 47
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.41253232758620667,
+          "ci_low": 0.10767857142857146,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.2558139534883721
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.9573281045894929,
+          "ci_low": 0.9107105295374616,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.9355271994627267
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.9220815295815296,
+          "ci_low": 0.737483552631579,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8372093023255814
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.6154971476534391,
+          "ci_low": 0.4800044153550465,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.5496977837474816
+        },
+        "value": "18-39"
+      },
+      {
+        "attribute": "age_band",
+        "auroc": {
+          "ci_high": 0.7821329197800901,
+          "ci_low": 0.7027114001886716,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.7442307268410346
+        },
+        "counts": {
+          "n_images": 5450,
+          "n_neg": 5206,
+          "n_neg_patients": 489,
+          "n_patients": 596,
+          "n_pos": 244,
+          "n_pos_patients": 107
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.33962264150943394,
+          "ci_low": 0.20542462624584718,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.27049180327868855
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.9251482458070702,
+          "ci_low": 0.8727521063081178,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.9004994237418363
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.9185256410256409,
+          "ci_low": 0.8073366861943186,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8688524590163934
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.48418354906848976,
+          "ci_low": 0.3775014172883765,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.4314252785247791
+        },
+        "value": "40-59"
+      },
+      {
+        "attribute": "age_band",
+        "auroc": {
+          "ci_high": 0.751119162382989,
+          "ci_low": 0.6584840464585138,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.7062317819497976
+        },
+        "counts": {
+          "n_images": 2816,
+          "n_neg": 2681,
+          "n_neg_patients": 219,
+          "n_patients": 288,
+          "n_pos": 135,
+          "n_pos_patients": 69
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.42944991147527484,
+          "ci_low": 0.21486127508854785,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.31851851851851853
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.9175220128747038,
+          "ci_low": 0.8345101661277874,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8802685565087653
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.9520709922251017,
+          "ci_low": 0.829448778333824,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.8962962962962963
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.36873995530643766,
+          "ci_low": 0.2375756914092763,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.30361805296531147
+        },
+        "value": "60-74"
+      },
+      {
+        "attribute": "age_band",
+        "auroc": null,
+        "counts": {
+          "n_images": 263,
+          "n_neg": 256,
+          "n_neg_patients": 47,
+          "n_patients": 52,
+          "n_pos": 7,
+          "n_pos_patients": 5
+        },
+        "eligible": false,
+        "note": "menos de 10 imagens positivas ou negativas: apenas contagens",
+        "rule_in_sensitivity": null,
+        "rule_in_specificity": null,
+        "rule_out_sensitivity": null,
+        "rule_out_specificity": null,
+        "value": "75+"
+      },
+      {
+        "attribute": "age_band",
+        "auroc": null,
+        "counts": {
+          "n_images": 1,
+          "n_neg": 1,
+          "n_neg_patients": 1,
+          "n_patients": 1,
+          "n_pos": 0,
+          "n_pos_patients": 0
+        },
+        "eligible": false,
+        "note": "menos de 10 imagens positivas ou negativas: apenas contagens",
+        "rule_in_sensitivity": null,
+        "rule_in_specificity": null,
+        "rule_out_sensitivity": null,
+        "rule_out_specificity": null,
+        "value": "desconhecida"
+      },
+      {
+        "attribute": "view",
+        "auroc": {
+          "ci_high": 0.7763192279903876,
+          "ci_low": 0.6721008760190057,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.7305492101595168
+        },
+        "counts": {
+          "n_images": 6617,
+          "n_neg": 6457,
+          "n_neg_patients": 514,
+          "n_patients": 598,
+          "n_pos": 160,
+          "n_pos_patients": 84
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.1528779193205944,
+          "ci_low": 0.05158157345091674,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.1
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.9842022973086029,
+          "ci_low": 0.9612473777609472,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.9742914666253678
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.8310832748332748,
+          "ci_low": 0.6466666666666666,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.75
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.6057696086136435,
+          "ci_low": 0.5077065461232585,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.558618553507821
+        },
+        "value": "AP"
+      },
+      {
+        "attribute": "view",
+        "auroc": {
+          "ci_high": 0.7245817961650953,
+          "ci_low": 0.6609397421382162,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.6940071638330471
+        },
+        "counts": {
+          "n_images": 5381,
+          "n_neg": 5062,
+          "n_neg_patients": 1141,
+          "n_patients": 1321,
+          "n_pos": 319,
+          "n_pos_patients": 180
+        },
+        "eligible": true,
+        "note": null,
+        "rule_in_sensitivity": {
+          "ci_high": 0.45016801367283676,
+          "ci_low": 0.3076923076923077,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.3793103448275862
+        },
+        "rule_in_specificity": {
+          "ci_high": 0.8415485150313141,
+          "ci_low": 0.7876864522971263,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.814697747925721
+        },
+        "rule_out_sensitivity": {
+          "ci_high": 0.9651181189284663,
+          "ci_low": 0.8990793721829748,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.9341692789968652
+        },
+        "rule_out_specificity": {
+          "ci_high": 0.29427225724507455,
+          "ci_low": 0.2434362592075358,
+          "n_defined_replicates": 2000,
+          "n_replicates": 2000,
+          "value": 0.2688660608455156
+        },
+        "value": "PA"
+      }
+    ],
+    "subgroups_unavailable": []
+  }
+}

@@ -247,7 +247,7 @@ instalação e o desenho aprovado antes do estudo com leitores.
 | Hillis SL. A comparison of denominator degrees of freedom methods for multiple observer ROC analysis. *Stat Med* 2007;26(3):596-619. DOI 10.1002/sim.2532 | PubMed (PMID 16538699), resumo |
 | Obuchowski NA. Computing sample size for receiver operating characteristic studies. *Invest Radiol* 1994;29(2):238-43. DOI 10.1097/00004424-199402000-00020 | só pela lista de referências de Hillis & Schartz 2018; **não conferido** na fonte |
 | Gallas BD et al. Evaluating imaging and computer-aided detection and diagnosis devices at the FDA. *Acad Radiol* 2012;19(4):463-77. DOI 10.1016/j.acra.2011.12.016 | PubMed (PMID 22306064), resumo (citado em REG-10 §4) |
-| Sounderajah V et al. The STARD-AI reporting guideline for diagnostic accuracy studies using artificial intelligence. *Nat Med* 2025;31(10):3283-3289. DOI 10.1038/s41591-025-03953-8 | PubMed (PMID 40954311), resumo |
+| Sounderajah V et al. The STARD-AI reporting guideline for diagnostic accuracy studies using artificial intelligence. *Nat Med* 2025;31(10):3283-3289. DOI 10.1038/s41591-025-03953-8; correção publicada em 2026, DOI 10.1038/s41591-026-04570-9 | PubMed (PMID 40954311), resumo; correção **não conferida** |
 | Tejani AS et al. Checklist for Artificial Intelligence in Medical Imaging (CLAIM): 2024 update. *Radiol Artif Intell* 2024;6(4):e240300. DOI 10.1148/ryai.240300 | PubMed (PMID 38809149) |
 | Lei 14.874, de 28/05/2024 (DOU 29/05/2024) — Arts. 2 XXXIV, 14, 18, 18 §6, 18 §7, 51 §1, 61, 65 | texto em planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/l14874.htm |
 | Decreto 12.651, de 07/10/2025 (DOU 08/10/2025) — Arts. 39, 40 | texto em planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12651.htm |

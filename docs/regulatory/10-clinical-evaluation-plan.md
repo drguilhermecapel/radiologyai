@@ -1,7 +1,7 @@
 ---
 doc_id: REG-10
 title: Plano de Avaliação Clínica
-status: RASCUNHO — v0.2
+status: RASCUNHO — v0.4
 date: 2026-11
 author: Dr. Guilherme Capel Pasqua (CRM-SP 175873)
 depends_on: [REG-01, REG-04]
@@ -32,7 +32,7 @@ MDCG 2020-1: **associação clínica válida** (validade científica), **valida�
 
 | Item | Critério |
 |---|---|
-| Elegibilidade | ≥ 30 positivos e ≥ 30 negativos (G1); proposta de ≥ 100 e ≥ 100 para G2, com novo `protocol_id` |
+| Elegibilidade | ≥ 30 positivos e ≥ 30 negativos (G1); ≥ 100 e ≥ 100 na partição de teste (G2, [`G2-2026-12-v1`](../clinical/protocolo-g2.yaml)) |
 | Discriminação | AUROC ≥ 0,80 e limite inferior do IC95 ≥ 0,75 |
 | Detecção em limiar fixo | limite inferior do IC95 de sensibilidade e de especificidade ≥ 0,80 |
 | Concordância de medida contínua | ICC ≥ 0,75 |
@@ -90,17 +90,24 @@ Desfechos obrigatórios, todos produzidos por `radiologyai evaluate` em
 4. Subgrupos: incidência (PA vs. AP), sexo, faixa etária adulta, equipamento/fonte quando houver
    metadado.
 5. Paridade de inferência: diferença absoluta máxima < `1e-4` entre PyTorch e ONNX numa amostra de
-   100 exames.
+   100 exames. Cumprida pelo `xr-own-v1` no Open-i: `artifacts/eval/xr-own-v1/onnx-parity.json`.
 
 Critérios de aceitação pré-especificados (METAS, não resultados):
 
 - AUROC macro externo superior ao da linha de base em
   `artifacts/eval/xrv-densenet121-pc__20260912T202549Z/`, sem degradação clinicamente inaceitável
-  em achados de alta severidade (pneumotórax, derrame pleural, cardiomegalia) — a margem
-  "clinicamente inaceitável" precisa ser fixada em número no protocolo de G2 antes do treino;
+  em achados de alta severidade (pneumotórax, derrame pleural, cardiomegalia): o limite inferior do
+  IC95 da diferença pareada de AUROC não pode cruzar a margem fixada, antes do treino, em
+  [`configs/train/xr-own-v1.yaml`](../../configs/train/xr-own-v1.yaml);
 - ECE reduzido ou mantido após calibração, sem alteração da ordenação;
 - execução reprodutível bit a bit (exceto carimbo de tempo) de checkout limpo;
 - RISK-006 fechado: REQ-043 verificado no pipeline de RX ([`04-risk-file.md`](04-risk-file.md)).
+
+**Execução:** a primeira rodada é o `xr-own-v1`. O Open-i, de acesso aberto, é medido antes como
+avaliação externa intermediária e **não substitui** o VinDr-CXR: seus rótulos são extraídos do laudo.
+Pesos e limiares ficam fixos entre as duas medições. No Open-i, a margem foi respeitada em derrame
+pleural e **não** em cardiomegalia; pneumotórax ficou sem decisão
+([relatório](../evaluation/xr-own-v1.md)).
 
 **Desvios:** qualquer mudança de arquitetura, hiperparâmetro, limiar de abstenção ou exclusão de
 exames depois da exposição ao teste externo invalida o caráter confirmatório e é registrada como
@@ -182,3 +189,6 @@ confirmada com o CEP da instituição parceira.
 |---|---|---|
 | v0.1 | 2026-11 | Criação; critérios iguais ao protocolo `2026-11-v1` |
 | v0.2 | 2026-11-27 | Consolidação com a v0.1 de `main`: pré-especificação do modelo próprio de RX (§3.1a) e ligação aos relatos exploratórios sem artefato |
+| v0.3 | 2026-12-30 | §3.1a: margem de piora fixada em número antes do treino; Open-i como avaliação externa intermediária, sem substituir o VinDr-CXR |
+| v0.4 | 2026-12-30 | §3.1a: resultado intermediário do `xr-own-v1` no Open-i, sem mudança de critério |
+| v0.5 | 2026-12-30 | §3.1a, item 5: paridade PyTorch–ONNX do `xr-own-v1` conferida |

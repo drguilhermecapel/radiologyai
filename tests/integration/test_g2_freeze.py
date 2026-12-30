@@ -195,3 +195,24 @@ def test_freeze_rejects_ineligible_cohort(tmp_path):
     )
     assert proc.returncode == 2
     assert "não elegível" in proc.stderr
+
+
+def test_freeze_refuses_cohort_checked_below_the_protocol(tmp_path: Path) -> None:
+    files = {name: tmp_path / name for name in ("weights", "thresholds", "plan")}
+    for path in files.values():
+        path.write_text("x\n", encoding="utf-8")
+    cohort = _produce_cohort(tmp_path, min_positive=2, min_negative=2)
+    command = [sys.executable, str(SCRIPT), "freeze", "--protocol-id", "G2-2026-12-v1"]
+    command += ["--code-sha", "0ba09e0", "--model-id", "m", "--preprocessing-version", "p"]
+    command += ["--custodian", "c", "--weights", str(files["weights"])]
+    command += ["--thresholds", str(files["thresholds"]), "--analysis-plan", str(files["plan"])]
+    command += ["--cohort-commitment", str(cohort)]
+
+    refused = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert refused.returncode == 2
+    assert "mínimos abaixo" in refused.stderr
+
+    data = json.loads(cohort.read_text(encoding="utf-8"))
+    cohort.write_text(json.dumps(data | {"meets_protocol_minimums": True}), encoding="utf-8")
+    accepted = subprocess.run(command, capture_output=True, text=True, check=False)
+    assert accepted.returncode == 0, accepted.stderr

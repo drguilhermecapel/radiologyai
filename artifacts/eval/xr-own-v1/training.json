@@ -1,0 +1,172 @@
+{
+ "id": "xr-own-v1",
+ "spec_sha256": "a65b15b0ec0055eaf8161ebbe856d4ba8beb645b0a89a00a7de2fd5efd7899bd",
+ "script_sha256": "36ee8a38097b080b5b6a26870f3d8e1b70dcce7d4e4151a82bffb399c33f49da",
+ "weights": {
+  "filename": "xr-own-v1.safetensors",
+  "bytes": 14175148,
+  "sha256": "7d03931333b45fe716bdee28b915074e1dd8ee0a4d1273268f22c52a28b80554"
+ },
+ "selected_epoch": 3,
+ "history": [
+  {
+   "epoch": 1,
+   "validation_macro_auroc": 0.7791,
+   "auroc": {
+    "Atelectasis": 0.7843,
+    "Cardiomegaly": 0.9026,
+    "Effusion": 0.8588,
+    "Infiltration": 0.6685,
+    "Mass": 0.7997,
+    "Nodule": 0.6853,
+    "Pneumonia": 0.6289,
+    "Pneumothorax": 0.7635,
+    "Consolidation": 0.8025,
+    "Edema": 0.8921,
+    "Emphysema": 0.7483,
+    "Fibrosis": 0.7434,
+    "Pleural_Thickening": 0.8085,
+    "Hernia": 0.8206
+   }
+  },
+  {
+   "epoch": 2,
+   "validation_macro_auroc": 0.8099,
+   "auroc": {
+    "Atelectasis": 0.8002,
+    "Cardiomegaly": 0.9175,
+    "Effusion": 0.8784,
+    "Infiltration": 0.694,
+    "Mass": 0.8325,
+    "Nodule": 0.7344,
+    "Pneumonia": 0.6666,
+    "Pneumothorax": 0.7818,
+    "Consolidation": 0.8138,
+    "Edema": 0.9086,
+    "Emphysema": 0.8268,
+    "Fibrosis": 0.7715,
+    "Pleural_Thickening": 0.8189,
+    "Hernia": 0.8933
+   }
+  },
+  {
+   "epoch": 3,
+   "validation_macro_auroc": 0.8194,
+   "auroc": {
+    "Atelectasis": 0.8025,
+    "Cardiomegaly": 0.9284,
+    "Effusion": 0.8866,
+    "Infiltration": 0.6995,
+    "Mass": 0.8453,
+    "Nodule": 0.7619,
+    "Pneumonia": 0.6946,
+    "Pneumothorax": 0.8126,
+    "Consolidation": 0.8173,
+    "Edema": 0.9093,
+    "Emphysema": 0.8377,
+    "Fibrosis": 0.7909,
+    "Pleural_Thickening": 0.8316,
+    "Hernia": 0.8539
+   }
+  }
+ ],
+ "images": {
+  "train": 69582,
+  "test": 24526,
+  "validation": 6736,
+  "calibration": 5874
+ },
+ "patients": {
+  "calibration": 1940,
+  "test": 2680,
+  "train": 22623,
+  "validation": 2081
+ },
+ "calibration": {
+  "Atelectasis": {
+   "positives": 529,
+   "temperature": 1.025759,
+   "rule_out_logit": -3.109375,
+   "rule_in_logit": -1.3828125
+  },
+  "Cardiomegaly": {
+   "positives": 108,
+   "temperature": 0.968642,
+   "rule_out_logit": -4.0625,
+   "rule_in_logit": -3.296875
+  },
+  "Effusion": {
+   "positives": 651,
+   "temperature": 1.07303,
+   "rule_out_logit": -2.875,
+   "rule_in_logit": -1.296875
+  },
+  "Infiltration": {
+   "positives": 909,
+   "temperature": 1.021416,
+   "rule_out_logit": -2.421875,
+   "rule_in_logit": -1.0625
+  },
+  "Mass": {
+   "positives": 307,
+   "temperature": 1.130009,
+   "rule_out_logit": -4.4375,
+   "rule_in_logit": -2.703125
+  },
+  "Nodule": {
+   "positives": 352,
+   "temperature": 1.075955,
+   "rule_out_logit": -3.796875,
+   "rule_in_logit": -2.28125
+  },
+  "Pneumonia": {
+   "positives": 57,
+   "temperature": 1.033615,
+   "rule_out_logit": -5.8125,
+   "rule_in_logit": -3.84375
+  },
+  "Pneumothorax": {
+   "positives": 146,
+   "temperature": 0.993956,
+   "rule_out_logit": -4.53125,
+   "rule_in_logit": -2.71875
+  },
+  "Consolidation": {
+   "positives": 171,
+   "temperature": 1.006613,
+   "rule_out_logit": -4.59375,
+   "rule_in_logit": -2.296875
+  },
+  "Edema": {
+   "positives": 99,
+   "temperature": 1.022161,
+   "rule_out_logit": -4.65625,
+   "rule_in_logit": -3.15625
+  },
+  "Emphysema": {
+   "positives": 72,
+   "temperature": 0.971314,
+   "rule_out_logit": -5.09375,
+   "rule_in_logit": -3.421875
+  },
+  "Fibrosis": {
+   "positives": 99,
+   "temperature": 1.058749,
+   "rule_out_logit": -5.0625,
+   "rule_in_logit": -3.390625
+  },
+  "Pleural_Thickening": {
+   "positives": 166,
+   "temperature": 1.108975,
+   "rule_out_logit": -5.25,
+   "rule_in_logit": -2.953125
+  },
+  "Hernia": {
+   "positives": 10,
+   "temperature": 1.018092,
+   "rule_out_logit": -6.96875,
+   "rule_in_logit": -5.53125
+  }
+ },
+ "torch": "2.15.0+cpu"
+}
