@@ -32,6 +32,7 @@ from radiologyai.analysis.types import (
 )
 from radiologyai.catalog.schema import ExamType
 from radiologyai.errors import UnsupportedInputError
+from radiologyai.io.metadata import PROJECTION_ISSUE_TEXT
 
 if TYPE_CHECKING:
     import numpy as np
@@ -268,6 +269,17 @@ def static_applicability(manifest: ModelManifest, inputs: ModelInputs) -> QARepo
             checks.append(QACheck(name=f"view[{idx}]", passed=ok_view, value=view))
             if not ok_view:
                 reason(AbstentionReason.VIEW)
+        issue = image.meta.projection_issue
+        if issue is not None and inputs.exam_type is ExamType.CXR:
+            checks.append(
+                QACheck(
+                    name=f"projection[{idx}]",
+                    passed=False,
+                    value=issue,
+                    detail=PROJECTION_ISSUE_TEXT[issue],
+                )
+            )
+            reason(AbstentionReason.INPUT if issue == "derived" else AbstentionReason.VIEW)
         if spec.adult_only:
             age = image.meta.patient_age_years
             ok_age = age is not None and age >= 18
