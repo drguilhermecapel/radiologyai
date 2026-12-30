@@ -92,6 +92,7 @@ def test_protocol_minimums_are_the_default(tmp_path):
     report = json.loads(result.stdout)
     assert report["minimums"] == {"positive_patients": 100, "negative_patients": 100}
     assert report["protocol_id"] == "G2-2026-12-v1"
+    assert report["primary_endpoint"] == "auroc"
     assert report["meets_protocol_minimums"] is True
 
     manifest.write_text(HEADER + "\n".join(rows[:-1]) + "\n", encoding="utf-8")

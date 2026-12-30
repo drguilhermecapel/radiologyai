@@ -5,7 +5,8 @@ e avalia cardiomegalia em RX frontal de adultos. O catálogo sustenta a escolha 
 externas no NIH e no Open-i. Ambas usam rótulos derivados de laudo, com unidades de agrupamento
 diferentes. O estudo brasileiro usará leitura independente da imagem, com adjudicação. A
 inferência, o teste reservado e a análise de desempenho ocorrerão no ambiente autorizado de
-cada centro. O uso permanece exclusivamente de pesquisa. [Pacote G2][pacote]
+cada centro. O uso permanece exclusivamente de pesquisa. [Modelo de protocolo para o CEP](protocolo-validacao-G2.md)
+· [Pacote G2][pacote]
 · [Plano de avaliação clínica](../regulatory/10-clinical-evaluation-plan.md)
 
 ## Proposta para a parceria
@@ -34,11 +35,11 @@ centros, responsáveis, governança, material para o CEP e autorização de cada
 | Elemento | Proposta para a primeira onda | Decisão a registrar antes do teste |
 |---|---|---|
 | População | Adultos com RX de tórax PA ou AP, amostragem retrospectiva por paciente e centro | Período, critérios de elegibilidade, método de seleção, definição de exame-índice e regra para duplicatas |
-| Primário | Cardiomegalia como achado radiográfico | Definição e critérios separados por incidência. Pré-especificar métricas primárias e margens justificados pelo uso pretendido |
+| Primário | Cardiomegalia como achado radiográfico | Definição e critérios separados por incidência. Métrica primária: AUROC ([protocolo](protocolo-validacao-G2.md) §1) |
 | Referência | Dois radiologistas leem independentemente, cegos à IA e à leitura do par. Terceiro adjudica divergências pela definição pré-registrada | Qualificação, regras de adjudicação, disponibilidade de informação adicional e tratamento de referência indeterminada |
 | Secundário de RX | Derrame pleural, condicionado à existência de referência e amostra adequadas. Outros desfechos entram somente quando qualificados | Definição por condição, mínimos e análise de multiplicidade. Manter a suspensão da decisão de opacidade pulmonar até o desempate de G1 |
 | Validação externa | Reserva independente e inacessível ao desenvolvimento, com participação de ao menos dois centros brasileiros | Separação por paciente e coorte, controle de acesso, limites por centro, incidência e equipamento |
-| Amostra | Mínimo de 100 pacientes positivos e 100 negativos por condição no teste ([`G2-2026-12-v1`](protocolo-g2.yaml)). 150 e 150 quando o desfecho primário for sensibilidade e especificidade em limiar fixo (ver [precisão e poder](#precisão-e-poder-do-mínimo)) | Desfecho primário e, a partir dele, o alvo por condição e centro, com folga para perdas, abstenções e referência indeterminada. Método de IC |
+| Amostra | Mínimo de 100 pacientes positivos e 100 negativos por condição no teste ([`G2-2026-12-v1`](protocolo-g2.yaml)). 150 e 150 para confirmar sensibilidade e especificidade em limiar fixo (ver [precisão e poder](#precisão-e-poder-do-mínimo)) | O alvo por condição e centro, com folga para perdas, abstenções e referência indeterminada. Método de IC |
 | Congelamento | Modelo próprio, código, pesos, limiares, versão de pré-processamento e plano analítico fechados antes de abrir o conjunto reservado | SHA do código e hashes dos pesos, entradas, limiares e conjunto reservado, assinados pelo custodiante |
 | Relato | STARD-AI e CLAIM por condição e centro. Reportar fluxograma, métricas e IC, falhas, abstenções, subgrupos e desvios | Tabela de agregados autorizados e supressão de células conforme decisão do controlador |
 | Ondas seguintes | TC, RM, mamografia, ultrassom e ecocardiografia. Para eco, confirmar referência de volumes e fração de ejeção | Revisão de saídas e licenças, indicação estreita, coorte distinta, protocolo e orçamento próprios por onda |
@@ -50,9 +51,9 @@ critérios do [plano de avaliação](../regulatory/10-clinical-evaluation-plan.m
 [`g2-sample-size.json`](../../reports/planning/g2-sample-size.json), gerado por
 `scripts/g2_sample_size.py`.
 
-- **Primário AUROC:** 100 e 100 bastam. Um modelo com folga de cinco pontos sobre a barra passa em mais
+- **AUROC (primário escolhido em 2026-12-30):** 100 e 100 bastam. Um modelo com folga de cinco pontos sobre a barra passa em mais
   de 9 a cada 10 estudos.
-- **Primário no ponto de operação** (as duas medidas com limite inferior do IC na barra): com 100 e
+- **Ponto de operação, se fosse o primário** (as duas medidas com limite inferior do IC na barra): com 100 e
   100, um modelo que acerta 9 em cada 10 casos nos dois grupos ainda reprova em 1 de cada 4 a 1 de cada
   3 estudos. Com 150 e 150, em cerca de 1 de cada 10. Daí a recomendação de 150 e 150 nesse caso.
 - **Modelo perto da barra:** nenhum tamanho até 300 e 300 dá boa chance de aprovação a um modelo com cinco
@@ -79,7 +80,7 @@ o comando exige referências válidas em pelo menos dois centros de teste e apli
 globais de pacientes positivos e negativos. O relatório contém essas contagens agregadas e o
 hash do manifesto. O manifesto e as referências permanecem sob custódia até o congelamento.
 
-Após a confirmação de elegibilidade pelo `check_g2_cohort.py`, execute `scripts/freeze_g2_manifest.py freeze` (informando `--protocol-id`, `--code-sha`, `--model-id`, `--preprocessing-version`, `--custodian`, `--weights`, `--thresholds`, `--analysis-plan` e `--cohort-commitment`) para gerar o manifesto imutável `radiologyai.g2-freeze/v1`, e valide-o com `scripts/freeze_g2_manifest.py verify` antes de abrir o conjunto de teste reservado.
+Após a confirmação de elegibilidade pelo `check_g2_cohort.py`, execute `scripts/freeze_g2_manifest.py freeze` (informando `--protocol-id`, `--code-sha`, `--model-id`, `--preprocessing-version`, `--custodian`, `--weights`, `--thresholds`, `--analysis-plan` e `--cohort-commitment`) para gerar o manifesto imutável `radiologyai.g2-freeze/v1`, e valide-o com `scripts/freeze_g2_manifest.py verify` antes de abrir o conjunto de teste reservado. A análise é feita por `scripts/analyze_g2.py`: `center` em cada hospital e `combine` na coordenação ([protocolo](protocolo-validacao-G2.md) §5 e §7).
 
 ## Orçamento para cotação
 

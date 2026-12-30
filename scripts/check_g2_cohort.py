@@ -19,7 +19,7 @@ SPLITS = ("train", "calibration", "test")
 
 
 def load_protocol(path: Path = PROTOCOL) -> dict:
-    """Mínimos de G2 em vigor (``docs/clinical/protocolo-g2.yaml``)."""
+    """Desfecho primário e mínimos de G2 em vigor (``docs/clinical/protocolo-g2.yaml``)."""
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
@@ -87,6 +87,7 @@ def check(path: Path, *, min_positive: int, min_negative: int) -> dict:
         "format": "radiologyai.g2-cohort/v1",
         "minimums": {"positive_patients": min_positive, "negative_patients": min_negative},
         "protocol_id": protocol["protocol_id"],
+        "primary_endpoint": protocol["primary_endpoint"],
         # Falso em ensaio com mínimos menores: o congelamento sob este protocolo recusa.
         "meets_protocol_minimums": (
             min_positive >= protocol["min_positive"] and min_negative >= protocol["min_negative"]
