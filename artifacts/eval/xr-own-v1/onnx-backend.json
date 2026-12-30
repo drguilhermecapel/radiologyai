@@ -6,13 +6,13 @@
  "n_images": 569,
  "n_accepted": 284,
  "tolerance": 0.0001,
- "max_abs_difference_probability": 5.512315173206161e-07,
+ "max_abs_difference_probability": 5.460569185988806e-07,
  "passed": true,
  "per_image_stretch_shift_probability": {
   "median": 0.0001,
   "p95": 0.0135,
   "max": 0.2982
  },
- "git_sha": "1b91059e95d11623c37f1f4c55b3258769989558",
- "git_dirty": true
+ "git_sha": "0b3cea099f411d50cdd3aa1406324b3f9bbbb686",
+ "git_dirty": false
 }
