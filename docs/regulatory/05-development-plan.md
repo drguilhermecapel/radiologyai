@@ -41,7 +41,7 @@ Correspondência com as fases da v1.0 do roadmap (usadas pela v0.1 deste plano e
 | §5.5 Implementação e verificação de unidade | `tests/unit/<área>/test_*.py`; cobertura mínima de 85% imposta no CI |
 | §5.6 Integração | `tests/integration/` |
 | §5.7 Verificação de sistema | [`09-verification-plan.md`](09-verification-plan.md); matriz [`13-traceability.md`](13-traceability.md) gerada |
-| §5.8 Liberação | etiqueta git + artefatos de build + relatório de verificação do commit (pendente: ainda não há release) |
+| §5.8 Liberação | etiqueta git + artefatos e relatórios do CI do commit, reunidos por `release.yml` (REQ-206); ainda não há liberação |
 | §6 Manutenção | [`14-change-control.md`](14-change-control.md) |
 | §7 Gestão de risco | [`03-risk-management-plan.md`](03-risk-management-plan.md), [`04-risk-file.md`](04-risk-file.md) |
 | §8 Gestão de configuração | git; `uv.lock`; lista SOUP gerada ([`08-soup-list.md`](08-soup-list.md)); sha256 de pesos nos model cards |
@@ -137,3 +137,4 @@ controla risco, o marcador `@pytest.mark.requirement`.
 |---|---|---|
 | v0.1 | 2026-11 | Criação, descrevendo o processo já em execução |
 | v0.2 | 2026-11-27 | Consolidação com `05-software-development-plan.md` de `main` (removido): fases v1.0 ↔ portões, pilha, job `colab`, trava de regressão, `eval.yml`, Dockerfile, estado da governança conferido |
+| v0.3 | 2026-12-30 | §5.8: liberação reunida do CI do commit (REQ-206) |

@@ -125,13 +125,14 @@ def image_meta_from_dataset(
     **overrides: Any,
 ) -> ImageMeta:
     """Metadados de aquisição a partir de um ``pydicom.Dataset`` (sem identificadores)."""
+    from radiologyai.io.deident import has_burned_in_annotation
     from radiologyai.io.metadata import extract_metadata, resolve_laterality
 
     basic = extract_metadata(ds)
     sex = basic.patient_sex if basic.patient_sex in ("F", "M", "O") else None
     # REQ-194: só tags DICOM; conflito ou código inválido => lado desconhecido (None).
-    laterality = (resolve_laterality(basic).value or "").upper()
-    burned = _opt_str(ds, "BurnedInAnnotation")
+    side = resolve_laterality(basic)
+    laterality = (side.value or "").upper()
     contrast = getattr(ds, "ContrastBolusAgent", None)
     frame_time = _opt_float(ds, "FrameTime")
     if frame_time is None:
@@ -151,6 +152,7 @@ def image_meta_from_dataset(
         "body_part": basic.body_part,
         "view_position": _view_position(ds, basic.view_position),
         "laterality": laterality if laterality in ("L", "R", "B") else None,
+        "laterality_issue": side.status if side.is_problem else None,
         "study_description": _opt_str(ds, "StudyDescription"),
         "series_description": _opt_str(ds, "SeriesDescription"),
         "presentation_intent": _opt_str(ds, "PresentationIntentType"),
@@ -167,7 +169,7 @@ def image_meta_from_dataset(
         "contrast_agent": None if contrast is None else str(contrast).strip(),
         "manufacturer": basic.manufacturer,
         "manufacturer_model": _opt_str(ds, "ManufacturerModelName"),
-        "burned_in_annotation": None if burned is None else burned.upper() == "YES",
+        "burned_in_annotation": has_burned_in_annotation(ds),
     }
     data.update(overrides)
     return ImageMeta.model_validate(data)

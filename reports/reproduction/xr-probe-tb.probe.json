@@ -1,0 +1,36 @@
+{
+ "embedding_dim": 768,
+ "encoder_id": "microsoft/rad-dino@110cbc18d5133582e320b43d53bf5c44e410c936",
+ "format": "radiologyai-linear-probe/1",
+ "label": "tuberculosis",
+ "meta": {
+  "C": 0.01,
+  "inner_folds": 5,
+  "n_train": 662,
+  "n_train_positive": 336,
+  "recipe": "radiologyai.analysis.probes.fit.fit_probe",
+  "seed": 20261124,
+  "square": "crop",
+  "training_set": "NLM Shenzhen (todo)"
+ },
+ "operating_points": [
+  {
+   "direction": "ge",
+   "name": "probe_rule_out",
+   "on": "logit",
+   "role": "rule_out",
+   "source": "pontos fora-da-dobra Shenzhen (xr-probe-tb); sensibilidade-alvo 0.9 nas predições fora-da-dobra do treino",
+   "threshold": 0.0023994356019186314
+  },
+  {
+   "direction": "ge",
+   "name": "probe_rule_in",
+   "on": "logit",
+   "role": "rule_in",
+   "source": "pontos fora-da-dobra Shenzhen (xr-probe-tb); especificidade-alvo 0.9 nas predições fora-da-dobra do treino",
+   "threshold": -0.7070020355036193
+  }
+ ],
+ "tensors_sha256": "a4f1bae2ee5d0cbed78746f0d0b69e8dd4f94b895c1b687a22b8c087b65b4dfa",
+ "training_data_sha256": "9bbc938fabd6ca4a5a7268947f6ec3a3dfbbd84f5dee7c81df5c250b1ab6f6ef"
+}

@@ -263,6 +263,35 @@ def test_image_meta_never_picks_a_side_when_tags_conflict() -> None:
 
 
 @pytest.mark.requirement("REQ-194")
+class TestLateralityWarning:
+    """O conflito vira aviso visível; o valor bruto da tag nunca aparece nele."""
+
+    @staticmethod
+    def _image_meta(overrides: dict[str, str] | None = None, **tags: str):
+        from radiologyai.analysis.imaging import image_meta_from_dataset
+
+        return image_meta_from_dataset(
+            _us_dataset(**tags), content_sha256="0" * 64, **(overrides or {})
+        )
+
+    def test_conflict_and_invalid_code_are_flagged(self):
+        conflict = self._image_meta(ImageLaterality="L", Laterality="R")
+        assert conflict.laterality_issue == "conflict"
+        assert "lado desconhecido" in conflict.laterality_warning
+        invalid = self._image_meta(Laterality="FULANO")
+        assert invalid.laterality_issue == "invalid"
+        assert "FULANO" not in invalid.laterality_warning
+
+    def test_consistent_or_absent_header_gives_no_warning(self):
+        assert self._image_meta(ImageLaterality="L", Laterality="L").laterality_warning is None
+        assert self._image_meta().laterality_warning is None
+
+    def test_side_declared_by_human_keeps_the_warning(self):
+        meta = self._image_meta({"laterality": "L"}, ImageLaterality="L", Laterality="R")
+        assert "declarado por humano" in meta.laterality_warning
+
+
+@pytest.mark.requirement("REQ-194")
 @pytest.mark.requirement("REQ-141")
 class TestMGLaterality:
     """Mamografia: conflito entre tags nunca vira lado (achado de mama no lado errado = H-06)."""

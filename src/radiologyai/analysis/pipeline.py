@@ -123,7 +123,7 @@ class _Collector:
         self.warnings: list[str] = []
         self._warned: set[str] = set()
 
-    def _warn_once(self, message: str) -> None:
+    def warn_once(self, message: str) -> None:
         if message not in self._warned:
             self._warned.add(message)
             self.warnings.append(message)
@@ -152,7 +152,7 @@ class _Collector:
 
     def _level(self, manifest: ModelManifest, spec: LabelSpec) -> EvidenceLevel:
         if not self.catalog.has(spec.condition_id):
-            self._warn_once(
+            self.warn_once(
                 f"{manifest.id}:{spec.key} aponta para condição fora do catálogo "
                 f"{spec.condition_id!r}; tratada como exploratória (nível D)"
             )
@@ -162,7 +162,7 @@ class _Collector:
             # O manifesto restringe o modelo ao modo pesquisa (licença, termo de uso,
             # zero-shot): a saída é exploratória neste produto, qualquer que seja a
             # medição. Vence o mais restritivo; o rebaixamento fica registrado.
-            self._warn_once(
+            self.warn_once(
                 f"{manifest.id}:{spec.key}: catálogo dá nível {level.value}, mas o manifesto "
                 "declara visibility_default 'research'; tratado como exploratório (nível D)"
             )
@@ -196,14 +196,14 @@ class _Collector:
         )
         resolution = self.policy.resolve_points(request)
         for message in resolution.warnings:
-            self._warn_once(f"{manifest.id}:{spec.key}: {message}")
+            self.warn_once(f"{manifest.id}:{spec.key}: {message}")
         points = list(resolution.points)
         if level in MEASURED_LEVELS and any(p.evidence_ref is None for p in points):
             message = (
                 f"nível {level.value} exige pontos de operação de um registro de evidência; a "
                 "política devolveu ponto sem evidence_ref — somente escore, sem decisão"
             )
-            self._warn_once(f"{manifest.id}:{spec.key}: {message}")
+            self.warn_once(f"{manifest.id}:{spec.key}: {message}")
             return [], message
         note = "; ".join(resolution.warnings) if not points and resolution.warnings else None
         return points, note
@@ -523,6 +523,9 @@ def analyze(
         requested = list(model_ids)
 
     collector = _Collector(catalog, policy, store)
+    for image in exam.images:
+        if image.meta.laterality_warning:
+            collector.warn_once(image.meta.laterality_warning)
     runs: list[ModelRun] = []
     outputs: dict[str, AdapterOutput] = {}
 

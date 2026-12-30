@@ -18,6 +18,8 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import re
 import subprocess
 import sys
 import tomllib
@@ -26,6 +28,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 OUTPUT = REPO / "docs" / "regulatory" / "08-soup-list.md"
+LOCKFILE = REPO / "uv.lock"
+RISK_FILE = REPO / "docs" / "regulatory" / "04-risk-file.md"
+REQUIREMENTS = REPO / "docs" / "regulatory" / "06-requirements"
 
 # Propósito de cada dependência no sistema. Exigido pela norma; não pode ser
 # derivado automaticamente, então é mantido aqui e verificado por cobertura.
@@ -100,6 +105,143 @@ SAFETY_RELEVANT = {
 }
 
 
+# Fabricante (como o próprio pacote se declara no PyPI) e repositório cujo
+# rastreador recebe as anomalias. Conferidos nos metadados do PyPI em 2026-12-29.
+GITHUB = "https://github.com/"
+SUPPLIER: dict[str, tuple[str, str]] = {
+    "alembic": ("Mike Bayer", GITHUB + "sqlalchemy/alembic"),
+    "argon2-cffi": ("Hynek Schlawack", GITHUB + "hynek/argon2-cffi"),
+    "dicomweb-client": ("Markus D. Herrmann", GITHUB + "ImagingDataCommons/dicomweb-client"),
+    "fastapi": ("Sebastián Ramírez", GITHUB + "fastapi/fastapi"),
+    "highdicom": (
+        "Markus D. Herrmann, Christopher P. Bridge",
+        GITHUB + "ImagingDataCommons/highdicom",
+    ),
+    "httpx": ("Tom Christie", GITHUB + "encode/httpx"),
+    "huggingface-hub": ("Hugging Face, Inc.", GITHUB + "huggingface/huggingface_hub"),
+    "monai": ("MONAI Consortium", GITHUB + "Project-MONAI/MONAI"),
+    "nibabel": ("NiBabel developers", GITHUB + "nipy/nibabel"),
+    "numpy": ("NumPy Developers", GITHUB + "numpy/numpy"),
+    "onnxruntime": ("Microsoft Corporation", GITHUB + "microsoft/onnxruntime"),
+    "open-clip-torch": ("Ross Wightman e outros", GITHUB + "mlfoundations/open_clip"),
+    "opencv-python-headless": ("OpenCV Team", GITHUB + "opencv/opencv-python"),
+    "pandas": ("The Pandas Development Team", GITHUB + "pandas-dev/pandas"),
+    "pillow": ("Jeffrey A. Clark", GITHUB + "python-pillow/Pillow"),
+    "prometheus-client": ("The Prometheus Authors", GITHUB + "prometheus/client_python"),
+    "pyarrow": ("Apache Arrow Developers", GITHUB + "apache/arrow"),
+    "pydantic": ("Samuel Colvin e outros", GITHUB + "pydantic/pydantic"),
+    "pydantic-settings": ("Samuel Colvin e outros", GITHUB + "pydantic/pydantic-settings"),
+    "pydicom": ("Darcy Mason e colaboradores", GITHUB + "pydicom/pydicom"),
+    "pyjpegls": ("pydicom contributors", GITHUB + "pydicom/pyjpegls"),
+    "pylibjpeg": ("pylibjpeg contributors", GITHUB + "pydicom/pylibjpeg"),
+    "pylibjpeg-openjpeg": (
+        "pylibjpeg-openjpeg contributors",
+        GITHUB + "pydicom/pylibjpeg-openjpeg",
+    ),
+    "pylibjpeg-rle": ("pylibjpeg-rle contributors", GITHUB + "pydicom/pylibjpeg-rle"),
+    "python-gdcm": ("Thiago Franco de Moraes", GITHUB + "tfmoraes/python-gdcm"),
+    "python-multipart": ("Andrew Dunham", GITHUB + "Kludex/python-multipart"),
+    "pyyaml": ("Kirill Simonov", GITHUB + "yaml/pyyaml"),
+    # O reportlab não declara repositório público nos metadados do PyPI.
+    "reportlab": ("ReportLab", "https://pypi.org/project/reportlab/"),
+    "safetensors": ("Hugging Face (Nicolas Patry e outros)", GITHUB + "huggingface/safetensors"),
+    "scikit-learn": ("scikit-learn developers", GITHUB + "scikit-learn/scikit-learn"),
+    "scipy": ("SciPy Developers", GITHUB + "scipy/scipy"),
+    "simpleitk": ("Insight Software Consortium", GITHUB + "SimpleITK/SimpleITK"),
+    "sqlalchemy": ("Mike Bayer", GITHUB + "sqlalchemy/sqlalchemy"),
+    "timm": ("Ross Wightman", GITHUB + "huggingface/pytorch-image-models"),
+    "torch": ("PyTorch Team", GITHUB + "pytorch/pytorch"),
+    "torchvision": ("PyTorch Core Team", GITHUB + "pytorch/vision"),
+    "torchxrayvision": ("Joseph Paul Cohen", GITHUB + "mlmed/torchxrayvision"),
+    "totalsegmentator": ("Jakob Wasserthal", GITHUB + "wasserth/TotalSegmentator"),
+    "transformers": ("Hugging Face", GITHUB + "huggingface/transformers"),
+    "typer": ("Sebastián Ramírez", GITHUB + "fastapi/typer"),
+    "uvicorn": ("Tom Christie", GITHUB + "Kludex/uvicorn"),
+}
+
+_DECODER = (
+    "Pixel decodificado com valor, faixa ou geometria errados chega ao modelo",
+    ("RISK-005",),
+    ("REQ-005", "REQ-106", "REQ-163"),
+)
+_RUNTIME = (
+    "Peso carregado ou grafo executado de forma diferente da medida altera o escore",
+    ("RISK-001", "RISK-004", "RISK-007"),
+    ("REQ-020", "REQ-100", "REQ-103"),
+)
+
+# Avaliação PRELIMINAR de impacto dos itens relevantes à segurança: efeito de uma
+# falha do item, riscos (REG-04) e requisitos que a contêm (REG-06). É rascunho de
+# engenharia; a aprovação é do responsável pelo gerenciamento de risco.
+IMPACT: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
+    "numpy": (
+        "Erro aritmético ou de conversão de tipo altera pixel, escore ou medida",
+        ("RISK-005", "RISK-007"),
+        ("REQ-005", "REQ-118", "REQ-120"),
+    ),
+    "pydantic": (
+        "Metadado, manifesto ou resultado inválido é aceito e segue adiante",
+        ("RISK-004", "RISK-017"),
+        ("REQ-105", "REQ-164"),
+    ),
+    "pydicom": (
+        "Cabeçalho lido errado: contraste, lateralidade, geometria ou dado pessoal remanescente",
+        ("RISK-005", "RISK-006", "RISK-009"),
+        ("REQ-005", "REQ-006", "REQ-043", "REQ-175"),
+    ),
+    "pylibjpeg": _DECODER,
+    "pylibjpeg-openjpeg": _DECODER,
+    "pylibjpeg-rle": _DECODER,
+    "pyjpegls": _DECODER,
+    "python-gdcm": _DECODER,
+    "simpleitk": (
+        "Série montada, reamostrada ou orientada errado desloca achado e muda volume",
+        ("RISK-005", "RISK-011"),
+        ("REQ-106", "REQ-131"),
+    ),
+    "nibabel": (
+        "Afim ou espaçamento lido errado muda volume em mL e posição da máscara",
+        ("RISK-005", "RISK-011"),
+        ("REQ-131", "REQ-136"),
+    ),
+    "opencv-python-headless": (
+        "Pré-processamento de mamografia difere do original e altera o escore",
+        ("RISK-005", "RISK-007"),
+        ("REQ-140", "REQ-142"),
+    ),
+    "torch": _RUNTIME,
+    "onnxruntime": _RUNTIME,
+    "timm": _RUNTIME,
+    "monai": _RUNTIME,
+    "transformers": _RUNTIME,
+    "torchxrayvision": (
+        "Ordem de rótulos, cabeça não treinada ou normalização trocada produz achado falso",
+        ("RISK-001", "RISK-004"),
+        ("REQ-021", "REQ-121"),
+    ),
+    "open-clip-torch": (
+        "Escore exploratório alterado; não decide, mas pode ser lido como achado",
+        ("RISK-012",),
+        ("REQ-126", "REQ-157"),
+    ),
+    "safetensors": (
+        "Tensor lido errado, ou arquivo adulterado aceito, muda o modelo em silêncio",
+        ("RISK-004", "RISK-020"),
+        ("REQ-020", "REQ-127"),
+    ),
+    "totalsegmentator": (
+        "Máscara errada gera volume ou biomarcador errado",
+        ("RISK-011", "RISK-013"),
+        ("REQ-130", "REQ-132", "REQ-136"),
+    ),
+    "highdicom": (
+        "SR ou SEG com referência, lateralidade ou estado de verificação errados",
+        ("RISK-006", "RISK-012"),
+        ("REQ-159", "REQ-169"),
+    ),
+}
+
+
 @dataclass(frozen=True)
 class SoupItem:
     name: str
@@ -147,14 +289,48 @@ def parse_dependencies() -> list[SoupItem]:
     return sorted(items, key=lambda i: (i.extra, i.name))
 
 
-def installed_versions() -> dict[str, str]:
-    """Versões efetivamente instaladas no ambiente corrente."""
-    try:
-        from importlib.metadata import distributions
+def locked_versions() -> dict[str, str]:
+    """Versões do ``uv.lock`` — o conjunto congelado, não o ambiente de quem gera.
 
-        return {d.metadata["Name"].lower(): d.version for d in distributions()}
-    except Exception:  # noqa: BLE001
-        return {}
+    Um item pode ter mais de uma versão travada (marcadores de Python ou de
+    plataforma); todas aparecem, porque todas podem ser instaladas.
+    """
+    found: dict[str, set[str]] = {}
+    for package in tomllib.loads(LOCKFILE.read_text(encoding="utf-8"))["package"]:
+        if "version" in package:
+            found.setdefault(package["name"].lower(), set()).add(package["version"])
+    return {name: " / ".join(sorted(versions)) for name, versions in found.items()}
+
+
+def lock_sha256() -> str:
+    """SHA-256 do ``uv.lock`` com fim de linha LF (igual em Windows e Linux)."""
+    return hashlib.sha256(LOCKFILE.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def problems(items: list[SoupItem], versions: dict[str, str]) -> list[str]:
+    """Lacunas que tornariam a lista incompleta ou com referência inexistente."""
+    out: list[str] = []
+    risks = set(re.findall(r"^### (RISK-\d+)", RISK_FILE.read_text(encoding="utf-8"), re.M))
+    for item in items:
+        if item.purpose == "SEM PROPÓSITO DECLARADO":
+            out.append(f"{item.name}: sem propósito (PURPOSE)")
+        if item.name not in SUPPLIER:
+            out.append(f"{item.name}: sem fabricante/repositório (SUPPLIER)")
+        if item.name not in versions:
+            out.append(f"{item.name}: ausente do uv.lock")
+        if not item.safety_relevant:
+            continue
+        if item.name not in IMPACT:
+            out.append(f"{item.name}: relevante à segurança sem avaliação (IMPACT)")
+            continue
+        _, item_risks, reqs = IMPACT[item.name]
+        out += [f"{item.name}: {r} não existe no REG-04" for r in item_risks if r not in risks]
+        out += [
+            f"{item.name}: {r} não existe no REG-06"
+            for r in reqs
+            if not (REQUIREMENTS / f"{r}.md").is_file()
+        ]
+    return out
 
 
 def git_sha() -> str:
@@ -171,7 +347,7 @@ def git_sha() -> str:
 
 
 def render(items: list[SoupItem]) -> str:
-    versions = installed_versions()
+    versions = locked_versions()
     lines = [
         "---",
         "doc_id: REG-08",
@@ -188,22 +364,63 @@ def render(items: list[SoupItem]) -> str:
         "",
         "SOUP é todo software de terceiros incorporado ao produto cuja qualificação",
         "não foi feita por nós. Para cada item a norma exige identificação, versão,",
-        "propósito no sistema e lista de anomalias publicadas.",
+        "fabricante, propósito no sistema e lista de anomalias publicadas.",
         "",
         "**Relevante para a segurança** marca os itens cuja falha pode contribuir",
         "para uma situação perigosa (ISO 14971). Esses exigem monitoramento ativo de",
         "anomalias publicadas (CVE/OSV) e avaliação de impacto a cada atualização.",
         "",
-        "| Item | Especificação | Instalado | Extra | Segurança | Propósito no sistema |",
+        "## Conjunto congelado",
+        "",
+        "As versões abaixo são as do `uv.lock` deste commit, com SHA-256 (fim de linha LF):",
+        "",
+        f"`{lock_sha256()}`",
+        "",
+        "O `--check` do CI compara a tabela inteira e este hash. Os workflows instalam com",
+        "`uv sync --locked`, que falha se o lock não corresponder ao `pyproject.toml`.",
+        "",
+        "## Itens",
+        "",
+        "| Item | Especificação | Versão travada | Extra | Segurança | Propósito no sistema |",
         "|---|---|---|---|---|---|",
     ]
     for item in items:
-        installed = versions.get(item.name, "—")
         flag = "**sim**" if item.safety_relevant else "não"
         lines.append(
-            f"| `{item.name}` | `{item.version_spec}` | {installed} | {item.extra} "
-            f"| {flag} | {item.purpose} |"
+            f"| `{item.name}` | `{item.version_spec}` | {versions.get(item.name, '—')} "
+            f"| {item.extra} | {flag} | {item.purpose} |"
         )
+
+    lines += [
+        "",
+        "## Fabricante e anomalias publicadas",
+        "",
+        "Fabricante como declarado pelo pacote no PyPI. A coluna OSV lista as vulnerabilidades",
+        "publicadas; o repositório recebe as demais anomalias.",
+        "",
+        "| Item | Fabricante | Repositório | OSV |",
+        "|---|---|---|---|",
+    ]
+    for item in items:
+        supplier, url = SUPPLIER.get(item.name, ("—", ""))
+        osv = f"https://osv.dev/list?ecosystem=PyPI&q={item.name}"
+        lines.append(f"| `{item.name}` | {supplier} | <{url}> | [consultar]({osv}) |")
+
+    lines += [
+        "",
+        "## Avaliação de impacto — preliminar",
+        "",
+        "**Rascunho de engenharia, não aprovado.** Para cada item relevante à segurança: o efeito",
+        "de uma falha do item, os riscos do REG-04 a que ela pode contribuir e os requisitos que a",
+        "contêm. A aprovação cabe ao responsável pelo gerenciamento de risco (ISO 14971).",
+        "",
+        "| Item | Efeito de uma falha | Riscos | Requisitos |",
+        "|---|---|---|---|",
+    ]
+    for item in items:
+        if item.safety_relevant and item.name in IMPACT:
+            effect, risks, reqs = IMPACT[item.name]
+            lines.append(f"| `{item.name}` | {effect} | {', '.join(risks)} | {', '.join(reqs)} |")
 
     lines += [
         "",
@@ -218,9 +435,8 @@ def render(items: list[SoupItem]) -> str:
         "",
         "## Pendências",
         "",
-        "- [ ] Registrar fabricante e URL do repositório de anomalias por item",
-        "- [ ] Anexar avaliação de impacto para cada item relevante à segurança",
-        "- [ ] Congelar o lockfile (`uv.lock`) como parte do registro de liberação",
+        "- [ ] Revisar e aprovar a avaliação de impacto preliminar (responsável pelo risco)",
+        "- [ ] Assinar o hash do conjunto congelado no registro de cada liberação",
         "",
     ]
     return "\n".join(lines)
@@ -234,12 +450,10 @@ def main() -> int:
 
     items = parse_dependencies()
 
-    undeclared = [i.name for i in items if i.purpose == "SEM PROPÓSITO DECLARADO"]
-    if undeclared:
+    gaps = problems(items, locked_versions())
+    if gaps:
         print(
-            f"ERRO: dependências sem propósito declarado: {undeclared}\n"
-            "Adicione cada uma ao dicionário PURPOSE em scripts/soup.py. "
-            "IEC 62304 §8.1.2 exige propósito documentado para todo item SOUP.",
+            "ERRO: lista SOUP incompleta (IEC 62304 §5.3.3 e §8.1.2):\n  " + "\n  ".join(gaps),
             file=sys.stderr,
         )
         return 1
@@ -252,13 +466,11 @@ def main() -> int:
             return 1
         current = OUTPUT.read_text(encoding="utf-8")
 
-        # Ignora as linhas voláteis (commit e versões instaladas).
+        # Só o commit de origem é volátil: as versões vêm do uv.lock, então a tabela
+        # inteira é comparada. (Até dez/2026 toda linha com "|" era ignorada e o
+        # portão aprovava qualquer tabela.)
         def norm(text: str) -> list[str]:
-            return [
-                ln
-                for ln in text.splitlines()
-                if not ln.startswith("source_commit:") and "|" not in ln
-            ]
+            return [ln for ln in text.splitlines() if not ln.startswith("source_commit:")]
 
         if norm(current) != norm(content):
             print(

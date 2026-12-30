@@ -1,7 +1,7 @@
 ---
 doc_id: REG-11
 title: Cibersegurança e Proteção de Dados (LGPD / DPIA)
-status: RASCUNHO — v0.3
+status: RASCUNHO — v0.4
 date: 2026-11
 author: Dr. Guilherme Capel Pasqua (CRM-SP 175873)
 depends_on: [REG-01, REG-04, REG-07]
@@ -97,6 +97,46 @@ Antes de qualquer implantação com dados reais de pacientes em ambiente hospita
 3. Criptografia em trânsito (TLS 1.3) e em repouso; RBAC (REQ-151) revisado; teste de intrusão
    (*pentest*) antes da produção.
 
+## 4b. Sessões — comportamento implementado
+
+| Regra | Valor atual | Onde |
+|---|---|---|
+| Duração | 12 h a partir do login, sem renovação por uso; configurável até 30 dias | `session_ttl_hours` em `src/radiologyai/persistence/config.py` |
+| Inatividade | 30 min sem pedido ao servidor; configurável de 5 min a 24 h | REQ-203, `session_idle_minutes` |
+| Token | 256 bits, entregue uma vez; o banco guarda só o sha256 | REQ-150 |
+| Revogação | logout; troca da própria senha (as demais sessões); redefinição por administrador, mudança de papel, desativação e bloqueio na reautenticação (todas) | REQ-150, REQ-177, `src/radiologyai/persistence/users.py` |
+| Rotação | cada login emite token novo; não há *refresh token* | `issue_session` |
+
+O padrão de 12 h e 30 min é o do AAL2 da NIST SP 800-63B (revisão 3). A assinatura do laudo ainda
+pede a senha outra vez. Confirmar o tempo de inatividade com o parceiro antes de G4.
+
+## 4c. Tratamento de vulnerabilidades — proposta (IEC 81001-5-1)
+
+**Proposta não aprovada.** Prazos e canal são compromissos do responsável pelo produto e só valem
+depois de aprovados por ele. Hoje o projeto é mantido por uma pessoa, sem plantão.
+
+| Etapa | Regra proposta |
+|---|---|
+| Recebimento externo | relato privado de vulnerabilidade do GitHub. **Desativado no repositório** (conferido pela API em 2026-12-29); enquanto não for ativado não existe canal privado, e nada deve ser relatado em issue pública |
+| Recebimento interno | `security.yml` em todo push e às segundas-feiras: segredos, bandit e pip-audit/OSV do conjunto travado |
+| Triagem | (1) o item está no `uv.lock`? (2) o código vulnerável é alcançável por entrada da plataforma? (3) qual `RISK-NNN` é afetado? Severidade pela escala do [REG-03](03-risk-management-plan.md), não só pelo CVSS |
+| Correção | atualizar a dependência **e** o `uv.lock` no mesmo PR, regenerar o [REG-08](08-soup-list.md); o CI recusa um sem o outro |
+| Exceção | só com identificador, versão, motivo de não ser alcançável e condição de revisão, escritos no `security.yml`; nunca `|| true` |
+| Divulgação | aviso de segurança do GitHub com versões afetadas; a quem opera uma cópia, aviso direto |
+
+| Severidade (após triagem) | Triagem | Correção ou mitigação |
+|---|---|---|
+| Alcançável, com dado pessoal ou resultado clínico em risco | 2 dias úteis | 7 dias; antes disso, desligar a função afetada |
+| Alcançável, sem esses efeitos | 5 dias úteis | 30 dias |
+| Não alcançável | 5 dias úteis | próxima atualização de dependências, com exceção registrada |
+
+Exceções abertas em 2026-12-29:
+
+| Identificador | Item | Por que não é alcançável | Rever quando |
+|---|---|---|---|
+| PYSEC-2025-224/225/226 | vtk 9.3.1 | só `vtkGLTFDocumentLoader`; a plataforma não lê GLTF | `fury` aceitar vtk ≥ 9.5.1 |
+| CVE-2026-137940 | pillow 13.0.0 | só `PIL.ImageMath`; sem uso em `src/`, `scripts/` e `tests/` | houver versão corrigida |
+
 ## 5. Pendências conhecidas
 
 1. **`medai_security.db` no histórico git.** O arquivo SQLite do legado foi removido da árvore,
@@ -108,13 +148,15 @@ Antes de qualquer implantação com dados reais de pacientes em ambiente hospita
 2. ~~`pip-audit` roda com `|| true`~~ — resolvido (2026-11-28): o workflow audita o conjunto
    travado (`uv export` do `uv.lock`) e **bloqueia** o build — estrito no conjunto do CI; em todos
    os extras, sem `--strict` só porque torch/torchvision `+cpu` não são auditáveis pelo PyPI.
-   Exceções explícitas e justificadas no próprio workflow: PYSEC-2025-224/225/226 (vtk 9.3.1,
-   `vtkGLTFDocumentLoader`; vtk preso <9.4 por `fury`, a plataforma nunca lê GLTF).
-3. Limpeza de texto gravado no pixel para US/eco ainda não implementada.
-4. RBAC, autenticação e sessão da plataforma: escritos (REQ-150, REQ-151); falta política de expiração/rotação de sessão documentada e revisão de segurança independente.
-5. SBOM é gerado no CI; falta anexá-lo a cada liberação.
-6. Plano de tratamento de vulnerabilidades (recebimento, triagem, prazo, divulgação) a escrever,
-   conforme IEC 81001-5-1.
+   Exceções explícitas e justificadas no próprio workflow e listadas na §4c.
+3. Limpeza de texto gravado no pixel ainda não implementada; a ingestão avisa em US, captura
+   secundária e PNG/JPEG (REQ-205).
+4. RBAC, autenticação e sessão da plataforma: escritos (REQ-150, REQ-151); sessão descrita na §4b, com expiração por inatividade (REQ-203); falta revisão de segurança independente.
+5. SBOM do produto gerada do `uv.lock` (todos os extras, menos `dev`) e exigida em cada liberação
+   (REQ-206). Até 2026-12-30 a SBOM do CI descrevia o ambiente de testes e as ferramentas de
+   auditoria, sem FastAPI, SQLAlchemy nem torch: as anteriores não servem como SBOM do produto.
+6. Plano de tratamento de vulnerabilidades proposto na §4c; faltam a aprovação dos prazos e a
+   ativação do relato privado no GitHub.
 
 ---
 
@@ -125,3 +167,5 @@ Antes de qualquer implantação com dados reais de pacientes em ambiente hospita
 | v0.1 | 2026-11 | Criação |
 | v0.2 | 2026-11-25 | Estado dos controles da plataforma ligado aos requisitos REQ-150…REQ-155 |
 | v0.3 | 2026-11-27 | Consolidação com `11-cybersecurity-and-lgpd-dpia.md` de `main` (removido): superfície por fronteira, segredos, contêiner não-root, bloqueio de pixel no git, governança para operação futura |
+| v0.4 | 2026-12-29 | §4b sessões como implementadas, com inatividade (REQ-203); §4c proposta de tratamento de vulnerabilidades; exceções abertas |
+| v0.5 | 2026-12-30 | SBOM corrigida para descrever o produto; aviso de texto gravado ampliado (REQ-205) |

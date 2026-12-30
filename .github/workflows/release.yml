@@ -1,0 +1,62 @@
+name: Liberação
+
+# IEC 62304 §5.8. Etiquetar um commit da `main` com a versão do pacote (`v<versão>`) monta um
+# RASCUNHO de liberação com o que o CI daquele commit construiu e verificou. Nada é recompilado
+# aqui, e publicar o rascunho é decisão de uma pessoa.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  bundle:
+    name: Reunir artefatos do commit etiquetado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: O commit pertence à main
+        run: |
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "RECUSADO: o commit etiquetado não está na main"; exit 1; }
+
+      - name: Baixar artefatos do CI e da Segurança do commit
+        run: |
+          for workflow in ci.yml security.yml; do
+            id=$(gh run list --workflow "$workflow" --commit "$SHA" --branch main --event push \
+              --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -z "$id" ]; then
+              echo "RECUSADO: $workflow não tem execução aprovada para $SHA na main"; exit 1
+            fi
+            gh run download "$id" --dir "$RUNNER_TEMP/artifacts"
+          done
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Conferir e reunir
+        run: >-
+          python scripts/release_bundle.py --tag "$TAG" --sha "$SHA"
+          --artifacts "$RUNNER_TEMP/artifacts" --out "$RUNNER_TEMP/release"
+
+      - name: Criar rascunho da liberação
+        run: |
+          {
+            echo "**Uso exclusivo em pesquisa. Não é dispositivo médico e não tem registro na ANVISA.**"
+            echo
+            echo "Commit \`$SHA\`. Os relatórios anexos descrevem a verificação do software, não"
+            echo "validação clínica. Preencher antes de publicar: mudanças por classe (M0–M3)."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$RUNNER_TEMP"/release/* --draft --prerelease --verify-tag \
+            --title "RadiologyAI $TAG (pesquisa)" --notes-file "$RUNNER_TEMP/notes.md"

@@ -293,3 +293,52 @@ class TestDecodedSizeCap:
             )
         assert r.status_code == 413, r.text
         assert "MEDAI_MAX_DECODED_BYTES" in r.json()["detail"]
+
+
+@pytest.mark.requirement("REQ-194")
+def test_laterality_conflict_is_a_study_warning(env, tmp_path, cr_dataset):
+    cr_dataset.ImageLaterality = "L"
+    cr_dataset.Laterality = "R"
+    p = tmp_path / "a.dcm"
+    p.write_bytes(dcm(cr_dataset))
+    warnings = run(env, [("a.dcm", p)]).warnings
+    assert sum("lado desconhecido" in w for w in warnings) == 1
+
+
+@pytest.mark.requirement("REQ-205")
+class TestBurnedInTextWarning:
+    @staticmethod
+    def _warned(env, path: Path) -> int:
+        warnings = run(env, [(path.name, path)]).warnings
+        return sum("texto gravado no pixel" in w for w in warnings)
+
+    @pytest.mark.parametrize(
+        ("sop_class", "declared", "expected"),
+        [
+            (None, None, 0),  # CR sem a tag: não é origem típica de texto
+            (None, "YES", 1),
+            (None, "TALVEZ", 0),
+            ("1.2.840.10008.5.1.4.1.1.7", None, 1),
+            ("1.2.840.10008.5.1.4.1.1.7", "TALVEZ", 1),  # fora do padrão não vale como NO
+            ("1.2.840.10008.5.1.4.1.1.7", "NO", 0),
+            ("1.2.840.10008.5.1.4.1.1.7.2", None, 1),
+            ("1.2.840.10008.5.1.4.1.1.77.1.4", None, 0),  # luz visível, só o prefixo parece
+        ],
+    )
+    def test_dicom(self, env, tmp_path, cr_dataset, sop_class, declared, expected):
+        if sop_class:
+            cr_dataset.SOPClassUID = sop_class
+            cr_dataset.file_meta.MediaStorageSOPClassUID = sop_class
+        if declared:
+            cr_dataset.BurnedInAnnotation = declared
+        p = tmp_path / "a.dcm"
+        p.write_bytes(dcm(cr_dataset))
+        assert self._warned(env, p) == expected
+
+    def test_raster_cannot_declare_so_it_warns(self, env, tmp_path):
+        import numpy as np
+        from PIL import Image
+
+        p = tmp_path / "tela.png"
+        Image.fromarray(np.arange(4096, dtype=np.uint8).reshape(64, 64)).save(p)
+        assert self._warned(env, p) == 1

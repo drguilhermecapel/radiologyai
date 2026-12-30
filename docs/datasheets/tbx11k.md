@@ -73,6 +73,24 @@ codificador e do arquivo de origem conferiram. Em ambas as tentativas, os tensor
 o JSON de metadados divergiram dos dois hashes do manifesto. A sonda original tem origem local
 e o manifesto não oferece uma URL pública para esses dois arquivos. O item exige a recuperação
 dos bytes originais antes da inferência nas 8.274 imagens selecionadas.
+
+**Terceira tentativa (29 de dezembro de 2026): metadados recuperados, pesos não.**
+
+- O `probe.json` foi reconstruído com o hash exato do manifesto
+  ([arquivo](../../reports/reproduction/xr-probe-tb.probe.json)). Isso confirma conjunto de treino,
+  receita, semente e regularização. Não confirma os pesos.
+- Foram ajustadas 12 variantes: três conjuntos de instruções no codificador (padrão AVX-512, MKL em
+  AVX2, tudo em AVX2), dois núcleos do OpenBLAS e 1 ou 4 threads. Nenhuma deu o hash dos tensores.
+- Repetir as 12 com o outro par numpy/scipy do lock de novembro (Python 3.12 e 3.13) deu os mesmos
+  bytes. A diferença para o original está nos embeddings, não no ajuste.
+- Os dois limiares refeitos ficam a no máximo 5e-6 (em logit) dos originais. A receita é a mesma; o
+  ambiente numérico original não foi identificado.
+
+Uma sonda refeita **não** recebe o identificador `xr-probe-tb`: proximidade numérica não é
+identidade, e o item foi pré-especificado para aqueles bytes. O item segue `pending`. A decisão de
+excluí-lo com motivo, já que a `xr-probe-tb-v2` foi medida no mesmo conjunto, é do responsável pelo
+protocolo.
+
 [Comparação de hashes](../../reports/reproduction/tbx11k-probe.json) · [Manifesto da sonda](../../src/radiologyai/analysis/manifests/xr-probe-tb.yaml)
 
 ## Portões de aplicabilidade

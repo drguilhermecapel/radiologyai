@@ -142,15 +142,16 @@ class DeidentificationProfile:
 def has_burned_in_annotation(ds: Any) -> bool | None:
     """Lê DICOM (0028,0301) *Burned In Annotation*.
 
-    Devolve ``None`` quando a tag está ausente — que é o caso comum e **não
-    significa que não haja anotação gravada**. Esta função não inspeciona pixels.
+    Devolve ``None`` quando a tag está ausente ou fora do padrão (só ``YES`` e ``NO``
+    são válidos). Ausência é o caso comum e **não significa que não haja anotação
+    gravada**. Esta função não inspeciona pixels.
     Remoção de texto gravado na imagem está fora do escopo desta versão e é um
     risco declarado no arquivo de risco (perigo H-09).
     """
     value = getattr(ds, "BurnedInAnnotation", None)
     if value is None:
         return None
-    return str(value).strip().upper() == "YES"
+    return {"YES": True, "NO": False}.get(str(value).strip().upper())
 
 
 # --------------------------------------------------------------------------- #

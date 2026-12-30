@@ -176,6 +176,9 @@ class ImageMeta(_Frozen):
     body_part: str | None = None
     view_position: str | None = None  # PA / AP / LATERAL / CC / MLO / A4C ...
     laterality: Literal["L", "R", "B"] | None = None
+    # REQ-194: por que o cabeçalho não decide o lado (tags em conflito ou código inválido).
+    # Só o motivo, nunca o valor lido: uma tag fora do padrão pode conter dado pessoal.
+    laterality_issue: Literal["conflict", "invalid"] | None = None
     study_description: str | None = None
     series_description: str | None = None
     sequence_role: str | None = None  # RM: t1 / t1c / t2 / flair / dwi / adc ...
@@ -209,6 +212,20 @@ class ImageMeta(_Frozen):
     @classmethod
     def _sha(cls, v: str) -> str:
         return _check_sha256(v, "content_sha256")
+
+    @property
+    def laterality_warning(self) -> str | None:
+        """Aviso para quem lê o resultado quando o cabeçalho se contradiz sobre o lado."""
+        if self.laterality_issue is None:
+            return None
+        reason = (
+            "as tags de lateralidade do DICOM se contradizem"
+            if self.laterality_issue == "conflict"
+            else "tag de lateralidade do DICOM com código inválido"
+        )
+        if self.laterality is None:
+            return f"{reason}: lado desconhecido; confira o lado no exame original"
+        return f"{reason}: o lado usado foi declarado por humano; confira no exame original"
 
 
 @dataclass(frozen=True, slots=True)

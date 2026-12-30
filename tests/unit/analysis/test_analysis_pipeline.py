@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any
 
 import pytest
@@ -559,3 +560,24 @@ def test_routing_runs_main_and_research_only_when_asked(
     assert [r.model_id for r in plain.runs] == ["fake-bright"]
     assert sorted(r.model_id for r in research.runs) == ["fake-bright", "fake-zs"]
     assert research.research_mode is True
+
+
+@pytest.mark.requirement("REQ-194")
+def test_laterality_conflict_becomes_one_result_warning(
+    make_registry: Any, make_catalog: Any, store: ArtifactStore
+) -> None:
+    images = tuple(
+        dataclasses.replace(img, meta=img.meta.model_copy(update={"laterality_issue": "conflict"}))
+        for img in exam(0.2, 0.8).images
+    )
+    manifests = [manifest_dict("fake-bright", "Brightness")]
+    result = run(
+        make_registry,
+        make_catalog,
+        store,
+        manifests,
+        ExamInputs(images=images, exam_type=ExamType.CXR),
+    )
+    assert sum("lado desconhecido" in w for w in result.warnings) == 1
+    clean = run(make_registry, make_catalog, store, manifests, exam(0.2))
+    assert not any("lateralidade" in w for w in clean.warnings)

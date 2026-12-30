@@ -1,0 +1,53 @@
+name: Problema (REG-14 §4)
+description: Defeito, resultado errado ou quebra de portão. Nunca inclua dado de paciente.
+title: "[Problema] "
+body:
+  - type: checkboxes
+    id: privacidade
+    attributes:
+      label: Privacidade
+      options:
+        - label: Não há dado de paciente aqui (nome, identificador, imagem, laudo, cabeçalho DICOM).
+          required: true
+        - label: Não é vulnerabilidade de segurança (essas não vão em issue pública; ver REG-11 §4c).
+          required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu e o que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      description: Com entrada sintética ou pública.
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit (git sha)
+    validations:
+      required: true
+  - type: input
+    id: modelo
+    attributes:
+      label: Modelo e sha256 dos pesos
+      description: "Se não envolve modelo, escreva: não se aplica."
+    validations:
+      required: true
+  - type: dropdown
+    id: classe
+    attributes:
+      label: Classe provável
+      options:
+        - Crítica (segurança)
+        - Alta (funcional / CI)
+        - Moderada / baixa
+    validations:
+      required: true
+  - type: input
+    id: risco
+    attributes:
+      label: Perigo relacionado (RISK-NNN), se souber
