@@ -55,12 +55,13 @@ def read_dicom(path: str | Path, *, stop_before_pixels: bool = False) -> Any:
 
 
 def _apply_modality_lut(ds: Any, raw: npt.NDArray[Any]) -> npt.NDArray[np.float32]:
-    """Aplica RescaleSlope/RescaleIntercept — converte para a escala física (HU em TC)."""
-    import numpy as np
+    """Valores armazenados → escala física (HU em TC): reta ou ``ModalityLUTSequence``.
 
-    slope = float(getattr(ds, "RescaleSlope", 1.0) or 1.0)
-    intercept = float(getattr(ds, "RescaleIntercept", 0.0) or 0.0)
-    return (raw.astype(np.float32) * np.float32(slope)) + np.float32(intercept)
+    Mesma função que calcula a faixa do formato; as duas precisam estar na mesma unidade.
+    """
+    from radiologyai.io.series import _modality_lut
+
+    return _modality_lut(ds, raw)
 
 
 def _invert_if_monochrome1(ds: Any, arr: npt.NDArray[np.float32]) -> npt.NDArray[np.float32]:

@@ -13,6 +13,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from radiologyai.errors import InvalidDICOMError
+
 _AGE_RE = re.compile(r"^(\d{1,3})([DWMY])$")
 
 
@@ -143,7 +145,7 @@ def _projection_range(ds: Any) -> tuple[float, float] | None:
 
     try:
         return representable_range(ds)
-    except (TypeError, ValueError, AttributeError):
+    except (InvalidDICOMError, TypeError, ValueError, AttributeError):
         return None
 
 

@@ -86,7 +86,10 @@ def _modality_lut(ds: Any, raw: npt.NDArray[Any]) -> npt.NDArray[np.float32]:
     import numpy as np
     from pydicom.pixels.processing import apply_modality_lut
 
-    out: npt.NDArray[np.float32] = np.asarray(apply_modality_lut(raw, ds), dtype=np.float32)
+    try:
+        out: npt.NDArray[np.float32] = np.asarray(apply_modality_lut(raw, ds), dtype=np.float32)
+    except (TypeError, ValueError) as exc:
+        raise InvalidDICOMError(f"Modality LUT inválida no cabeçalho: {exc}") from exc
     return out
 
 

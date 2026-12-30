@@ -163,3 +163,39 @@ class TestSameScaleAsEvaluation:
             XRPlugin().preprocess(
                 np.zeros((256, 256)), meta.model_copy(update={"value_range": None})
             )
+
+    @pytest.mark.parametrize("photometric", ["MONOCHROME1", "MONOCHROME2"])
+    def test_modality_lut_sequence_reaches_the_model(self, cr_dataset, tmp_path, photometric):
+        import numpy as np
+        from pydicom.dataset import Dataset
+        from pydicom.sequence import Sequence
+
+        from radiologyai.analysis.adapters.xr_common import xrv_normalize
+        from radiologyai.analysis.imaging import load_dicom
+        from radiologyai.io.reader import read_dicom, to_pixel_array
+
+        for tag in ("RescaleSlope", "RescaleIntercept", "RescaleType"):
+            if tag in cr_dataset:
+                delattr(cr_dataset, tag)
+        item = Dataset()
+        item.LUTDescriptor = [4096, 0, 16]
+        curve = np.linspace(0, 60000, 4096) ** 2 / 60000
+        item.LUTData = curve.astype(np.uint16).tobytes()
+        item.ModalityLUTType = "US"
+        cr_dataset.ModalityLUTSequence = Sequence([item])
+        cr_dataset.PhotometricInterpretation = photometric
+        path = tmp_path / "lut.dcm"
+        cr_dataset.save_as(path, enforce_file_format=True)
+        ds = read_dicom(path)
+        out = XRPlugin().preprocess(to_pixel_array(ds), extract_metadata(ds))
+        assert np.allclose(out * 2048 - 1024, xrv_normalize(load_dicom(path)), atol=1e-2)
+
+    def test_empty_rescale_is_refused_not_guessed(self, cr_dataset):
+        from radiologyai.errors import InvalidDICOMError
+        from radiologyai.io.reader import to_pixel_array
+
+        cr_dataset.RescaleSlope = None
+        cr_dataset.RescaleIntercept = None
+        assert extract_metadata(cr_dataset).value_range is None
+        with pytest.raises(InvalidDICOMError, match="Modality LUT"):
+            to_pixel_array(cr_dataset)
