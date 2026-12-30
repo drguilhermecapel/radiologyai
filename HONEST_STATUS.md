@@ -505,7 +505,8 @@ cada um estão no ledger.
 
 - **Aguarda a sonda congelada** o item público `xr-probe-tb@tbx11k`. A seleção reproduzida
   contém 8.274 imagens. A inferência exige os hashes dos tensores e dos metadados
-  declarados no manifesto. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
+  declarados no manifesto. Em 29/12/2026 os metadados foram recuperados com o hash exato; os
+  tensores não, em 12 variantes de ajuste. [Datasheet TBX11K](docs/datasheets/tbx11k.md)
 
 ### Níveis: o que `levels.json` diz hoje
 

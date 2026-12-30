@@ -31,6 +31,163 @@
       "environment": "Cloud CPU",
       "source_revision": "9c557413111a717daa24f3f8e24e0cc7232725f4",
       "archive_sha256": "ddfbc0bccbc89917dcba0a7055c7976902029399db65752a1415e6548cd268c6"
+    },
+    {
+      "date": "2026-12-29",
+      "expected": {
+        "probe.safetensors": "a4f1bae2ee5d0cbed78746f0d0b69e8dd4f94b895c1b687a22b8c087b65b4dfa",
+        "probe.json": "8ee807adc4a642a55917a310a2d3d3d989eda128b2c31d58717cbec014a614f3"
+      },
+      "computed": {
+        "probe.json": "8ee807adc4a642a55917a310a2d3d3d989eda128b2c31d58717cbec014a614f3"
+      },
+      "exact_match": false,
+      "probe_json_match": true,
+      "probe_json_note": "Montado com os limiares e o hash dos tensores já declarados no manifesto e os metadados da receita (662 imagens, 336 positivas, C=0.01, semente 20261124). O hash conferir prova esses metadados; não prova os pesos.",
+      "probe_json_file": "reports/reproduction/xr-probe-tb.probe.json",
+      "n_training_images": 662,
+      "archive_sha256": "ddfbc0bccbc89917dcba0a7055c7976902029399db65752a1415e6548cd268c6",
+      "environment": "Intel Xeon com AVX-512, Linux, Python 3.11, torch 2.15.0+cpu, numpy 2.4.6, scikit-learn 1.9.1, transformers 5.24.0 (torch, scikit-learn e transformers iguais ao uv.lock de 2026-11-24)",
+      "manifest_thresholds": {
+        "rule_out": 0.0023994356019186314,
+        "rule_in": -0.7070020355036193
+      },
+      "variants": [
+        {
+          "encoder_env": {},
+          "embeddings_npy_sha256": "17a1617e511924a69ac8f9f5cff6533d253e766caf9e617d6f36c302a098e1c3",
+          "openblas_core": "Haswell",
+          "openblas_threads": 1,
+          "tensors_sha256": "a190d54cd0084d8831d894805ed8d3703e89ace658442d5ff043661715b72af2",
+          "rule_out": 0.0023992751319451,
+          "rule_in": -0.7070003013525191
+        },
+        {
+          "encoder_env": {},
+          "embeddings_npy_sha256": "17a1617e511924a69ac8f9f5cff6533d253e766caf9e617d6f36c302a098e1c3",
+          "openblas_core": "Haswell",
+          "openblas_threads": 4,
+          "tensors_sha256": "b4b4de02ea7353102dbf105dfe220b16d36e459a0baff246dbbe8f8510309c5e",
+          "rule_out": 0.0023992751319451,
+          "rule_in": -0.7070003013525191
+        },
+        {
+          "encoder_env": {},
+          "embeddings_npy_sha256": "17a1617e511924a69ac8f9f5cff6533d253e766caf9e617d6f36c302a098e1c3",
+          "openblas_core": "SkylakeX",
+          "openblas_threads": 1,
+          "tensors_sha256": "75543631ee0113b6f81d0d1e37336870c9eb01150c766e9cbe22dccbe59b6335",
+          "rule_out": 0.002399275131941825,
+          "rule_in": -0.7070003013525202
+        },
+        {
+          "encoder_env": {},
+          "embeddings_npy_sha256": "17a1617e511924a69ac8f9f5cff6533d253e766caf9e617d6f36c302a098e1c3",
+          "openblas_core": "SkylakeX",
+          "openblas_threads": 4,
+          "tensors_sha256": "b9a9446cfa4e3c3e1a6109be9b7722e24e95a60749644f1dd6f5d2aa8de499a0",
+          "rule_out": 0.002399275131941825,
+          "rule_in": -0.7070003013525202
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2"
+          },
+          "embeddings_npy_sha256": "3d0c73fa9e9666b625639549f1e43e8fb80781df528eaa24c0641131069fc529",
+          "openblas_core": "Haswell",
+          "openblas_threads": 1,
+          "tensors_sha256": "296ed3a0bcfbdc0d50f3a9db73995c9062c795019ef77668c05a64175d077925",
+          "rule_out": 0.002395580043427048,
+          "rule_in": -0.707006220042078
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2"
+          },
+          "embeddings_npy_sha256": "3d0c73fa9e9666b625639549f1e43e8fb80781df528eaa24c0641131069fc529",
+          "openblas_core": "Haswell",
+          "openblas_threads": 4,
+          "tensors_sha256": "f9c410be1228b60c34dc9437f30795a7e66383246a5564b529a469e1ded9c522",
+          "rule_out": 0.002395580043427048,
+          "rule_in": -0.707006220042078
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2"
+          },
+          "embeddings_npy_sha256": "3d0c73fa9e9666b625639549f1e43e8fb80781df528eaa24c0641131069fc529",
+          "openblas_core": "SkylakeX",
+          "openblas_threads": 1,
+          "tensors_sha256": "99c29614432af3b20c7331ba7a2361cfd5030fe9d959c97d309a5c3ccd9ca0df",
+          "rule_out": 0.002395580043418666,
+          "rule_in": -0.7070062200420778
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2"
+          },
+          "embeddings_npy_sha256": "3d0c73fa9e9666b625639549f1e43e8fb80781df528eaa24c0641131069fc529",
+          "openblas_core": "SkylakeX",
+          "openblas_threads": 4,
+          "tensors_sha256": "d243f96f61d920966c1d39a3b0e25987e0f63a3e9dba8632d3a768eabff1244b",
+          "rule_out": 0.002395580043418666,
+          "rule_in": -0.7070062200420778
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2",
+            "ONEDNN_MAX_CPU_ISA": "AVX2",
+            "ATEN_CPU_CAPABILITY": "avx2"
+          },
+          "embeddings_npy_sha256": "e8f0c6e9bd56f7374a1d251bfd3ed53037652b782fe60583703797088708ba5b",
+          "openblas_core": "Haswell",
+          "openblas_threads": 1,
+          "tensors_sha256": "eb4486781f0f2f7817de12a750e1361898baeef1ea4d46b7c5a160f72f3fd9a5",
+          "rule_out": 0.002396618694541275,
+          "rule_in": -0.7070001274323053
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2",
+            "ONEDNN_MAX_CPU_ISA": "AVX2",
+            "ATEN_CPU_CAPABILITY": "avx2"
+          },
+          "embeddings_npy_sha256": "e8f0c6e9bd56f7374a1d251bfd3ed53037652b782fe60583703797088708ba5b",
+          "openblas_core": "Haswell",
+          "openblas_threads": 4,
+          "tensors_sha256": "c3e3056def6f52247b9a5df7601affe5dbce18877a5c113ae70897c5da645c58",
+          "rule_out": 0.002396618694541275,
+          "rule_in": -0.7070001274323053
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2",
+            "ONEDNN_MAX_CPU_ISA": "AVX2",
+            "ATEN_CPU_CAPABILITY": "avx2"
+          },
+          "embeddings_npy_sha256": "e8f0c6e9bd56f7374a1d251bfd3ed53037652b782fe60583703797088708ba5b",
+          "openblas_core": "SkylakeX",
+          "openblas_threads": 1,
+          "tensors_sha256": "251a6bb7d7a27f4dacba80eb60ae2bfb25156fa58d03b0cea3dc1fcd0cbb01f2",
+          "rule_out": 0.002396618694546715,
+          "rule_in": -0.7070001274323053
+        },
+        {
+          "encoder_env": {
+            "MKL_ENABLE_INSTRUCTIONS": "AVX2",
+            "ONEDNN_MAX_CPU_ISA": "AVX2",
+            "ATEN_CPU_CAPABILITY": "avx2"
+          },
+          "embeddings_npy_sha256": "e8f0c6e9bd56f7374a1d251bfd3ed53037652b782fe60583703797088708ba5b",
+          "openblas_core": "SkylakeX",
+          "openblas_threads": 4,
+          "tensors_sha256": "a555daf6c68c6412e1297dcac1bc6ee0e9a2841e00253f6641d3f0878379bd10",
+          "rule_out": 0.002396618694546715,
+          "rule_in": -0.7070001274323053
+        }
+      ],
+      "variants_note": "Instruções limitadas por variável de ambiente na mesma CPU Intel; imitam, mas não reproduzem, uma CPU AMD. Em 8 imagens, lote (1/4/8), threads (1/4) e os níveis AVX-512 do MKL e do oneDNN não mudaram nenhum bit dos embeddings.",
+      "fit_library_check": "As 12 variantes foram refeitas com numpy 2.5.5 e scipy 1.18.1 (o par que o uv.lock de 2026-11-24 trava para Python >= 3.12), em Python 3.12 e 3.13: mesmos hashes, variante a variante. A diferença para o original está nos embeddings, não no ajuste."
     }
   ],
   "encoder_files": [
