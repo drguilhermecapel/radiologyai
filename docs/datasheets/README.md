@@ -14,6 +14,7 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [ChestX-Det (Deepwise)](chestx-det.md) | RX tórax (imagens do NIH) | anotações: Apache-2.0 (LICENSE do repositório); imagens: termos do NIH | avaliação externa pendente dos xrv (pc, chex, mimic); `known` para all e nih |
 | [TBX11K](tbx11k.md) | RX tórax | CC BY 4.0 | avaliação externa da sonda de TB v2 (TB x não TB, inclui doentes sem TB); sonda original excluída |
 | [FracAtlas](fracatlas.md) | RX musculoesquelético | CC BY 4.0 | sonda de fratura |
+| [LIDC-IDRI, radiografias](lidc-idri-rx.md) | RX tórax | CC BY 3.0 | conferência de tags DICOM (REQ-207), sem medir desempenho |
 | [GRAZPEDWRI-DX](grazpedwri-dx.md) | RX punho pediátrico | CC BY 4.0 | sondas de gesso, metal, osteopenia |
 | [BUSI](busi.md) | US mama | espelho não oficial; licença **não conferida** na fonte | sonda de lesão mamária (pendência) |
 | [BUS-BRA](bus-bra.md) | US mama | CC BY 4.0 (Zenodo) + LICENSE no arquivo | candidato a treino/teste externo |

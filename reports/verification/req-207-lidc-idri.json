@@ -1,0 +1,24 @@
+{
+ "source": "LIDC-IDRI (TCIA, DOI 10.7937/K9/TCIA.2015.LO9QL9SX)",
+ "n_images": 569,
+ "files_sha256": "343ca2e0a4a5c31055c80968b060e72306a54119bd2d9c56eacd1c332a9504dd",
+ "laterality_tags_preserved": 569,
+ "n_compared_with_raw_bytes": 569,
+ "left_right_kept": 569,
+ "min_correlation_with_raw": 0.8032,
+ "patient_orientation": {
+  "L\\F": 330,
+  "P\\F": 197,
+  "ausente": 42
+ },
+ "issue": {
+  "nenhum": 295,
+  "lateral": 197,
+  "derived": 77
+ },
+ "with_pa_or_ap_view": 5,
+ "accepted_by_plugin": 284,
+ "accepted_without_req207": 554,
+ "git_sha": "22581968a72c1e349c9a6ee16a875f15eba2b460",
+ "git_dirty": false
+}

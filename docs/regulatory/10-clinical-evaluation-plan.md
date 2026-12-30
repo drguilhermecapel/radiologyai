@@ -90,7 +90,7 @@ Desfechos obrigatórios, todos produzidos por `radiologyai evaluate` em
 4. Subgrupos: incidência (PA vs. AP), sexo, faixa etária adulta, equipamento/fonte quando houver
    metadado.
 5. Paridade de inferência: diferença absoluta máxima < `1e-4` entre PyTorch e ONNX numa amostra de
-   100 exames.
+   100 exames. Cumprida pelo `xr-own-v1` no Open-i: `artifacts/eval/xr-own-v1/onnx-parity.json`.
 
 Critérios de aceitação pré-especificados (METAS, não resultados):
 
@@ -191,3 +191,4 @@ confirmada com o CEP da instituição parceira.
 | v0.2 | 2026-11-27 | Consolidação com a v0.1 de `main`: pré-especificação do modelo próprio de RX (§3.1a) e ligação aos relatos exploratórios sem artefato |
 | v0.3 | 2026-12-30 | §3.1a: margem de piora fixada em número antes do treino; Open-i como avaliação externa intermediária, sem substituir o VinDr-CXR |
 | v0.4 | 2026-12-30 | §3.1a: resultado intermediário do `xr-own-v1` no Open-i, sem mudança de critério |
+| v0.5 | 2026-12-30 | §3.1a, item 5: paridade PyTorch–ONNX do `xr-own-v1` conferida |

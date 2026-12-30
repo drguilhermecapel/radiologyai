@@ -15,8 +15,6 @@ from radiologyai.io.deident import DeidentificationProfile, deidentify
 from radiologyai.io.metadata import chest_projection_issue, extract_metadata
 from radiologyai.modalities.xr import XRPlugin
 
-pytestmark = pytest.mark.requirement("REQ-207")
-
 MANIFEST = (
     Path(__file__).resolve().parents[3]
     / "src/radiologyai/analysis/manifests/xrv-densenet121-res224-pc.yaml"
@@ -39,6 +37,7 @@ CASES = [
 ]
 
 
+@pytest.mark.requirement("REQ-207")
 class TestChestProjection:
     @pytest.mark.parametrize(("orientation", "image_type", "expected"), CASES)
     def test_tags_decide_and_plugin_rejects(self, cr_dataset, orientation, image_type, expected):
