@@ -12,6 +12,11 @@ Sonda `us-probe-breast-malignancy` foi ajustada nesta cópia.
 
 **Espelho não oficial** (Hugging Face `MedOtter/BUSI`): licença inferida do artigo, não conferida na fonte dos dados — pendência em [`MODEL_LICENSES.md`](../../MODEL_LICENSES.md). Sem identificador de paciente e com duplicatas (carta de Pawłowska et al. 2023, DOI 10.1016/j.dib.2023.109247): **nunca** é conjunto externo.
 
+**Conferência de 2026-12-29.** O Crossref registra o *artigo* (DOI 10.1016/j.dib.2019.104863) como
+CC BY 4.0. Isso não estabelece a licença dos *dados*. A página oficial do conjunto
+(`https://scholar.cu.edu.eg/?q=afahmy/pages/dataset`) pede confirmação humana (reCAPTCHA) e não foi
+lida. Falta uma pessoa abri-la e transcrever aqui os termos; até lá a pendência continua.
+
 ## Registro de obtenção
 
 | Campo | Valor |
