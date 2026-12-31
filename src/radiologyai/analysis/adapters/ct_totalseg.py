@@ -22,10 +22,12 @@ Garantias (REQ-130, REQ-131, REQ-132):
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -64,6 +66,32 @@ __all__ = [
 DEAD_PROXY = "http://127.0.0.1:9"
 _PROXY_VARS = ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy")
 _RUNNER_MODULE = "radiologyai.analysis.adapters.ct_totalseg_runner"
+
+
+def _run_isolated(cmd: list[str], env: dict[str, str], timeout_s: float, log: Path) -> int | None:
+    """Roda o filho num grupo de processos próprio; devolve o código ou None se estourar o tempo.
+
+    A saída vai para um arquivo, não para um pipe: se o filho morre (por exemplo, morto por falta
+    de memória), os processos de trabalho que ele criou não seguram o pipe aberto e o pai não
+    fica esperando até o tempo limite. Ao fim, com sucesso, erro ou tempo esgotado, o grupo
+    inteiro é encerrado, para não deixar processos órfãos ocupando memória.
+    """
+    with log.open("wb") as fh:
+        proc = subprocess.Popen(  # noqa: S603 - comando fixo do manifesto/registro
+            cmd, env=env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True
+        )
+        try:
+            return proc.wait(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            return None
+        finally:
+            _kill_group(proc)
+
+
+def _kill_group(proc: subprocess.Popen[bytes]) -> None:
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(proc.pid, signal.SIGKILL)
+    proc.wait()
 
 
 class TotalSegmentatorRunError(InferenceError):
@@ -311,23 +339,15 @@ class TotalSegmentatorAdapter(ModelAdapter):
             ]
             for spec in self.config.datasets:
                 cmd += ["--expect", spec.folder]
-            try:
-                proc = subprocess.run(  # noqa: S603 - comando fixo do manifesto/registro
-                    cmd,
-                    env=self._env(),
-                    capture_output=True,
-                    text=True,
-                    timeout=self.config.timeout_s,
-                    check=False,
-                )
-            except subprocess.TimeoutExpired as exc:
+            returncode = _run_isolated(cmd, self._env(), self.config.timeout_s, work / "child.log")
+            if returncode is None:
                 raise TotalSegmentatorRunError(
                     f"{self.manifest.id}: excedeu {self.config.timeout_s} s"
-                ) from exc
-            if proc.returncode != 0:
-                tail = (proc.stderr or proc.stdout or "")[-2000:]
+                )
+            if returncode != 0:
+                tail = (work / "child.log").read_text("utf-8", errors="replace")[-2000:]
                 raise TotalSegmentatorRunError(
-                    f"{self.manifest.id}: processo terminou com código {proc.returncode}: {tail}"
+                    f"{self.manifest.id}: processo terminou com código {returncode}: {tail}"
                 )
             if not out.is_file() or not side.is_file():
                 raise TotalSegmentatorRunError(f"{self.manifest.id}: saída ausente")
