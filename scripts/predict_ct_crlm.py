@@ -574,6 +574,7 @@ def lineage() -> Path:
         "max_best_ncc": max(r["best_ncc"] for r in checked),
         "rows": rows,
     }
+    OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "lineage.json"
     path.write_text(json.dumps(result, indent=1), encoding="utf-8")
     return path
