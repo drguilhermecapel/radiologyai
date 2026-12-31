@@ -2802,8 +2802,9 @@ entries:
   n_total: null
   n_positive: null
   reasons:
-  - pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda o download das imagens
-    (42 GB), a predição e a conferência de linhagem por imagem contra as TC do TotalSegmentator v3
+  - pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda a predição (scripts/predict_ct_kits23.py;
+    cada imagem é baixada na hora, conferida pelo sha256 do Hugging Face e apagada depois) e a conferência
+    de linhagem por imagem contra as TC do TotalSegmentator v3
 - job: xrv-densenet121-pc@nih-cxr14-sample300
   outcome: excluido
   model_id: xrv-densenet121-pc

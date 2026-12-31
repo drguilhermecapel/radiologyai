@@ -5185,8 +5185,9 @@ jobs:
   - id: totalseg-kidney-cysts@kits23
     status: pending
     reason: >-
-      pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda o download
-      das imagens (42 GB), a predição e a conferência de linhagem por imagem contra as TC do
+      pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda a predição
+      (scripts/predict_ct_kits23.py; cada imagem é baixada na hora, conferida pelo sha256 do
+      Hugging Face e apagada depois) e a conferência de linhagem por imagem contra as TC do
       TotalSegmentator v3
     endpoint: segmentation
     dice_column: dice
@@ -5221,6 +5222,7 @@ jobs:
       - "Resultado prévio: nenhum para estes pesos (README sem métricas)."
       - "Domínio: TC contrastada pré-operatória, fase corticomedular ou nefrográfica não informada por caso, muitas de hospitais comunitários dos EUA; o treino é TC de rotina de Basileia."
       - "Licença CC BY-NC-SA 4.0: uso não comercial; predições e evidência por caso ficam fora do git; o registro medido traz só agregados."
+      - "Emenda de 31/12/2026, antes de qualquer inferência: (1) fonte fixada no Hugging Face neheller/KiTS-Challenge-Imaging, revisão 65f1f295873a326230153c7e1de0c7dba10f0b29 (489 casos, sha256 LFS por arquivo em selection.csv), rótulos do GitHub neheller/kits23 no commit c1088353084c17b8882a11db71429e7c022b7785 (1 rim, 2 tumor, 3 cisto); a segmentação tem a forma e a afim da TC nos 489 casos; (2) limites de tercil de volume de cisto fixados só pela referência: 2,032 e 12,045 mL; (3) componente previsto 'dentro do tumor' = componente com ao menos um voxel no rótulo 2, os demais 'fora'; (4) na detecção descritiva, abstenção, erro ou recusa contam como erro nos dois braços; (5) evidence.parquet traz só os 241 casos da população julgada e detection.parquet os 489, para a análise descritiva; (6) linhagem: as afins do KiTS são permutações (orientação IPL), então as duas pontas passam por nibabel as_closest_canonical antes das projeções; filtro, NCC, limiar 0,6 e controle positivo são os do PleThora; (7) o carregador NIfTI do produto mantém a ordem de eixos do arquivo, então o portão de número de cortes mede o eixo de 512 e não barra nenhum caso; o volume medido não muda."
   # ------------------------------------------------------------------ Fora de avaliação
   - id: xrv-densenet121-pc@nih-cxr14-sample300
     status: excluded
