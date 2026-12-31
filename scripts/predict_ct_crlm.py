@@ -509,6 +509,7 @@ def msd08_in_ds591() -> Path:
         "max_best_ncc": max(r["best_ncc"] for r in rows),
         "rows": rows,
     }
+    COHORT.mkdir(parents=True, exist_ok=True)
     path = COHORT / "msd08_in_ds591.json"
     path.write_text(json.dumps(result, indent=1), encoding="utf-8")
     return path
@@ -574,6 +575,7 @@ def lineage() -> Path:
         "max_best_ncc": max(r["best_ncc"] for r in checked),
         "rows": rows,
     }
+    OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "lineage.json"
     path.write_text(json.dumps(result, indent=1), encoding="utf-8")
     return path
