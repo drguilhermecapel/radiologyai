@@ -92,6 +92,12 @@ boa parte dessas correspondências é inespecífica:
   ao contrário de uma duplicata verdadeira;
 - os 22 são TC de cortes finos (mediana de 121 imagens, contra 53 nos demais).
 
+A emenda pré-Dice também procurou as 443 TC do MSD Task08 no Dataset591: 21 casaram (19 de
+treino e 2 de teste do MSD), o que declara o Dataset591 derivado do MSD Task08 pela regra. O
+padrão se repete: as 21 caem em 7 imagens de treino, com a segunda melhor quase igual à
+primeira. Nas TC abdominais de cortes finos, o critério de projeções parece pouco específico.
+Isso fica registrado como limitação do método; os rótulos seguem as regras fixadas antes.
+
 Uma confirmação por comparação 3D dos pares fica como análise descritiva e não muda o rótulo.
 
 ### Linhagem do `liver_vessels`

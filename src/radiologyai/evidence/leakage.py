@@ -144,13 +144,15 @@ DATASETS: dict[str, DatasetInfo] = {
             ("nsclc-radiomics",),
             "máscaras de derrame e cavidade torácica (Kiser 2020) sobre TC do NSCLC-Radiomics",
         ),
-        # Declarado derivado do CRLM pela regra de linhagem pré-registrada no item
-        # totalseg-liver-lesions@crlm: 22 das 197 TC casam (NCC em passa-alta >= 0,6).
-        # As correspondências se concentram em 5 imagens de treino (uma casa com 13
-        # pacientes), então boa parte é inespecífica; a regra, fixada antes, prevalece.
+        # Declarado derivado do CRLM e do MSD Task08 pelas regras de linhagem
+        # pré-registradas no item totalseg-liver-lesions@crlm: 22 das 197 TC do CRLM e
+        # 21 das 443 do MSD Task08 casam (NCC em passa-alta >= 0,6). As correspondências
+        # se concentram em poucas imagens de treino (5 e 7; uma casa com 13 pacientes),
+        # com a segunda melhor quase igual à primeira: boa parte é inespecífica. As
+        # regras, fixadas antes, prevalecem.
         DatasetInfo(
             "totalseg-liver-lesions-842",
-            ("crlm",),
+            ("crlm", "msd-task08-hepaticvessel"),
             (
                 "treino do Dataset591 (TotalSegmentator liver_lesions): 842 TC publicadas sem "
                 "origem por caso (Zenodo 20272572, Hospital Universitário de Basileia); Nicoli "
