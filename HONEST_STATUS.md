@@ -579,6 +579,10 @@ medidos.
   consenso entre leitores; vazamento possível, teto C; [Datasheet LNDb](docs/datasheets/lndb.md))
   e `totalseg-kidney-cysts@kits23` (segmentação de cistos renais; detecção não julgada porque os
   negativos não foram verificados; [Datasheet KiTS23](docs/datasheets/kits23.md)).
+- **Pré-especificado em 01/01/2027, aguardando predição** o item público de RX
+  `xrv-pspnet-chestxdet@mendeley-heart` (concordância do índice cardiotorácico contra máscaras
+  de três radiologistas; procedência fraca e sem DICOM, então só a concordância é julgada, não o
+  limiar 0,5; [Datasheet Heart Dataset](docs/datasheets/mendeley-heart.md)).
 
 ### Níveis: o que `levels.json` diz hoje
 

@@ -103,6 +103,18 @@ DATASETS: dict[str, DatasetInfo] = {
                 "docs/datasheets/tbx11k.md"
             ),
         ),
+        DatasetInfo(
+            "mendeley-heart",
+            note=(
+                "Heart Dataset (Jalal et al., Mendeley Data 10.17632/czmn5ypdz5.2; CC BY 4.0): "
+                "114 RX PA em NIfTI 512x512, pulmões e coração segmentados por 3 radiologistas; "
+                "hospital não declarado (Salahaddin University-Hawler)"
+            ),
+            catalog_limit=(
+                "identificação de paciente indisponível; unidade e bootstrap por imagem; "
+                "procedência e aprovação ética não declaradas"
+            ),
+        ),
         # --- musculoesquelético
         DatasetInfo("fracatlas"),
         DatasetInfo("grazpedwri-dx"),

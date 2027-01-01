@@ -35,6 +35,7 @@ das predições, da referência e do protocolo.
 | `rsna-pneumonia` | 1 | 4 | 6 |
 | `kits23` | 0 | 0 | 1 |
 | `lndb` | 0 | 0 | 1 |
+| `mendeley-heart` | 0 | 0 | 1 |
 | `rsna-screening-mammo` | 0 | 0 | 1 |
 
 ## Condições e saídas do modelo

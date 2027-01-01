@@ -295,6 +295,40 @@ jobs:
     caveats:
       - "CV aninhada 5 dobras agrupada por paciente; escore = média dos logits dos 10 quadros."
       - "Referência: biópsia, gordura >= 5% (campo class do dataset)."
+  # ------------------------------------------------------------------ RX: índice cardiotorácico
+  - id: xrv-pspnet-chestxdet@mendeley-heart
+    status: pending
+    reason: >-
+      pré-especificado em 01/01/2027 antes de qualquer predição no Heart Dataset (Mendeley
+      10.17632/czmn5ypdz5.2); aguarda a predição (scripts/predict_xr_heart_ctr.py predict), que roda
+      depois das filas de TC para não disputar memória com elas
+    endpoint: agreement
+    model_id: xrv-pspnet-chestxdet
+    dataset_id: mendeley-heart
+    label: cardiomegaly_ctr
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-pspnet-chestxdet/mendeley-heart/ctr.parquet
+    reference_column: y_true
+    measured_column: y_pred
+    training_data: [chestx-det, nih-cxr14]
+    reference_standard: expert_segmentation
+    population: >-
+      Heart Dataset (Jalal et al., Mendeley Data, CC BY 4.0): 114 RX de tórax PA ortostáticas
+      (Siemens Ysio Max ou Axiom Luminos dRF), 512 x 512 em NIfTI, partições training e testing dos
+      autores, menos 3 duplicatas exatas de pixel: 111 imagens, unidade = imagem
+    weights:
+      model: /root/medai-cache/weights/registry/xrv-pspnet-chestxdet/pspnet_chestxray_best_model_4.pth
+    manifest: xrv-pspnet-chestxdet
+    caveats:
+      - "Desfecho: ICT do modelo (máscaras Heart, Left Lung e Right Lung do PSPNet, sigmoide > 0,5) contra o ICT de referência, ambos pelo mesmo cardiothoracic_ratio do produto; barra do protocolo ICC(2,1) >= 0,75. Abstenção do produto fica no denominador e reprova (o 2026-11-v1 não tolera abstenção)."
+      - "Referência: três radiologistas segmentaram pulmões (rótulo 1) e coração (rótulo 2) em cada imagem. Consenso por maioria de pixel (>= 2 de 3) para cada rótulo; o pulmão é dividido nos dois maiores componentes 8-conexos e o de centroide de coluna menor é o direito. ICT de cada leitor e Dice do coração contra o consenso ficam como colunas descritivas, sem barra."
+      - "Controle de qualidade só da referência, antes de qualquer predição: 114 imagens 512 x 512, rótulos 0, 1 e 2 nas 342 máscaras; ICT de referência calculável nas 114 pelo consenso e por cada leitor; pulmão de consenso sempre com exatamente 2 componentes >= 3% da imagem; 3 pares de pixels idênticos (training-7 = training-6, training-10 = training-5, training-60 = training-9), dos quais fica a primeira imagem."
+      - "Entrada do modelo: intensidades reamostradas pelos autores (mínimo de 0 a cerca de 14 mil, máximo de cerca de 20 mil a 65 mil), sem faixa representável conhecida; a faixa declarada é (mínimo, máximo) de cada imagem, depois xrv_normalize e crop_and_resize do produto. array[:, :, 0] do NIfTI já está na orientação de exibição, conferida pela sobreposição das máscaras de referência."
+      - "Diferença de definição vista antes de medir: a máscara de coração dos leitores sobe pelo mediastino superior e a do ChestX-Det separa Heart e Mediastinum; o ICT usa a maior extensão horizontal do coração. Pode aparecer como viés; não é ajustado."
+      - "Sem DICOM: a incidência PA vem da descrição do conjunto. O REQ-124 exige metadado para o limiar 0,5, então este item mede só a concordância do ICT, não a decisão de cardiomegalia."
+      - "Procedência fraca: o artigo (DOI 10.3390/app142110020) não nomeia o hospital e declara o comitê de ética não aplicável; unidade = imagem, sem id de paciente."
+      - "Linhagem: PSPNet treinado no ChestX-Det (subconjunto do NIH ChestX-ray14); nada indica imagens do NIH neste conjunto, mas a origem não é declarada e não há conferência por imagem."
+      - "Resultado prévio deste PSPNet neste conjunto: nenhum conhecido (o artigo de origem não foi conferido quanto a isso)."
   # ------------------------------------------------------------------ Ecocardiograma
   - id: medsam2-echo-lv@camus:box
     status: measure
