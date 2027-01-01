@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **258 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **259 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **579 itens no plano, 258 registros medidos, 6 exclusões e 315 pendências**.
+O ledger contabiliza **579 itens no plano, 259 registros medidos, 6 exclusões e 314 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -135,6 +135,7 @@ A deduplicação por imagem não exclui radiografias diferentes da mesma pessoa.
 |---|---|---|---|
 | Hemorragia intracraniana / `totalseg-cerebral-bleed` (`totalseg-cerebral-bleed@cq500`) | CQ500 (Índia), externo, treino sem sobreposição; referência por maioria de 3 radiologistas | detecção na regra pré-especificada (volume ≥ 0,1 mL): sensibilidade 0,700 [0,550; 0,825], especificidade 0,975 [0,925; 1,000], 40 com e 40 sem HIC — `evidence/measured/cq500/totalseg-cerebral-bleed/intracranial_hemorrhage.json` | **refuta** `ct.intracranial_hemorrhage` (limite inferior da sensibilidade < 0,80). O modelo segmenta hemorragia intracerebral e a referência é HIC de qualquer subtipo, mas a perda não vem só daí: contagem descritiva (não pré-especificada) detectou 22 de 29 intraparenquimatosas, 6 de 10 subdurais, 12 de 14 subaracnoides e 5 de 5 intraventriculares; 1 exame sem volume contou como não detectado |
 | Derrame pleural em TC / `totalseg-pleural-pericard-effusion` (`totalseg-pleural-pericard-effusion@plethora`) | PleThora sobre NSCLC-Radiomics (Maastro, TC de planejamento de radioterapia), externo; linhagem conferida contra as 600 TC de treino publicadas, sem correspondência; referência: máscara do revisor primário | segmentação: Dice médio 0,402 [0,339; 0,463], mediana 0,375, 78 pacientes (6 predições vazias e 1 TC recusada pelo carregador contam como 0) — `evidence/measured/plethora/totalseg-pleural-pericard-effusion/pleural_effusion.json` | **refuta** `ct.pleural_effusion` (Dice médio < 0,85). Análises descritivas, não pré-especificadas: o Dice cresce com o tamanho do derrame (mediana 0,14, 0,37 e 0,72 por tercil de volume da referência); contra o segundo revisor a média é 0,399; entre os dois revisores, 0,88. Teto da referência perto da barra; não há negativos verificados, então a detecção não foi medida |
+| Metástase hepática em TC / `totalseg-liver-lesions` (`totalseg-liver-lesions@crlm`) | Colorectal-Liver-Metastases (MSKCC, TC portal pré-operatória, 197 pacientes), externo com **vazamento conhecido** pela regra de linhagem fixada antes (22 TC do CRLM e 21 do MSD Task08 encontradas no treino do Dataset591); referência: segmentos de tumor do DICOM SEG, leitor único | segmentação: Dice médio 0,613 [0,577; 0,649], mediana 0,707, 197 pacientes (1 predição vazia conta como 0); análise conservadora da emenda de 01/01/2027, com as falhas de bancada refeitas (CRLM-CT-1082 e CRLM-CT-1135) contadas como 0: 0,606 — `evidence/measured/crlm/totalseg-liver-lesions/liver_lesion.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.focal_liver_lesion`; o trio fica em D. Análise secundária por lesão, sem julgamento: 428 de 525 lesões de referência com algum voxel previsto e 463 componentes previstos sem referência. Sem negativos, então especificidade não é avaliável |
 | Tumor hepático em TC / `totalseg-liver-vessels`, rótulo `liver_tumor` (`totalseg-liver-vessels@crlm`) | Colorectal-Liver-Metastases (MSKCC, TC portal pré-operatória, 197 pacientes com metástase de câncer colorretal), externo com **vazamento conhecido** declarado antes de medir (treino no MSD Task08, da mesma série de ressecções do MSKCC); referência: segmentos de tumor do DICOM SEG, leitor único | segmentação: Dice médio 0,727 [0,694; 0,755], mediana 0,799, 197 pacientes (3 predições vazias contam como 0); análise conservadora da emenda de 01/01/2027, com a falha de bancada refeita (CRLM-CT-1026) contada como 0: 0,723 — `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.focal_liver_lesion`; o trio fica em D. Análise secundária por lesão, sem julgamento: 392 de 525 lesões de referência com algum voxel previsto e 104 componentes previstos sem referência. Sem negativos, então especificidade não é avaliável |
 | Fratura / `xr-probe-fracture` | GRAZPEDWRI-DX (punho pediátrico), externo, treino sem sobreposição, seleção `known` | AUROC 0,690 [0,633; 0,743], n=632 imagens — `evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json` | **refuta** a condição pela regra do protocolo (reprovação externa sem vazamento pelo treino; o reuso na seleção não anula uma reprovação) |
 | Lesão mamária maligna / `us-probe-breast-malignancy` | BrEaST-Lesions-USG (Polônia), externo, `possible` | AUROC 0,820 [0,740; 0,893], n=126 — `evidence/measured/breast-lesions-usg/us-probe-breast-malignancy/breast_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
@@ -572,13 +573,7 @@ medidos.
   tensores não, em 12 variantes de ajuste. O motivo é a falta do artefato, não desempenho; quando a
   exclusão foi decidida, o resultado da v2 no mesmo conjunto já era conhecido.
   [Datasheet TBX11K](docs/datasheets/tbx11k.md)
-- **Pré-especificado, em inferência (186 de 197 casos em 01/01/2027)** o item público `totalseg-liver-lesions@crlm`:
-  segmentação de metástases hepáticas de câncer colorretal em TC portal nos 197 pacientes do
-  Colorectal-Liver-Metastases (MSKCC), com Dice médio por paciente como desfecho. Não há
-  negativos, por isso a especificidade não é medida; a referência tem leitor único. A
-  conferência de linhagem, pela regra fixada antes, deu vazamento conhecido (teto C), embora o
-  padrão indique correspondências em boa parte inespecíficas. [Datasheet CRLM](docs/datasheets/crlm.md)
-- **Medido em 01/01/2027** o item `totalseg-liver-vessels@crlm` (tabela de reprovados acima).
+- **Medidos em 01/01/2027** os itens `totalseg-liver-lesions@crlm` e `totalseg-liver-vessels@crlm` (tabela de reprovados acima).
 - **Pré-especificados, em inferência** dois itens públicos de TC:
   `totalseg-lung-nodules@lndb` (detecção de nódulo pulmonar por paciente; referência sem
   consenso entre leitores; vazamento possível, teto C; [Datasheet LNDb](docs/datasheets/lndb.md))

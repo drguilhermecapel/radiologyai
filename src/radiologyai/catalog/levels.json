@@ -5,6 +5,18 @@
       "condition_id": "ct.focal_liver_lesion",
       "distributed": true,
       "headline": null,
+      "label": "liver_lesion",
+      "level": "D",
+      "limited_by": [],
+      "model_id": "totalseg-liver-lesions",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "ct.focal_liver_lesion",
+      "distributed": true,
+      "headline": null,
       "label": "liver_tumor",
       "level": "D",
       "limited_by": [],
@@ -1900,6 +1912,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "2d0ac947b103b2048901cd629b742bcabdf78767fca085bcb5c440c0eab6ec37",
+  "evidence_digest": "f01f60a104c36091e2882a4794b4de5e4e1d2fe2db41fbfe29c8580553c214e1",
   "protocol_id": "2026-11-v1"
 }
