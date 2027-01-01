@@ -1619,12 +1619,12 @@ def _load_packed(path: Path, key: str) -> Any:
     return np.unpackbits(z[key])[: int(np.prod(shape))].reshape(shape).astype(bool)
 
 
-INFRA_FAILURES = Path("/root/medai-cache/eval-preds/infra-failures")
-
-
-def infra_failed(lid: str, out: Path | None = None, archive: Path = INFRA_FAILURES) -> bool:
+def infra_failed(lid: str, out: Path | None = None, archive: Path | None = None) -> bool:
     """Se a TC teve falha de bancada (processo morto por memória) arquivada e refeita."""
-    label = (out or OUT).parent.name.removeprefix("totalseg-")
+    base = out or OUT
+    label = base.parent.name.removeprefix("totalseg-")
+    # eval-preds/<totalseg-modelo>/<dataset> -> eval-preds/infra-failures
+    archive = archive or base.parent.parent / "infra-failures"
     return (archive / f"{label}__{lid}__oom.json").is_file()
 
 

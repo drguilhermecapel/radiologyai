@@ -507,3 +507,9 @@ def test_conservative_frame_forces_error_only_on_infra_reruns():
     assert cons.status.tolist() == ["infra_failure_as_error"] * 2 + ["error"]
     assert cons.forced_error.tolist() == [True, True, True]
     assert frame.y_score.tolist() == [1.0, 0.0, 1.0]
+
+
+def test_infra_failed_default_archive_sits_beside_model_dirs(tmp_path):
+    (tmp_path / "infra-failures").mkdir()
+    (tmp_path / "infra-failures" / "lung_nodules__LNDb-0002__oom.json").write_text("{}")
+    assert mod.infra_failed("LNDb-0002", tmp_path / "totalseg-lung_nodules" / "lndb")

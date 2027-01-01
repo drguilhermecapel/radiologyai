@@ -670,16 +670,16 @@ def lesion_counts(pred: Any, ref: Any) -> dict[str, int]:
     }
 
 
-INFRA_FAILURES = Path("/root/medai-cache/eval-preds/infra-failures")
-
-
-def infra_failed(pid: str, out: Path | None = None, archive: Path = INFRA_FAILURES) -> bool:
+def infra_failed(pid: str, out: Path | None = None, archive: Path | None = None) -> bool:
     """Caso com falha de bancada arquivada (linha original de OOM guardada antes da refação).
 
     O nome do arquivo segue ``<rótulo>__<paciente>__oom.json``, com o rótulo tirado do
     diretório do modelo (``totalseg-liver_lesions`` -> ``liver_lesions``).
     """
-    label = (out or OUT).parent.name.removeprefix("totalseg-")
+    base = out or OUT
+    label = base.parent.name.removeprefix("totalseg-")
+    # eval-preds/<totalseg-modelo>/<dataset> -> eval-preds/infra-failures
+    archive = archive or base.parent.parent / "infra-failures"
     return (archive / f"{label}__{pid}__oom.json").is_file()
 
 
