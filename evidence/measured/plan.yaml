@@ -5071,11 +5071,12 @@ jobs:
       - "Linhagem: as 600 TC de treino do Dataset315 (Zenodo 20272295) não identificam a origem por caso. A conferência por imagem (scripts/predict_ct_plethora.py lineage: projeções coronal e sagital em passa-alta, a 1,5 mm, com busca de translação, correlação normalizada >= 0,6 nas duas; controle positivo por caso com a mesma TC reamostrada por outro caminho e recortada). Emenda de 30/12/2026, sem saída do modelo examinada: o critério original (>= 0,9 sem passa-alta) não discriminava, porque a silhueta do tórax fazia quaisquer duas TCs correlacionarem acima de 0,9 (o mesmo caso de treino casava com pacientes diferentes). Em passa-alta, pacientes diferentes ficaram em 0,09 a 0,34 e os controles positivos testados em 0,94 a 0,96 é feita antes de virar measure; qualquer correspondência muda o item para leakage conhecido. O treino da rede de recorte (totalsegmentator-ct, 1559 sujeitos) não é conferido por imagem.. Resultado (lineage.json): 0 correspondências em 77 TCs conferidas; maior correlação 0,38; 77 de 77 controles positivos acima do limiar (mínimo 0,89). LUNG1-095 não foi conferido (TC recusada pelo carregador) e já conta como Dice 0."
       - "Domínio: TC de planejamento de radioterapia de pacientes com câncer de pulmão não pequenas células, cortes de 3 mm, contraste não conferido por caso; o modelo foi desenvolvido em kernel de partes moles e cortes finos."
   - id: totalseg-liver-lesions@crlm
-    status: pending
+    status: measure
     reason: >-
-      pré-especificado em 30/12/2026 antes de qualquer inferência nos 197 casos; aguarda
-      predição (scripts/predict_ct_crlm.py) e a conferência de linhagem contra as 842
-      imagens de treino do Dataset591
+      pré-especificado em 30/12/2026 antes de qualquer inferência nos 197 casos; linhagem
+      conferida contra as 842 imagens de treino do Dataset591 (vazamento conhecido pela regra
+      fixada); inferência concluída em 01/01/2027 (197 de 197 linhas, duas falhas de bancada
+      refeitas sozinhas pela emenda de 31/12/2026)
     endpoint: segmentation
     dice_column: dice
     model_id: totalseg-liver-lesions
