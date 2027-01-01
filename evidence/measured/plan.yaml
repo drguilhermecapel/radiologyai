@@ -5109,10 +5109,11 @@ jobs:
       - "Emenda de 31/12/2026, sem métrica calculada e sem saída do modelo examinada: falha de infraestrutura da bancada (processo do TotalSegmentator morto pelo kernel por falta de memória do contêiner, com o registro de OOM do cgroup, quando várias inferências rodavam em paralelo) não é erro do produto. O caso é refeito uma vez, sozinho na fila; se falhar de novo, conta como erro pela regra acima. Cada falha e cada refação ficam listadas no registro medido. Erro do adaptador, recusa do carregador e falta de memória com o caso rodando sozinho continuam contando como erro. Motivo: em 31/12/2026 o OOM matou o filho em CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor) e deixou processos órfãos que travaram a fila; o adaptador passou a rodar o filho num grupo de processos próprio, encerrado ao fim, sem mudar a saída do modelo."
       - "Emenda de 01/01/2027, decidida pelo responsável antes de qualquer métrica calculada e sem saída do modelo examinada: a regra de refação da emenda anterior foi escrita depois das falhas de CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor), o que é desvio de protocolo; para que o desvio não possa melhorar o resultado: (1) a análise principal usa as refações (evidence.parquet; a coluna infra_rerun marca os casos refeitos); (2) a análise conservadora conta como Dice 0 todo caso com falha de bancada arquivada em infra-failures/, inclusive as posteriores à regra (evidence_conservative.parquet, gerado pelo mesmo comando evidence); (3) se a principal passar na barra do protocolo e a conservadora não, o registro medido passa a ser o da conservadora; (4) as duas médias e a lista de falhas e refações constam do registro medido e do HONEST_STATUS."
   - id: totalseg-liver-vessels@crlm
-    status: pending
+    status: measure
     reason: >-
       pré-especificado em 30/12/2026 antes de qualquer inferência deste modelo nos 197 casos;
-      aguarda a predição (scripts/predict_ct_crlm.py --model totalseg-liver-vessels predict)
+      inferência concluída em 01/01/2027 (197 de 197 linhas, uma falha de bancada refeita
+      sozinha pela emenda de 31/12/2026); vazamento conhecido declarado antes de medir
     endpoint: segmentation
     dice_column: dice
     model_id: totalseg-liver-vessels
