@@ -114,3 +114,11 @@ O MSD Task08 foi baixado da distribuição oficial (bucket `msd-for-monai`, AWS 
 O mesmo conjunto serve a uma emenda do item `liver_lesions`, escrita antes de qualquer Dice: as
 443 TC do MSD são procuradas no treino do Dataset591, e qualquer correspondência torna o vazamento
 conhecido também para esse modelo.
+
+## Resultados medidos
+
+`totalseg-liver-vessels@crlm` (rótulo `liver_tumor`), medido em 01/01/2027 a partir de um commit limpo. **Reprovado.** O registro é `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`: Dice médio 0,727 [0,694; 0,755], mediana 0,799, nos 197 pacientes; as 3 predições vazias contam como 0. A barra é Dice médio ≥ 0,85. Como o vazamento era conhecido antes de medir, a reprovação não refuta `ct.focal_liver_lesion` e o trio fica em D.
+
+Houve uma falha de bancada, CRLM-CT-1026 (falta de memória do contêiner com duas inferências em paralelo), refeita sozinha. Na análise conservadora da emenda de 01/01/2027, em que esse caso conta como 0 (`evidence_conservative.parquet`, ao lado do `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`), o Dice médio é 0,723 e o veredito não muda.
+
+Análise secundária por lesão, sem julgamento, das linhas do `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`: 392 de 525 lesões de referência (conectividade 26) com algum voxel previsto e 104 componentes previstos sem nenhum voxel de referência.

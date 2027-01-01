@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "basis": [],
+      "condition_id": "ct.focal_liver_lesion",
+      "distributed": true,
+      "headline": null,
+      "label": "liver_tumor",
+      "level": "D",
+      "limited_by": [],
+      "model_id": "totalseg-liver-vessels",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
       "basis": [
         "measured:cq500:totalseg-cerebral-bleed:intracranial_hemorrhage:detection"
       ],
@@ -1888,6 +1900,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "8ef71ae298a7613d157aa170b16049fe37434e803b5e6f04929deafeb2d4244d",
+  "evidence_digest": "2d0ac947b103b2048901cd629b742bcabdf78767fca085bcb5c440c0eab6ec37",
   "protocol_id": "2026-11-v1"
 }

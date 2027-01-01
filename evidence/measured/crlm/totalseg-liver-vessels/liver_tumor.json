@@ -1,0 +1,99 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "msd-task08-hepaticvessel",
+      "totalsegmentator-ct"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "dice_column": "dice",
+    "plan_job": "totalseg-liver-vessels@crlm",
+    "predictions_file": "totalseg-liver_vessels/crlm/evidence.parquet",
+    "predictions_sha256": "262a877db6c4d60ab79d1c826f14a4f401ee84e4d7ba6847f9228d84c7bd1def"
+  },
+  "operating_points": [],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "0 casos com referência e predição vazias excluídos da média.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124.",
+      "Vazamento conhecido, declarado antes de medir (teto C): os pesos foram treinados nos 303 casos de treino do MSD Task08 (dataset.json do zip: numTraining 303; formas e espaçamentos do dataset_fingerprint.json casam 303 de 303 com imagesTr), TC portais do MSKCC. O MSD cita como fonte do Task08 Simpson et al. 2017 (doi:10.1245/s10434-017-5896-1, 198 ressecções de CRLM no MSKCC, 2003-2007), e o artigo do CRLM declara ser 'the same data used in' esse trabalho. A conferência por imagem (scripts/predict_ct_crlm.py --model totalseg-liver-vessels lineage; critério do PleThora, contra as 303 de treino, com as 140 de teste só como informação) é descritiva: ausência de correspondência não rebaixa o vazamento, porque outra TC do mesmo paciente não é detectada por imagem.",
+      "Referência: a mesma do item totalseg-liver-lesions@crlm (união dos segmentos de tumor, SNOMED 4147007, do DICOM SEG, postos na grade da TC pelas coordenadas do paciente; 197 de 197 referências, 524 tumores, mediana de 9,5 mL). Segmentação semiautomática (Scout Liver) por um radiologista ou fellow, leitor único.",
+      "Dice por paciente na grade de origem da TC, só do rótulo liver_tumor (o rótulo liver_vessels da mesma saída é ignorado). Abstenção (inclusive o portão totalseg-total-3mm, fígado < 100 mL), erro, predição vazia ou TC recusada pelo carregador do produto contam como Dice 0 e ficam no denominador. Barra do protocolo: Dice médio >= 0,85.",
+      "Análises secundárias, sem julgamento, idênticas às do item liver-lesions: sensibilidade por lesão (conectividade 26), componentes previstos sem voxel de referência e Dice por tercil de volume tumoral da referência.",
+      "Sem negativos: mede segmentação, não detecção; especificidade não avaliável. Todos os tumores são metástases de câncer colorretal.",
+      "Semântica do rótulo de treino: 'Tumour' do MSD Task08 (Simpson et al. 2019, arXiv:1902.09063) mistura tumores primários e metastáticos; o artigo descreve só a segmentação dos vasos e não diz se todas as lesões foram marcadas; 211 dos 303 rótulos de treino têm um único componente tumoral. A tarefa é orientada a vasos, com o tumor como rótulo secundário, e marcada no README do TotalSegmentator como treinada em conjuntos pequenos.",
+      "Afinidade de anotação: treino e referência vêm da mesma instituição e da mesma família de software (Scout), o que pode favorecer o modelo além da sobreposição de pacientes.",
+      "Resultado prévio: nenhum para estes pesos em dados externos; o desafio MSD (Antonelli et al. 2022, doi:10.1038/s41467-022-30695-9) avaliou outros algoritmos no teste do próprio Task08.",
+      "Domínio: TC portal em GE LightSpeed 16 e VCT, MSKCC; 62% após quimioterapia neoadjuvante; o treino tem cortes de 2,5 a 5 mm e 120 kVp, da mesma instituição.",
+      "Emenda de 31/12/2026, sem métrica calculada e sem saída do modelo examinada: falha de infraestrutura da bancada (processo do TotalSegmentator morto pelo kernel por falta de memória do contêiner, com o registro de OOM do cgroup, quando várias inferências rodavam em paralelo) não é erro do produto. O caso é refeito uma vez, sozinho na fila; se falhar de novo, conta como erro pela regra acima. Cada falha e cada refação ficam listadas no registro medido. Erro do adaptador, recusa do carregador e falta de memória com o caso rodando sozinho continuam contando como erro. Motivo: em 31/12/2026 o OOM matou o filho em CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor) e deixou processos órfãos que travaram a fila; o adaptador passou a rodar o filho num grupo de processos próprio, encerrado ao fim, sem mudar a saída do modelo.",
+      "Emenda de 01/01/2027, decidida pelo responsável antes de qualquer métrica calculada e sem saída do modelo examinada: a regra de refação da emenda anterior foi escrita depois das falhas de CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor), o que é desvio de protocolo; para que o desvio não possa melhorar o resultado: (1) a análise principal usa as refações (evidence.parquet; a coluna infra_rerun marca os casos refeitos); (2) a análise conservadora conta como Dice 0 todo caso com falha de bancada arquivada em infra-failures/, inclusive as posteriores à regra (evidence_conservative.parquet, gerado pelo mesmo comando evidence); (3) se a principal passar na barra do protocolo e a conservadora não, o registro medido passa a ser o da conservadora; (4) as duas médias e a lista de falhas e refações constam do registro medido e do HONEST_STATUS."
+    ],
+    "condition_id": "ct.focal_liver_lesion",
+    "dataset": "crlm",
+    "endpoint": "segmentation",
+    "failure_reasons": [
+      "Dice médio 0.7266 < segmentation_dice_min 0.85"
+    ],
+    "id": "measured:crlm:totalseg-liver-vessels:liver_tumor:segmentation",
+    "kind": "measured_external",
+    "label": "liver_tumor",
+    "leakage": "known",
+    "leakage_note": "dataset de avaliação compartilha linhagem com o treino: msd-task08-hepaticvessel (linhagem comum: mskcc-crlm-2003-2007)",
+    "metrics": {
+      "dice_mean": {
+        "ci_high": 0.7546197392219857,
+        "ci_low": 0.694312029986381,
+        "value": 0.7265519254014218
+      },
+      "dice_median": {
+        "ci_high": null,
+        "ci_low": null,
+        "value": 0.7985636114911081
+      }
+    },
+    "model_id": "totalseg-liver-vessels",
+    "n_positive": 197,
+    "n_total": 197,
+    "passes_protocol": false,
+    "population": "Colorectal-Liver-Metastases (Simpson et al. 2024, doi:10.1038/s41597-024-02981-2; TCIA doi:10.7937/QXK2-QG03, CC BY 4.0): os 197 pacientes operados de metástase hepática de câncer colorretal no Memorial Sloan Kettering, todos com tumor visível na TC portal pré-operatória (até 6 semanas antes da ressecção), sem amostragem; uma TC por paciente",
+    "provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job totalseg-liver-vessels@crlm",
+      "created_at": "2027-01-01T06:54:44.068017Z",
+      "dataset_id": "crlm",
+      "dataset_sha256": "1b6656139ed601096db1be158b1f118be5c83b6a33728546865800983bbd9c24",
+      "git_sha": "eda68b315155782cbe5fe7bfa2013923074767e7",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "Dataset008_HepaticVessel__checkpoint_final.pth": "5ee0c719698fc66835f6cafa85f50dafb1a0813afe4ce9beaa78fff8b705a32f",
+        "Dataset008_HepaticVessel__dataset.json": "b428bb08eb7b1742a3961ec40994c4e351aedc38f2600be000ef10e6c003ed22",
+        "Dataset008_HepaticVessel__plans.json": "6dcc720c6ed67fa55cebb2a8d2d27758d14343b89f8180376fe0955a12ca7997",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth": "3489323a4b759506ab46b489eb78b72142f2143aea6e6d828604d754bd7a9270",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json": "e804e08ad8912e3a6f541741c8c78799d75acbd3f4f3f18ff5f211bbd3da961a",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json": "bfd9ab6cfc0e094ced3aff7d7ad23e00e4d50376110b9fdfce0fbca5564c8ca8"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "expert_segmentation",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "known"
+  },
+  "report": {
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124",
+    "dice_ci_high": 0.7546197392219857,
+    "dice_ci_low": 0.694312029986381,
+    "dice_mean": 0.7265519254014218,
+    "dice_median": 0.7985636114911081,
+    "n_both_empty": 0,
+    "n_cases": 197,
+    "n_patients": 197
+  }
+}
