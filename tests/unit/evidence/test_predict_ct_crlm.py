@@ -196,3 +196,31 @@ def test_stream_reader_resumes_from_member_offset():
     )
     assert [n for n, _, _ in resumed] == ["imagesTr/b_0000.nii.gz"]
     assert resumed[0][1] == b"b" * 4000
+
+
+def test_infra_failed_reads_archive_by_model_label(tmp_path):
+    archive = tmp_path / "infra-failures"
+    archive.mkdir()
+    (archive / "liver_lesions__CRLM-CT-1082__oom.json").write_text("{}")
+    lesions = tmp_path / "totalseg-liver_lesions" / "crlm"
+    vessels = tmp_path / "totalseg-liver_vessels" / "crlm"
+    assert mod.infra_failed("CRLM-CT-1082", lesions, archive)
+    assert not mod.infra_failed("CRLM-CT-1082", vessels, archive)
+    assert not mod.infra_failed("CRLM-CT-1001", lesions, archive)
+
+
+def test_sensitivity_frame_zeroes_only_infra_reruns():
+    import pandas as pd
+
+    frame = pd.DataFrame(
+        {
+            "patient_id": ["a", "b", "c"],
+            "dice": [0.9, 0.7, 0.0],
+            "status": ["ok", "ok", "error"],
+            "infra_rerun": [True, False, False],
+        }
+    )
+    cons = mod.sensitivity_frame(frame)
+    assert cons.dice.tolist() == [0.0, 0.7, 0.0]
+    assert cons.status.tolist() == ["infra_failure_as_error", "ok", "error"]
+    assert frame.dice.tolist() == [0.9, 0.7, 0.0]
