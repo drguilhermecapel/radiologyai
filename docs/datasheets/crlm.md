@@ -92,6 +92,12 @@ boa parte dessas correspondências é inespecífica:
   ao contrário de uma duplicata verdadeira;
 - os 22 são TC de cortes finos (mediana de 121 imagens, contra 53 nos demais).
 
+A emenda pré-Dice também procurou as 443 TC do MSD Task08 no Dataset591: 21 casaram (19 de
+treino e 2 de teste do MSD), o que declara o Dataset591 derivado do MSD Task08 pela regra. O
+padrão se repete: as 21 caem em 7 imagens de treino, com a segunda melhor quase igual à
+primeira. Nas TC abdominais de cortes finos, o critério de projeções parece pouco específico.
+Isso fica registrado como limitação do método; os rótulos seguem as regras fixadas antes.
+
 Uma confirmação por comparação 3D dos pares fica como análise descritiva e não muda o rótulo.
 
 ### Linhagem do `liver_vessels`
@@ -103,8 +109,30 @@ O MSD Task08 reúne 443 TC portais do MSKCC e cita entre suas fontes Simpson et 
 usado. A ligação é documental, então o vazamento é conhecido e o item fica limitado a C. A
 conferência por imagem é só descritiva, porque outra TC do mesmo paciente não seria detectada.
 
+Resultado da conferência descritiva (01/01/2027, depois da inferência e antes de qualquer Dice,
+com o vazamento já declarado): 114 das 197 TC do CRLM casam com uma das 303 imagens de treino do
+MSD Task08, 109 delas com NCC ≥ 0,99, o que indica a mesma imagem e não só o mesmo paciente. Os
+197 controles positivos passaram. Ao contrário das correspondências do Dataset591, as 109 caem
+em 109 imagens de treino diferentes, e a segunda melhor imagem fica, na mediana, em NCC 0,39,
+o padrão de uma duplicata verdadeira. O
+arquivo `lineage.json` fica no cache da bancada (`eval-preds/totalseg-liver_vessels/crlm/`).
+
 O MSD Task08 foi baixado da distribuição oficial (bucket `msd-for-monai`, AWS Open Data), com
 9.347.254.784 bytes e sha256 `ee880799f12e3b6e1ef2f8645f6626c5b39de77a4f1eae6f496c25fbf306ba04`.
 O mesmo conjunto serve a uma emenda do item `liver_lesions`, escrita antes de qualquer Dice: as
 443 TC do MSD são procuradas no treino do Dataset591, e qualquer correspondência torna o vazamento
 conhecido também para esse modelo.
+
+## Resultados medidos
+
+`totalseg-liver-lesions@crlm`, medido em 01/01/2027 a partir de um commit limpo. **Reprovado.** O registro é `evidence/measured/crlm/totalseg-liver-lesions/liver_lesion.json`: Dice médio 0,613 [0,577; 0,649], mediana 0,707, nos 197 pacientes; a única predição vazia conta como 0. A barra é Dice médio ≥ 0,85. O vazamento é conhecido pela regra de linhagem fixada antes de qualquer inferência, então a reprovação não refuta `ct.focal_liver_lesion` e o trio fica em D.
+
+Houve duas falhas de bancada, CRLM-CT-1082 e CRLM-CT-1135 (falta de memória do contêiner), refeitas sozinhas. Na análise conservadora da emenda de 01/01/2027, em que os dois casos contam como 0 (`evidence_conservative.parquet`, ao lado do `evidence/measured/crlm/totalseg-liver-lesions/liver_lesion.json`), o Dice médio é 0,606 e o veredito não muda.
+
+Análise secundária por lesão, sem julgamento, das linhas do `evidence/measured/crlm/totalseg-liver-lesions/liver_lesion.json`: 428 de 525 lesões de referência (conectividade 26) com algum voxel previsto e 463 componentes previstos sem nenhum voxel de referência.
+
+`totalseg-liver-vessels@crlm` (rótulo `liver_tumor`), medido em 01/01/2027 a partir de um commit limpo. **Reprovado.** O registro é `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`: Dice médio 0,727 [0,694; 0,755], mediana 0,799, nos 197 pacientes; as 3 predições vazias contam como 0. A barra é Dice médio ≥ 0,85. Como o vazamento era conhecido antes de medir, a reprovação não refuta `ct.focal_liver_lesion` e o trio fica em D.
+
+Houve uma falha de bancada, CRLM-CT-1026 (falta de memória do contêiner com duas inferências em paralelo), refeita sozinha. Na análise conservadora da emenda de 01/01/2027, em que esse caso conta como 0 (`evidence_conservative.parquet`, ao lado do `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`), o Dice médio é 0,723 e o veredito não muda.
+
+Análise secundária por lesão, sem julgamento, das linhas do `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`: 392 de 525 lesões de referência (conectividade 26) com algum voxel previsto e 104 componentes previstos sem nenhum voxel de referência.

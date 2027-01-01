@@ -1,6 +1,30 @@
 {
   "entries": [
     {
+      "basis": [],
+      "condition_id": "ct.focal_liver_lesion",
+      "distributed": true,
+      "headline": null,
+      "label": "liver_lesion",
+      "level": "D",
+      "limited_by": [],
+      "model_id": "totalseg-liver-lesions",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "ct.focal_liver_lesion",
+      "distributed": true,
+      "headline": null,
+      "label": "liver_tumor",
+      "level": "D",
+      "limited_by": [],
+      "model_id": "totalseg-liver-vessels",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
       "basis": [
         "measured:cq500:totalseg-cerebral-bleed:intracranial_hemorrhage:detection"
       ],
@@ -1888,6 +1912,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "8ef71ae298a7613d157aa170b16049fe37434e803b5e6f04929deafeb2d4244d",
+  "evidence_digest": "f01f60a104c36091e2882a4794b4de5e4e1d2fe2db41fbfe29c8580553c214e1",
   "protocol_id": "2026-11-v1"
 }

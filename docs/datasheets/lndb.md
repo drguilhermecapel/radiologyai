@@ -28,8 +28,12 @@ volume segmentado >= 0,1 mL do manifesto). Escrito em 30/12/2026, antes de qualq
 - Pedrosa et al. 2019 (arXiv:1911.08434); Zenodo 8348419. 294 TC sem contraste do Centro
   Hospitalar e Universitário de São João (Porto), 2016-2018, cortes de até 1 mm, Siemens.
 - Só 236 TC têm anotação pública: as anotações das 58 TC de teste do desafio foram retidas.
-- Arquivos `.mhd/.raw` em 6 `.rar` de treino (24,3 GB). **Não conferido:** sha256 dos arquivos,
-  que será gravado no download.
+- Arquivos `.mhd/.raw` em 6 `.rar` de treino (24,3 GB), lidos em fluxo com md5 e tamanho
+  conferidos contra o Zenodo; o sha256 de cada arquivo fica gravado no cache do download
+  (data0 `2ae6b7b7…17d7`, data1 `f5b33500…7057`, data2 `a8819b5a…cf0cf`, masks
+  `cdc9cfbb…c7980` abreviados; data3 a data5 em andamento).
+- Achado na conversão: ao contrário do README, as máscaras trazem uma esfera de cerca de 3 mm
+  para nódulos < 3 mm e 1 voxel para não nódulos. A emenda do plano trata essas marcas.
 
 ## Quem anotou
 

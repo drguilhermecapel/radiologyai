@@ -125,7 +125,17 @@ DATASETS: dict[str, DatasetInfo] = {
             note="treino do ICB do TotalSegmentator (Rusche 2023, doi:10.3390/jcm12072631)",
         ),
         DatasetInfo("rsna-ich"),
-        DatasetInfo("totalsegmentator-ct"),
+        # Declarado derivado do KiTS23 pela regra de linhagem pré-registrada no item
+        # totalseg-kidney-cysts@kits23: 122 das 489 TC do KiTS23 casam com alguma das 1939
+        # TC do TotalSegmentator v3 (NCC em passa-alta >= 0,6). As correspondências se
+        # concentram (71 numa única imagem de treino), nenhuma chega a 0,99 e a segunda
+        # melhor fica perto da primeira: boa parte é inespecífica. As regras, fixadas
+        # antes, prevalecem.
+        DatasetInfo(
+            "totalsegmentator-ct",
+            ("kits23",),
+            "TotalSegmentator, TC do Hospital Universitário de Basileia (v3: Zenodo 22688904)",
+        ),
         DatasetInfo(
             "usb-thorax-effusion",
             note=(
@@ -144,13 +154,15 @@ DATASETS: dict[str, DatasetInfo] = {
             ("nsclc-radiomics",),
             "máscaras de derrame e cavidade torácica (Kiser 2020) sobre TC do NSCLC-Radiomics",
         ),
-        # Declarado derivado do CRLM pela regra de linhagem pré-registrada no item
-        # totalseg-liver-lesions@crlm: 22 das 197 TC casam (NCC em passa-alta >= 0,6).
-        # As correspondências se concentram em 5 imagens de treino (uma casa com 13
-        # pacientes), então boa parte é inespecífica; a regra, fixada antes, prevalece.
+        # Declarado derivado do CRLM e do MSD Task08 pelas regras de linhagem
+        # pré-registradas no item totalseg-liver-lesions@crlm: 22 das 197 TC do CRLM e
+        # 21 das 443 do MSD Task08 casam (NCC em passa-alta >= 0,6). As correspondências
+        # se concentram em poucas imagens de treino (5 e 7; uma casa com 13 pacientes),
+        # com a segunda melhor quase igual à primeira: boa parte é inespecífica. As
+        # regras, fixadas antes, prevalecem.
         DatasetInfo(
             "totalseg-liver-lesions-842",
-            ("crlm",),
+            ("crlm", "msd-task08-hepaticvessel"),
             (
                 "treino do Dataset591 (TotalSegmentator liver_lesions): 842 TC publicadas sem "
                 "origem por caso (Zenodo 20272572, Hospital Universitário de Basileia); Nicoli "

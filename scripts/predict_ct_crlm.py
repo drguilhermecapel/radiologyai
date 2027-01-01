@@ -671,8 +671,34 @@ def lesion_counts(pred: Any, ref: Any) -> dict[str, int]:
     }
 
 
+def infra_failed(pid: str, out: Path | None = None, archive: Path | None = None) -> bool:
+    """Caso com falha de bancada arquivada (linha original de OOM guardada antes da refação).
+
+    O nome do arquivo segue ``<rótulo>__<paciente>__oom.json``, com o rótulo tirado do
+    diretório do modelo (``totalseg-liver_lesions`` -> ``liver_lesions``).
+    """
+    base = out or OUT
+    label = base.parent.name.removeprefix("totalseg-")
+    # eval-preds/<totalseg-modelo>/<dataset> -> eval-preds/infra-failures
+    archive = archive or base.parent.parent / "infra-failures"
+    return (archive / f"{label}__{pid}__oom.json").is_file()
+
+
+def sensitivity_frame(frame: Any) -> Any:
+    """Análise conservadora da emenda de 01/01/2027: falha de bancada refeita conta como Dice 0."""
+    cons = frame.copy()
+    mask = cons["infra_rerun"].astype(bool)
+    cons.loc[mask, "dice"] = 0.0
+    cons.loc[mask, "status"] = "infra_failure_as_error"
+    return cons
+
+
 def evidence() -> Path:
-    """``evidence.parquet``: Dice por paciente (coluna ``dice``) e análises secundárias."""
+    """``evidence.parquet``: Dice por paciente (coluna ``dice``) e análises secundárias.
+
+    Também grava ``evidence_conservative.parquet``, igual exceto que os casos com falha de
+    bancada refeita (``infra_rerun``) contam como Dice 0 (emenda de 01/01/2027).
+    """
     import numpy as np
     import pandas as pd
 
@@ -699,10 +725,13 @@ def evidence() -> Path:
             record["status"] = "error" if "error" in pred_row else "abstained"
         record["ref_voxels"] = int(ref.sum()) if ref is not None else None
         record["pred_volume_ml"] = pred_row.get(MODELS[MODEL_ID]["volume_key"])
+        record["infra_rerun"] = infra_failed(pid)
         out.append(record)
     frame = pd.DataFrame(out)
     target = OUT / "evidence.parquet"
     frame.to_parquet(target, index=False)
+    sensitivity_frame(frame).to_parquet(OUT / "evidence_conservative.parquet", index=False)
+    print(f"falhas de bancada refeitas: {int(frame.infra_rerun.sum())}")
     print(f"{len(frame)} casos; status: {frame.status.value_counts().to_dict()} -> {target}")
     return target
 
