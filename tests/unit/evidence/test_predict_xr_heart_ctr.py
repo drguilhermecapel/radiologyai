@@ -12,7 +12,6 @@ import pytest
 
 nib = pytest.importorskip("nibabel")
 pytest.importorskip("scipy")
-pytest.importorskip("skimage")
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -75,6 +74,7 @@ def test_reference_ctr_uses_pixel_majority():
 
 
 def test_model_input_uses_per_image_range():
+    pytest.importorskip("skimage")
     rng = np.random.default_rng(0)
     pixels = rng.uniform(7000, 25000, size=(512, 512)).astype(np.float32)
     plane = mod.model_input(pixels, "0" * 64)
