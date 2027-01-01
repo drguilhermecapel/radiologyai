@@ -53,3 +53,17 @@ O Dataset789 (`kidney_cysts`) foi treinado em 501 TC do próprio conjunto do Tot
 comparada às 1939 TC do TotalSegmentator v3 pelo critério do PleThora (projeções em passa-alta,
 NCC >= 0,6 nas duas, controle positivo por caso); qualquer correspondência torna o vazamento
 conhecido.
+
+### Resultado da linhagem (01/01/2027, antes de qualquer métrica)
+
+- 489 de 489 TC conferidas, sem erro; 485 controles positivos passaram (os 4 restantes ficaram
+  entre 0,54 e 0,60).
+- 122 TC casam (NCC >= 0,6 nas duas projeções) com alguma TC do TotalSegmentator v3; NCC máximo
+  0,948, nenhuma >= 0,99; mediana da melhor entre as que casam 0,66 e da segunda melhor 0,59.
+- As correspondências se concentram: 71 caem numa única imagem de treino e as 122 em 14 imagens
+  distintas. Das 27 com NCC >= 0,9, 15 caem numa só imagem, com segunda melhor mediana de 0,91:
+  o padrão sugere semelhança de aquisição, não a mesma TC, mas isso não foi demonstrado.
+- 43 TC do KiTS23 casam com alguma das 501 TC de treino do Dataset789 (22 com NCC >= 0,9).
+- Consequência, pela regra fixada antes: vazamento conhecido. `totalsegmentator-ct` passa a
+  derivar de `kits23` em `src/radiologyai/evidence/leakage.py`; o item fica limitado ao nível C e
+  uma medição abaixo da barra não o refuta.

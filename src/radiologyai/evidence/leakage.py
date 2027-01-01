@@ -125,7 +125,17 @@ DATASETS: dict[str, DatasetInfo] = {
             note="treino do ICB do TotalSegmentator (Rusche 2023, doi:10.3390/jcm12072631)",
         ),
         DatasetInfo("rsna-ich"),
-        DatasetInfo("totalsegmentator-ct"),
+        # Declarado derivado do KiTS23 pela regra de linhagem pré-registrada no item
+        # totalseg-kidney-cysts@kits23: 122 das 489 TC do KiTS23 casam com alguma das 1939
+        # TC do TotalSegmentator v3 (NCC em passa-alta >= 0,6). As correspondências se
+        # concentram (71 numa única imagem de treino), nenhuma chega a 0,99 e a segunda
+        # melhor fica perto da primeira: boa parte é inespecífica. As regras, fixadas
+        # antes, prevalecem.
+        DatasetInfo(
+            "totalsegmentator-ct",
+            ("kits23",),
+            "TotalSegmentator, TC do Hospital Universitário de Basileia (v3: Zenodo 22688904)",
+        ),
         DatasetInfo(
             "usb-thorax-effusion",
             note=(

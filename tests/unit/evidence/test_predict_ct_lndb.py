@@ -477,3 +477,33 @@ def test_evidence_parquet_is_readable_by_the_plan_runner(tmp_path, monkeypatch):
     assert bool(les.loc[(1, 1), "detected"])
     assert les.loc[(5, 1), "ct_status"] == "missing"  # só secundária, sem predição
     assert not bool(les.loc[(7, 1), "detected"])
+
+
+def test_infra_failed_reads_archive_by_model_label(tmp_path):
+    archive = tmp_path / "infra-failures"
+    archive.mkdir()
+    (archive / "lung_nodules__LNDb-0001__oom.json").write_text("{}")
+    out = tmp_path / "totalseg-lung_nodules" / "lndb"
+    assert mod.infra_failed("LNDb-0001", out, archive)
+    assert not mod.infra_failed("LNDb-0005", out, archive)
+    assert not mod.infra_failed("LNDb-0001", tmp_path / "totalseg-lung_vessels" / "lndb", archive)
+
+
+def test_conservative_frame_forces_error_only_on_infra_reruns():
+    import pandas as pd
+
+    frame = pd.DataFrame(
+        {
+            "image_id": ["a", "b", "c"],
+            "y_true": [1, 0, 0],
+            "y_score": [1.0, 0.0, 1.0],
+            "status": ["ok", "ok", "error"],
+            "forced_error": [False, False, True],
+            "infra_rerun": [True, True, False],
+        }
+    )
+    cons = mod.conservative_frame(frame)
+    assert cons.y_score.tolist() == [0.0, 1.0, 1.0]
+    assert cons.status.tolist() == ["infra_failure_as_error"] * 2 + ["error"]
+    assert cons.forced_error.tolist() == [True, True, True]
+    assert frame.y_score.tolist() == [1.0, 0.0, 1.0]

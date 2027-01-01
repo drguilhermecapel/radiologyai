@@ -860,6 +860,7 @@ def case_record(
         "ref_cyst_ml": facts["cyst_ml"],
         "pred_volume_ml": pred_row.get("kidney_cyst_volume_ml"),
         **detection_columns(pred, tumor, facts["voxel_ml"]),
+        "infra_rerun": crlm.infra_failed(case, OUT),
     }
     if facts["ref_class"] == "cyst":
         if not ref.any():
@@ -899,7 +900,10 @@ def evidence() -> Path:
     frame = pd.DataFrame(population)
     target = OUT / "evidence.parquet"
     frame.to_parquet(target, index=False)
+    # Emenda de 01/01/2027: falha de bancada refeita na primária, erro na conservadora.
+    crlm.sensitivity_frame(frame).to_parquet(OUT / "evidence_conservative.parquet", index=False)
     print(f"{len(frame)} casos; status: {frame.status.value_counts().to_dict()} -> {target}")
+    print(f"falhas de bancada refeitas: {int(frame.infra_rerun.sum())}", flush=True)
     if missing:
         print(f"detection.parquet não gravado: {len(missing)} casos sem predição", flush=True)
     else:

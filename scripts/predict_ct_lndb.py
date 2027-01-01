@@ -1619,6 +1619,25 @@ def _load_packed(path: Path, key: str) -> Any:
     return np.unpackbits(z[key])[: int(np.prod(shape))].reshape(shape).astype(bool)
 
 
+INFRA_FAILURES = Path("/root/medai-cache/eval-preds/infra-failures")
+
+
+def infra_failed(lid: str, out: Path | None = None, archive: Path = INFRA_FAILURES) -> bool:
+    """Se a TC teve falha de bancada (processo morto por memória) arquivada e refeita."""
+    label = (out or OUT).parent.name.removeprefix("totalseg-")
+    return (archive / f"{label}__{lid}__oom.json").is_file()
+
+
+def conservative_frame(frame: Any) -> Any:
+    """Análise conservadora da emenda de 01/01/2027: falha de bancada conta como erro."""
+    cons = frame.copy()
+    mask = cons["infra_rerun"].astype(bool)
+    cons.loc[mask, "y_score"] = (1 - cons.loc[mask, "y_true"]).astype(float)
+    cons.loc[mask, "status"] = "infra_failure_as_error"
+    cons.loc[mask, "forced_error"] = True
+    return cons
+
+
 def evidence() -> Path:
     """``evidence.parquet`` (população primária, desfecho detection) e ``lesions.parquet``.
 
@@ -1687,6 +1706,7 @@ def evidence() -> Path:
                 "y_score": float(decide(int(r["y_true"]), status, volume)),
                 "status": status,
                 "forced_error": status != "ok",
+                "infra_rerun": infra_failed(lid),
                 "pred_volume_ml": volume,
                 "n_readers": r["n_readers"],
                 "three_reader": r["three_reader"],
@@ -1697,6 +1717,8 @@ def evidence() -> Path:
     frame = pd.DataFrame(ct_rows)
     target = OUT / "evidence.parquet"
     frame.to_parquet(target, index=False)
+    conservative_frame(frame).to_parquet(OUT / "evidence_conservative.parquet", index=False)
+    print(f"falhas de bancada refeitas: {int(frame.infra_rerun.sum())}", flush=True)
     pd.DataFrame(lesion_rows).to_parquet(OUT / "lesions.parquet", index=False)
     meta = {
         "model_id": MODEL_ID,

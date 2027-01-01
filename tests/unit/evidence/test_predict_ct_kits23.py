@@ -195,6 +195,7 @@ def test_case_record_dice_secondaries_and_failures(tmp_path, monkeypatch):
     assert rec["pred_fp_components_outside_tumor"] == 0
     assert rec["pred_positive_excl_tumor"] is True
     assert rec["patient_id"] == rec["image_id"] == "case_00401"
+    assert rec["infra_rerun"] is False
 
     _write_case(tmp_path, "case_00402", ref, tumor)
     err = mod.case_record("case_00402", {"error": "boom", "stage": "run"}, facts, edges)
