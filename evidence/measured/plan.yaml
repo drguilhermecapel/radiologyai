@@ -295,6 +295,41 @@ jobs:
     caveats:
       - "CV aninhada 5 dobras agrupada por paciente; escore = média dos logits dos 10 quadros."
       - "Referência: biópsia, gordura >= 5% (campo class do dataset)."
+  # ------------------------------------------------------------------ TC: volume esplênico
+  - id: ct-biomarkers@amos-ct#splenomegaly
+    status: pending
+    reason: >-
+      pré-especificado em 01/01/2027 antes de qualquer predição no AMOS; aguarda a predição
+      (scripts/predict_ct_amos.py predict, depois das filas de TC em andamento) e a conferência de
+      linhagem por imagem contra as TC do TotalSegmentator v3
+    endpoint: agreement
+    model_id: ct-biomarkers
+    dataset_id: amos-ct
+    label: splenomegaly
+    condition_id: ct.splenomegaly
+    predictions: ct-biomarkers/amos-ct/evidence.parquet
+    reference_column: y_true
+    measured_column: y_pred
+    training_data: [totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      AMOS 2022 (Zenodo 7262581): das 300 TC rotuladas (labelsTr 200 e labelsVa 100) de dois
+      hospitais de Longgang (Shenzhen, 2018-2021), as 290 com baço de referência presente e sem
+      encostar no limite do exame; uma TC por paciente, sem amostragem
+    weights:
+      total3mm_checkpoint: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__checkpoint_final.pth
+      total3mm_plans: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__plans.json
+      total3mm_dataset: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__dataset.json
+    manifest: totalseg-total-3mm
+    caveats:
+      - "Desfecho: spleen_volume_ml do ct-biomarkers (mapa total do totalseg-total-3mm, contagem de voxels x volume do voxel) contra o volume do rótulo 1 da referência; barra do protocolo ICC(2,1) >= 0,75. Abstenção (inclusive baço previsto encostando no limite do exame), erro ou recusa ficam no denominador e reprovam (o 2026-11-v1 não tolera abstenção)."
+      - "Contagem da referência antes de qualquer predição: 290 elegíveis, 2 com baço vazio e 8 com baço encostando no limite do exame (a mesma regra touches_border que o produto aplica à máscara prevista). Entre os elegíveis, 38 com volume >= 314,47 mL e 252 abaixo."
+      - "Secundária descritiva, sem julgamento: concordância da decisão no limiar do manifesto (314,47 mL). A referência é volume de máscara, não diagnóstico clínico de esplenomegalia."
+      - "Referência semiautomática: pré-rotulação por redes 3D, revisão por cinco radiologistas juniores e validação por três seniores; teto interleitor desconhecido. Pode favorecer modelos parecidos com a rede de pré-rotulação."
+      - "Linhagem: o manifesto declara treino no Dataset297 (1559 sujeitos, totalsegmentator-ct-v2). A conferência usa as 1939 TC do TotalSegmentator v3 (Zenodo 22688904), supondo, sem conferir, que contenham o treino. Antes de virar measure, cada TC elegível é comparada a elas pelo critério do PleThora e do KiTS23 (passa-alta, NCC >= 0,6 nas duas projeções, controle positivo); qualquer correspondência torna o vazamento conhecido (teto C)."
+      - "Licença conflitante: CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json; vale a mais restritiva. Predições por caso ficam fora do git."
+      - "Metadados sem fase de contraste, kVp nem kernel; o volume não depende de fase. Coorte hospitalar com tumor ou anormalidade abdominal."
+      - "Resultado prévio deste pipeline neste conjunto: nenhum conhecido."
   # ------------------------------------------------------------------ RX: índice cardiotorácico
   - id: xrv-pspnet-chestxdet@mendeley-heart
     status: pending
