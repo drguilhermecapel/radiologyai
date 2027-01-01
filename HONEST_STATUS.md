@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **580 itens no plano, 259 registros medidos, 6 exclusões e 315 pendências**.
+O ledger contabiliza **581 itens no plano, 259 registros medidos, 6 exclusões e 316 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -583,6 +583,10 @@ medidos.
   `xrv-pspnet-chestxdet@mendeley-heart` (concordância do índice cardiotorácico contra máscaras
   de três radiologistas; procedência fraca e sem DICOM, então só a concordância é julgada, não o
   limiar 0,5; [Datasheet Heart Dataset](docs/datasheets/mendeley-heart.md)).
+- **Pré-especificado em 01/01/2027, aguardando predição e linhagem** o item público de TC
+  `ct-biomarkers@amos-ct#splenomegaly` (concordância do volume esplênico contra a máscara de
+  referência em 290 TC do AMOS; referência semiautomática revisada por radiologistas; linhagem
+  contra o TotalSegmentator v3 a conferir por imagem; [Datasheet AMOS](docs/datasheets/amos-ct.md)).
 
 ### Níveis: o que `levels.json` diz hoje
 

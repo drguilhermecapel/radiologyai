@@ -199,6 +199,23 @@ entries:
   - 'não elegível: pacientes negativos 9 < min_negative 30'
   - AUROC 0.7310 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5088 < auroc_ci_low_min 0.75
+- job: ct-biomarkers@amos-ct#splenomegaly
+  outcome: pendente
+  model_id: ct-biomarkers
+  dataset_id: amos-ct
+  label: splenomegaly
+  condition_id: ct.splenomegaly
+  endpoint: agreement
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 01/01/2027 antes de qualquer predição no AMOS; aguarda a predição (scripts/predict_ct_amos.py
+    predict, depois das filas de TC em andamento) e a conferência de linhagem por imagem contra as TC
+    do TotalSegmentator v3
 - job: xrv-pspnet-chestxdet@mendeley-heart
   outcome: pendente
   model_id: xrv-pspnet-chestxdet

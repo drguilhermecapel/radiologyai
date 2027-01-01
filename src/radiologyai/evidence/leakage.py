@@ -215,6 +215,14 @@ DATASETS: dict[str, DatasetInfo] = {
             ),
         ),
         DatasetInfo(
+            "amos-ct",
+            note=(
+                "AMOS 2022, 300 TC rotuladas (Longgang District Central Hospital e Longgang "
+                "District People's Hospital, Shenzhen, 2018-2021; Zenodo 7262581; licença "
+                "conflitante CC BY 4.0 no Zenodo e CC-BY-SA 4.0 no dataset.json)"
+            ),
+        ),
+        DatasetInfo(
             "kits23",
             note=(
                 "KiTS23, treino público (M Health Fairview, Universidade de Minnesota, "

@@ -31,3 +31,4 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [PleThora](plethora.md) | TC tórax | máscaras CC BY 3.0; TC do NSCLC-Radiomics CC BY-NC 3.0 | segmentação de derrame pleural do `totalseg-pleural-pericard-effusion`: medida e reprovada |
 | [Colorectal-Liver-Metastases](crlm.md) | TC abdome | CC BY 4.0 (NBIA, por série) | avaliação externa pré-especificada da segmentação de lesões hepáticas do `totalseg-liver-lesions` |
 | [Heart Dataset (Mendeley)](mendeley-heart.md) | RX tórax PA | CC BY 4.0 (Mendeley Data) | avaliação externa pré-especificada do índice cardiotorácico do `xrv-pspnet-chestxdet` |
+| [AMOS 2022, TC](amos-ct.md) | TC abdome | CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json (vale a mais restritiva) | avaliação externa pré-especificada do volume esplênico do `ct-biomarkers` |
