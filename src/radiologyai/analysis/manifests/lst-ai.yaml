@@ -1,23 +1,51 @@
 id: lst-ai
-version: 2.0.0rc1
+version: 2.0.0-lst_data-v2.0.0-data
 name: LST-AI (lesões de substância branca em EM)
 status: planned
+adapter: radiologyai.analysis.adapters.mr_lstai:LSTAIAdapter
 task: segmentation
 capabilities:
 - segment
 - measure
-summary: 'Carga de lesões hiperintensas em FLAIR de substância branca a partir de T1w + FLAIR. Planejado:
-  não roda de verdade neste ambiente.'
+summary: 'Carga de lesões hiperintensas em FLAIR de substância branca (volume em mL) a partir de T1w
+  + FLAIR já sem crânio. Planejado: adaptador e pesos verificados prontos, ainda sem execução real no
+  pipeline.'
+visibility_default: research
 route: none
 source:
   repository: https://github.com/CompImg/LST-AI
   package: lst-ai
+  package_version: 2.0.0
+  package_wheel_sha256: 8559d705d66d2741182d1d0ad46b0a30d583e8b69e0fdb2f62ea8943e0513b87
+  revision: 5609f4de9a4515d3a8021444ddb975ef879b7d97
+  data_release: v2.0.0-data
+  environment: 'ambiente próprio fora do uv.lock, chamado por subprocesso (MEDAI_LSTAI_PYTHON): uv venv
+    --python 3.12; uv pip install --index-url https://download.pytorch.org/whl/cpu torch; LST_AI_SKIP_FASTSURFER=1
+    uv pip install --no-deps lst-ai==2.0.0; uv pip install numpy scipy scikit-image nibabel picsl-greedy
+    (sem brainles_hd_bet e sem dependências do FastSurfer)'
+  runner: radiologyai.analysis.adapters.mr_lstai_runner
+weights:
+- key: lst_data
+  url: https://github.com/CompImg/LST-AI/releases/download/v2.0.0-data/lst_data.zip
+  filename: lst_data.zip
+  sha256: 9ded65c3d09725772321f14a2913616b263061001a37cfe45ba975e770b81dd1
+  bytes: 175830136
+  extract: zip
+  unsafe_pickle: false
+  note: 'pacote oficial de dados do LST-AI 2.0.0 (release v2.0.0-data do CompImg/LST-AI): 3 checkpoints
+    PyTorch (UNet3D_MS_final_mdl{A,B,C}.pt, lidos com torch.load(weights_only=True) pelo próprio LST-AI)
+    + atlas MNI152. sha256 calculado dos bytes baixados em 2027-01-01; o repositório não publica digest
+    deste zip (só do lst_data_onnx.zip, não usado). Os arquivos internos são conferidos um a um (config.bundle_files)'
 license:
   code: MIT (LST-AI); greedy, HD-BET e FastSurfer Apache-2.0
   weights: distribuídos com o pacote (licença MIT do repositório)
   commercial_use: unclear
   evidence: 'raw.githubusercontent.com/CompImg/LST-AI/main/LICENSE (MIT) e README (dependências greedy,
-    HD-BET, FastSurfer), lidos em 2026-11-24; LICENSE do greedy: Apache License 2.0'
+    HD-BET, FastSurfer), lidos em 2026-11-24; LICENSE do greedy: Apache License 2.0. Revisto em 2027-01-01
+    (commit 5609f4de): setup.py license=''MIT''; picsl-greedy 1.4.0.3 com LICENSE Apache-2.0; brainles_hd_bet
+    0.0.12 (fork do HD-BET usado pelo LST-AI) tem LICENSE Apache-2.0 mas metadados PyPI/pyproject AGPL-3.0
+    (''TODO check license issues'') — por isso NÃO é instalado e só o modo --stripped é suportado; nenhuma
+    licença separada para os pesos foi encontrada além da MIT do repositório'
 applicability:
   exam_types:
   - mr_brain
@@ -36,11 +64,43 @@ training_data:
 limitations:
 - Saída é 'carga de lesão de substância branca', nunca 'esclerose múltipla' (treinado e testado só em
   coortes de EM; evidence-ct-mr §7.2).
+- 'Só o modo --segment_only --stripped: T1w e FLAIR precisam chegar JÁ sem crânio (ex.: MSLesSeg, FSL
+  BET). Sem HD-BET e sem FastSurfer; não há anotação por região (periventricular, justacortical...).
+  Entrada que não parece sem crânio (portão de engenharia, não validado) leva à abstenção.'
+- 'Treino: 491 pares T1w + FLAIR de um único centro (TUM, Philips Achieva 3 T, pacientes com EM/CIS);
+  desempenho em 1,5 T, outros fabricantes ou outras doenças de substância branca não é conhecido.'
+- O registro ao MNI usa greedy, que não é determinístico de execução para execução (README do LST-AI);
+  volumes repetidos no mesmo exame podem variar.
+- 'Exige o ambiente próprio do LST-AI (MEDAI_LSTAI_PYTHON); ausente => modelo indisponível, nunca substituído.'
 references:
 - title: 'LST-AI (Wiltgen et al., NeuroImage: Clinical 2024)'
   identifier: doi:10.1016/j.nicl.2024.103611
   url: https://doi.org/10.1016/j.nicl.2024.103611
-planned_reason: 'Não roda de verdade aqui: o pacote lst-ai (2.0.0rc1, PyTorch + greedy + HD-BET + FastSurfer)
-  não está no ambiente travado (instalação só pelo responsável pelos contratos; pedido registrado), e
-  não há par T1w + FLAIR de EM com licença aberta no cache para verificar uma execução real. Licença não
-  bloqueia (MIT/Apache-2.0).'
+planned_reason: 'Não roda de verdade no pipeline ainda. Pronto: adaptador (mr_lstai, subprocesso num
+  ambiente próprio fora do uv.lock), pesos oficiais com sha256 fixado (lst_data.zip, release v2.0.0-data)
+  e verificação prévia do ambiente (versão, pacote de dados, ausência do HD-BET). Falta: (1) uma execução
+  real ponta a ponta — a inferência é sempre em 192x192x192 e passa do orçamento de memória desta máquina
+  compartilhada, então só a carga estrita dos 3 checkpoints e um forward sintético 64^3 foram verificados;
+  (2) ligar a medida white_matter_lesion_volume_ml ao rótulo ''lesion'' de mr.white_matter_lesions, com
+  ponto de operação de origem verificável ou regra explícita só de medida, no pré-registro da avaliação
+  (MSLesSeg); (3) ao virar available, regenerar levels.json e os documentos de estado no mesmo commit.'
+config:
+  package_version: 2.0.0
+  bundle_weight: lst_data
+  bundle_files:
+    atlas/sub-mni152_space-mni_msmask.nii.gz: 2ad50b1433a040a4d5b58ac064f984211b466f83081fc5d344ff13eff56cdd0f
+    atlas/sub-mni152_space-mni_t1.nii.gz: d4104bbda56ad46c898135c805b394856993aea239b942f3a705136cd2b4476b
+    atlas/sub-mni152_space-mni_t1bet.nii.gz: 4a390c2b325aad35a0b8a34c7419993f223e367411d80c581537a75d9d985657
+    model/UNet3D_MS_final_mdlA.pt: 54d8d2be48f8d6f94dab003835a110e55f23b2c8fd2a17d8d30c303a45d1f2b6
+    model/UNet3D_MS_final_mdlB.pt: b0cd640160450ecc775b4b8e20a2e29d41996d4e27913897cc4545834db71a30
+    model/UNet3D_MS_final_mdlC.pt: 54b3c7978ca3949e25d12c9549e1c64fc7feca47d5a790d3cddc7ac0c1db10d4
+  env_python_var: MEDAI_LSTAI_PYTHON
+  threshold: 0.5
+  lesion_threshold_mm3: 0
+  clipping:
+  - 0.5
+  - 99.5
+  threads: 2
+  timeout_s: 5400
+  min_slices: 32
+  stripped_max_nonzero_ml: 2500.0

@@ -102,8 +102,14 @@ def test_mr_models_planned_with_reason(name):
     assert manifest.status == "planned"
     assert manifest.planned_reason
     assert "Não roda de verdade" in manifest.planned_reason
-    assert manifest.adapter is None
-    assert manifest.weights == ()
+    if name == "lst-ai":
+        # adaptador e pacote oficial de pesos já fixados; execução real ainda pendente
+        assert manifest.adapter == "radiologyai.analysis.adapters.mr_lstai:LSTAIAdapter"
+        assert manifest.is_pinned
+        assert manifest.labels == ()  # rótulo/ponto de operação só no pré-registro
+    else:
+        assert manifest.adapter is None
+        assert manifest.weights == ()
 
 
 @pytest.mark.requirement("REQ-139")
