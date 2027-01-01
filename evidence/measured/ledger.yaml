@@ -199,6 +199,23 @@ entries:
   - 'não elegível: pacientes negativos 9 < min_negative 30'
   - AUROC 0.7310 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.5088 < auroc_ci_low_min 0.75
+- job: xrv-pspnet-chestxdet@mendeley-heart
+  outcome: pendente
+  model_id: xrv-pspnet-chestxdet
+  dataset_id: mendeley-heart
+  label: cardiomegaly_ctr
+  condition_id: cxr.cardiomegaly
+  endpoint: agreement
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 01/01/2027 antes de qualquer predição no Heart Dataset (Mendeley 10.17632/czmn5ypdz5.2);
+    aguarda a predição (scripts/predict_xr_heart_ctr.py predict), que roda depois das filas de TC para
+    não disputar memória com elas
 - job: medsam2-echo-lv@camus:box
   outcome: aprovado
   model_id: medsam2-echo-lv
