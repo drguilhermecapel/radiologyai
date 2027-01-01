@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import io
+import json
 import sys
 import zipfile
 from pathlib import Path
@@ -224,3 +225,62 @@ def test_sensitivity_frame_zeroes_only_infra_reruns():
     assert cons.dice.tolist() == [0.0, 0.7, 0.0]
     assert cons.status.tolist() == ["infra_failure_as_error", "ok", "error"]
     assert frame.dice.tolist() == [0.9, 0.7, 0.0]
+
+
+@pytest.fixture
+def synthetic_projections(monkeypatch):
+    """O caso pertence só ao teste do MSD08 e está entre os exemplos do Dataset591."""
+    rng = np.random.default_rng(82)
+    shape = (32, 32, 32)
+    image = SimpleNamespace(pixels=rng.normal(size=shape), affine_lps=np.diag([1.5, 1.5, 1.5, 1]))
+    case = mod.shared._projections(mod.shared._resample_iso(image))
+    other = mod.shared._projections(rng.normal(size=shape))
+    third = mod.shared._projections(rng.normal(size=shape))
+    monkeypatch.setattr(mod, "_ct_hu", lambda _pid: image)
+    monkeypatch.setattr(mod, "train_projections", lambda: {"ds1": case, "ds2": other})
+    msd08 = {"tr1": other, "tr2": third}, {"ts": case}
+    monkeypatch.setattr(mod, "msd08_projections", lambda: msd08)
+
+
+@pytest.mark.usefixtures("synthetic_projections")
+@pytest.mark.parametrize("model", ["totalseg-liver-vessels", "totalseg-liver-lesions"])
+def test_lineage_before_predict(tmp_path, monkeypatch, model):
+    cohort = tmp_path / "lesions" / "crlm"
+    cohort.mkdir(parents=True)
+    selection = cohort / "selection.csv"
+    selection.write_text("patient_id\nsynthetic\n", encoding="utf-8")
+    vessels = model == "totalseg-liver-vessels"
+    out = tmp_path / "vessels" / "crlm" if vessels else cohort
+    monkeypatch.setattr(mod, "COHORT", cohort)
+    monkeypatch.setattr(mod, "MODEL_ID", model)
+    monkeypatch.setattr(mod, "OUT", out)
+
+    path = mod.lineage()
+    assert path == out / "lineage.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    assert report["n_checked"] == report["positive_controls_passed"] == 1
+    assert report["n_train_images"] == 2
+    if vessels:
+        assert not (cohort / "lineage.json").exists()
+        assert report["rows"][0]["best_test_case"] == "ts"
+        assert report["n_matches"] == 0
+    else:
+        assert report["rows"][0]["best_case"] == "ds1"
+        assert report["n_matches"] == 1
+    assert mod.lineage() == path
+    assert json.loads(path.read_text(encoding="utf-8")) == report
+    assert not (out / "rows").exists()
+    assert not (out / "masks").exists()
+
+
+@pytest.mark.usefixtures("synthetic_projections")
+def test_msd08_in_ds591_before_selection(tmp_path, monkeypatch):
+    cohort = tmp_path / "lesions" / "crlm"
+    monkeypatch.setattr(mod, "COHORT", cohort)
+    path = mod.msd08_in_ds591()
+    assert path == cohort / "msd08_in_ds591.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    assert report["n_msd08"] == 3
+    assert report["n_matches"] == 2
+    assert {row["split"] for row in report["rows"]} == {"imagesTr", "imagesTs"}
+    assert mod.msd08_in_ds591() == path
