@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **604 itens no plano, 260 registros medidos, 6 exclusões e 338 pendências**.
+O ledger contabiliza **605 itens no plano, 260 registros medidos, 6 exclusões e 339 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -620,6 +620,16 @@ medidos.
   (nenhuma imagem do WAW-Glioma baixada ou predita).
   A saída nunca é lida como "tumor presente"
   ([Datasheet WAW-Glioma](docs/datasheets/waw-glioma.md)).
+- **Pré-especificado em 02/01/2027, aguardando o modelo e a linhagem** o item público de RM
+  `totalseg-liver-lesions-mr@openswisshcc`: segmentação de lesões hepáticas na fase arterial,
+  contra as máscaras de especialista do OpenSwissHCC (CHUV, CC BY 4.0). São 63 pacientes com CHC,
+  136 lesões e volume mediano de 7,6 mL por paciente; Dice médio por paciente, barra 0,85. O
+  manifesto novo `totalseg-liver-lesions-mr` está `planned`, com pesos fixados por sha256 e sem
+  rótulo. O vazamento é `none` pela documentação (treino interno de Basileia), mas a conferência
+  por imagem contra o treino publicado (Zenodo 20272347) ainda não rodou e é pré-requisito. O
+  teste interno da fonte em RM ficou bem abaixo da barra, e o teto entre leitores só pode ser
+  estimado em 5 pacientes com segunda leitura (números no plano). Uma emenda anterior a qualquer inferência trocou a escolha da
+  subfase arterial pela dos leitores ([Datasheet OpenSwissHCC](docs/datasheets/openswisshcc.md)).
 - **Pré-registrados em 02/01/2027, aguardando inferência** 17 itens públicos de RX de tórax no
   Open-i para dois classificadores TorchXRayVision ainda sem medição: `xrv-resnet50-res512-all`
   (15 rótulos; entrada 512x512) e `xrv-densenet121-res224-rsna` (pneumonia e opacidade pulmonar).

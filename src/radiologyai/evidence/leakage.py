@@ -181,6 +181,26 @@ DATASETS: dict[str, DatasetInfo] = {
                 "2025 (doi:10.1007/s10278-025-01716-y) descreve outro modelo, MR+TC"
             ),
         ),
+        # Treino do liver_lesions_mr: só exames internos de Basileia pelo artigo (Nicoli
+        # 2025, Métodos, "Lesion Detection Cohort": laudos do data warehouse clínico,
+        # 905 estudos, 750 de treino). Nenhuma base pública declarada.
+        DatasetInfo(
+            "totalseg-liver-lesions-ct-mr-750",
+            note=(
+                "treino do Dataset589 (TotalSegmentator liver_lesions_mr): 750 estudos (429 TC, "
+                "321 RM) do data warehouse clínico do Hospital Universitário de Basileia "
+                "(Nicoli 2025, doi:10.1007/s10278-025-01716-y); conjunto de treino indicado no "
+                "README como Zenodo 20272347"
+            ),
+        ),
+        DatasetInfo(
+            "openswisshcc",
+            note=(
+                "OpenSwissHCC (Sci Data 2026, doi:10.1038/s41597-026-08506-3; Zenodo 21992461, "
+                "CC BY 4.0): 132 RM multiparamétricas de hepatopatas crônicos do CHUV, Lausanne "
+                "(2011-2020), 63 com CHC e lesões segmentadas por fase"
+            ),
+        ),
         DatasetInfo(
             "mskcc-crlm-2003-2007",
             note=(

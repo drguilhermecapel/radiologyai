@@ -130,6 +130,34 @@ def test_monai_brats_available_research_only_without_labels():
 
 
 @pytest.mark.requirement("REQ-139")
+def test_liver_lesions_mr_planned_pinned_without_labels():
+    """Lesões hepáticas em RM: pesos fixados, nunca carregado, sem rótulo sem ponto medido."""
+    manifest = _load("totalseg-liver-lesions-mr")
+    assert manifest.status == "planned"
+    assert manifest.planned_reason
+    assert "Não roda de verdade" in manifest.planned_reason
+    assert manifest.adapter == ("radiologyai.analysis.adapters.ct_totalseg:TotalSegmentatorAdapter")
+    assert manifest.is_pinned
+    assert manifest.labels == ()
+    assert manifest.operating_points == ()
+    assert manifest.visibility_default == "research"
+    cfg = TotalSegConfig.model_validate(manifest.config)
+    assert cfg.task == "liver_lesions_mr"
+    keys = {w.key for w in manifest.weights}
+    folders = {spec.folder.split("_")[0] for spec in cfg.datasets}
+    assert folders == {"Dataset589", "Dataset852"}
+    for spec in cfg.datasets:
+        assert {spec.checkpoint, spec.plans, spec.dataset} <= keys
+    assert cfg.upstream_gate is not None
+    assert cfg.upstream_gate.model == "totalseg-total-mr"
+    # o crop é o da RM (Dataset852), com os mesmos arquivos do totalseg-total-mr
+    total_mr = {w.filename: w.sha256 for w in _load("totalseg-total-mr").weights}
+    for w in manifest.weights:
+        if w.filename.startswith("Dataset852"):
+            assert total_mr[w.filename] == w.sha256
+
+
+@pytest.mark.requirement("REQ-139")
 def test_total_mr_measures_complete_organs_only():
     cfg = TotalSegConfig.model_validate(_load("totalseg-total-mr").config)
     assert cfg.volumes

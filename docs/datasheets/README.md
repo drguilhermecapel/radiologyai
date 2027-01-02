@@ -34,3 +34,4 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [AMOS 2022, TC](amos-ct.md) | TC abdome | CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json (vale a mais restritiva) | avaliação externa pré-especificada do volume esplênico do `ct-biomarkers` |
 | [MSLesSeg](mslesseg.md) | RM crânio (T1w + FLAIR no MNI, sem crânio) | CC BY 4.0 (figshare) | avaliação externa pré-especificada da carga de lesão de substância branca do `lst-ai` (só medida) |
 | [WAW-Glioma](waw-glioma.md) | RM crânio (T1c, T1n, T2w, T2f na grade do BraTS, sem crânio) | CC BY 4.0 (Zenodo) | avaliação externa pré-especificada das sub-regiões de glioma (WT, TC, ET) do `monai-brats` |
+| [OpenSwissHCC](openswisshcc.md) | RM fígado (DCE multifásica, T2, DWI) | CC BY 4.0 (Zenodo, publicado pelos autores) | avaliação externa pré-especificada da segmentação de lesões hepáticas do `totalseg-liver-lesions-mr` |

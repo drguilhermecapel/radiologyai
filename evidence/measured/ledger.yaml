@@ -3196,6 +3196,24 @@ entries:
   n_positive: 197
   reasons:
   - Dice médio 0.7266 < segmentation_dice_min 0.85
+- job: totalseg-liver-lesions-mr@openswisshcc
+  outcome: pendente
+  model_id: totalseg-liver-lesions-mr
+  dataset_id: openswisshcc
+  label: liver_lesion
+  condition_id: mr.focal_liver_lesion
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer inferência no OpenSwissHCC; aguarda o totalseg-liver-lesions-mr
+    virar available (execução real ponta a ponta fora do OpenSwissHCC), a conferência de linhagem por
+    imagem contra o treino do Dataset589 (regra abaixo; scripts/predict_mr_openswisshcc.py lineage, ainda
+    não rodado) e, depois, a predição (scripts/predict_mr_openswisshcc.py predict, que recusa sem lineage.json)
 - job: totalseg-lung-nodules@lndb
   outcome: pendente
   model_id: totalseg-lung-nodules
