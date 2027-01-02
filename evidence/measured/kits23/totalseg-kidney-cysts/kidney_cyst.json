@@ -1,0 +1,103 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "totalseg-kidney-cyst-501",
+      "totalsegmentator-ct"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "dice_column": "dice",
+    "plan_job": "totalseg-kidney-cysts@kits23",
+    "predictions_file": "totalseg-kidney_cysts/kits23/evidence.parquet",
+    "predictions_sha256": "0b17392ed4ee308af87815dc09df74296fb40e30bb684454fae65f598ccecddd"
+  },
+  "operating_points": [],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "0 casos com referência e predição vazias excluídos da média.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124.",
+      "Contagem da referência antes de qualquer inferência: 241 pacientes com cisto >= 0,1 mL, 241 sem nenhum voxel de cisto e 7 com 0 < volume < 0,1 mL.",
+      "Referência: rótulo 3 (cisto) da segmentação do KiTS23, os dois rins juntos, na grade da TC de origem; uma delineação por região, feita por trainees com consulta a especialista e revisão especialista dos casos de baixa concordância com um nnU-Net. Teto interleitor de cisto desconhecido.",
+      "Dice por paciente; abstenção, erro, predição vazia ou TC recusada pelo carregador valem 0 e ficam no denominador. Barra: Dice médio >= 0,85.",
+      "Só segmentação: os negativos são ausência de rótulo no circuito de anotação, sem leitura independente de ausência de cisto, e a exaustividade para cistos pequenos não é documentada; por isso a detecção não é julgada (como no PleThora). Secundária descritiva: sensibilidade e especificidade por paciente com o ponto de operação do manifesto (>= 0,1 mL), contra os 241 sem cisto rotulado, com a mesma regra sem os voxels previstos dentro do rótulo de tumor.",
+      "Análises secundárias, sem julgamento, fixadas agora: sensibilidade por cisto (conectividade 26); componentes previstos sem voxel de referência, separados em dentro do rótulo de tumor (2) e fora; Dice por tercil de volume de cisto; Dice nos casos 0-299 (KiTS19/21, fase corticomedular) contra os demais.",
+      "Coorte de massa renal: todo paciente tem tumor suspeito; tumores císticos têm rótulo 2, e componentes previstos sobre eles contam como falso positivo na análise secundária.",
+      "Linhagem: kidney_cysts não tem asterisco no README (treinado no conjunto principal do TotalSegmentator) e as 501 formas do dataset_fingerprint.json casam exatamente com TC do TotalSegmentator v3 (Zenodo 22688904, Hospital Universitário de Basileia), sem nenhuma forma do KiTS23 (0 de 489 exatas; nulo de 5 a 8). Antes de virar measure, cada TC do KiTS23 é comparada às 1939 TC do TotalSegmentator v3 pelo critério do PleThora (projeções em passa-alta, NCC >= 0,6 nas duas, controle positivo por caso); qualquer correspondência muda o item para leakage conhecido. Isso também confere o treino da rede de recorte.",
+      "Resultado prévio: nenhum para estes pesos (README sem métricas).",
+      "Domínio: TC contrastada pré-operatória, fase corticomedular ou nefrográfica não informada por caso, muitas de hospitais comunitários dos EUA; o treino é TC de rotina de Basileia.",
+      "Licença CC BY-NC-SA 4.0: uso não comercial; predições e evidência por caso ficam fora do git; o registro medido traz só agregados.",
+      "Emenda de 31/12/2026, antes de qualquer inferência: (1) fonte fixada no Hugging Face neheller/KiTS-Challenge-Imaging, revisão 65f1f295873a326230153c7e1de0c7dba10f0b29 (489 casos, sha256 LFS por arquivo em selection.csv), rótulos do GitHub neheller/kits23 no commit c1088353084c17b8882a11db71429e7c022b7785 (1 rim, 2 tumor, 3 cisto); a segmentação tem a forma e a afim da TC nos 489 casos; (2) limites de tercil de volume de cisto fixados só pela referência: 2,032 e 12,045 mL; (3) componente previsto 'dentro do tumor' = componente com ao menos um voxel no rótulo 2, os demais 'fora'; (4) na detecção descritiva, abstenção, erro ou recusa contam como erro nos dois braços; (5) evidence.parquet traz só os 241 casos da população julgada e detection.parquet os 489, para a análise descritiva; (6) linhagem: as afins do KiTS são permutações (orientação IPL), então as duas pontas passam por nibabel as_closest_canonical antes das projeções; filtro, NCC, limiar 0,6 e controle positivo são os do PleThora; (7) o carregador NIfTI do produto mantém a ordem de eixos do arquivo, então o portão de número de cortes mede o eixo de 512 e não barra nenhum caso; o volume medido não muda.",
+      "Linhagem medida em 01/01/2027, antes de qualquer métrica: 489 de 489 TC conferidas, 485 controles positivos aprovados, 122 correspondências (NCC máximo 0,948; 71 numa única imagem de treino, 14 imagens distintas; 43 TC casam com alguma das 501 TC de treino do Dataset789). Pela regra fixada antes, vazamento conhecido: totalsegmentator-ct passa a derivar de kits23 em src/radiologyai/evidence/leakage.py (detalhes em docs/datasheets/kits23.md).",
+      "Emenda de 01/01/2027, antes de qualquer métrica, estendendo a regra de falha de bancada do CRLM: um caso que falhar por falta de memória do processo (não da TC) é arquivado em infra-failures/ e refeito uma vez, sem outra inferência ao lado; a análise primária usa a refação, a conservadora (evidence_conservative.parquet) conta o caso arquivado como erro (Dice 0); se só a primária passar a barra, vale o registro conservador; as duas são relatadas. A emenda foi escrita enquanto, sem que o responsável soubesse, uma bateria de testes rodada ao lado das inferências matava processos por memória; ela se aplica às 2 TC do KiTS23 perdidas assim (case_00114 e case_00115), refeitas depois do fim da fila.",
+      "Registro de 01/01/2027, antes de qualquer métrica: case_00151 (TC de 0,5 mm em float64, 496 MB comprimidos) morreu por memória com o KiTS23 rodando sozinho (12,2 GB no processo do modelo). A causa é a TC, não a bancada: conta como erro do produto (Dice 0 se estiver na população) e não é refeito. A regra vale para toda TC morta por memória com o KiTS23 rodando sozinho (a segunda foi case_00156, 0,5 mm em float64, 363 MB comprimidos).",
+      "Emenda de 31/12/2026, sem métrica calculada e sem saída do modelo examinada: falha de infraestrutura da bancada (processo do TotalSegmentator morto pelo kernel por falta de memória do contêiner, com o registro de OOM do cgroup, quando várias inferências rodavam em paralelo) não é erro do produto. O caso é refeito uma vez, sozinho na fila; se falhar de novo, conta como erro pela regra acima. Cada falha e cada refação ficam listadas no registro medido. Erro do adaptador, recusa do carregador e falta de memória com o caso rodando sozinho continuam contando como erro. Motivo: em 31/12/2026 o OOM matou o filho em CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor) e deixou processos órfãos que travaram a fila; o adaptador passou a rodar o filho num grupo de processos próprio, encerrado ao fim, sem mudar a saída do modelo."
+    ],
+    "condition_id": "ct.kidney_cyst",
+    "dataset": "kits23",
+    "endpoint": "segmentation",
+    "failure_reasons": [
+      "Dice médio 0.4254 < segmentation_dice_min 0.85"
+    ],
+    "id": "measured:kits23:totalseg-kidney-cysts:kidney_cyst:segmentation",
+    "kind": "measured_external",
+    "label": "kidney_cyst",
+    "leakage": "known",
+    "leakage_note": "dataset de avaliação compartilha linhagem com o treino: totalseg-kidney-cyst-501 (linhagem comum: kits23); totalsegmentator-ct (linhagem comum: kits23)",
+    "metrics": {
+      "dice_mean": {
+        "ci_high": 0.46725412061620214,
+        "ci_low": 0.38390801238642075,
+        "value": 0.4254234217923925
+      },
+      "dice_median": {
+        "ci_high": null,
+        "ci_low": null,
+        "value": 0.43662374821173106
+      }
+    },
+    "model_id": "totalseg-kidney-cysts",
+    "n_positive": 241,
+    "n_total": 241,
+    "passes_protocol": false,
+    "population": "KiTS23, treino público (arXiv:2307.01984; Hugging Face neheller/KiTS-Challenge-Imaging, CC BY-NC-SA 4.0): dos 489 pacientes operados por massa renal suspeita no M Health Fairview (2010-2022), os que têm volume de cisto (rótulo 3) >= 0,1 mL na referência; uma TC pré-operatória por paciente (pasta images/, nunca interpolated/), sem amostragem",
+    "provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job totalseg-kidney-cysts@kits23",
+      "created_at": "2027-01-02T05:30:49.985768Z",
+      "dataset_id": "kits23",
+      "dataset_sha256": "8ae4d0795db156e759979ea3801ed077d8ff168284dca9bba27177a7d062f00e",
+      "git_sha": "25e43aa12e183c0a15b5807e5d92cf92b0073750",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__checkpoint_final.pth": "3489323a4b759506ab46b489eb78b72142f2143aea6e6d828604d754bd7a9270",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__dataset.json": "e804e08ad8912e3a6f541741c8c78799d75acbd3f4f3f18ff5f211bbd3da961a",
+        "Dataset298_TotalSegmentator_total_6mm_1559subj__plans.json": "bfd9ab6cfc0e094ced3aff7d7ad23e00e4d50376110b9fdfce0fbca5564c8ca8",
+        "Dataset789_kidney_cyst_501subj__checkpoint_final.pth": "3448f04c8617cb869462c962013fa13dd443d5f15715e2765b7c62c0c6132592",
+        "Dataset789_kidney_cyst_501subj__dataset.json": "6a68b458701287277fa8d795ecc5bdc034f917ca3b7f3b99e094d2307d105cd0",
+        "Dataset789_kidney_cyst_501subj__plans.json": "4d1097c50f115fbfe8c4c47e8f9f235e0a20381b9e28a5806d51ea7a6f346cd8"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "expert_segmentation",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "known"
+  },
+  "report": {
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124",
+    "dice_ci_high": 0.46725412061620214,
+    "dice_ci_low": 0.38390801238642075,
+    "dice_mean": 0.4254234217923925,
+    "dice_median": 0.43662374821173106,
+    "n_both_empty": 0,
+    "n_cases": 241,
+    "n_patients": 241
+  }
+}

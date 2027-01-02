@@ -2,7 +2,8 @@
 
 O falso (escrito em ``tmp_path``, nunca distribuído) lê o FLAIR, "segmenta" por
 limiar e grava a máscara + JSON lateral como o filho real. Testa o que é do
-adaptador: abstenção sem T1w/FLAIR, portão "sem crânio", ambiente sem rede,
+adaptador: abstenção sem T1w/FLAIR, portão "sem crânio" (inclusive a face caudal
+liberada pela afim até uma área anatômica máxima), ambiente sem rede,
 conferência de versão/modo/grade/binariedade e o volume em mL na grade do FLAIR.
 """
 
@@ -22,7 +23,9 @@ from radiologyai.analysis.adapters.ct_totalseg import DEAD_PROXY
 from radiologyai.analysis.adapters.mr_lstai import (
     VOLUME_KEY,
     LSTAIAdapter,
+    LSTAIConfig,
     LSTAIRunError,
+    caudal_face,
     device_arg,
     looks_skull_stripped,
 )
@@ -224,6 +227,139 @@ class TestApplicability:
         assert not looks_skull_stripped(_image(_brain(border=True), "t1"), 2500.0)[0]
         assert not looks_skull_stripped(_image(_brain(), "t1"), 10.0)[0]  # grande demais
         assert not looks_skull_stripped(_image(np.zeros(SHAPE), "t1"), 2500.0)[0]
+
+
+# --------------------------------------------------------------------------- face caudal
+CAUDAL = {"caudal_face_max_cm2": 30.0, "axis_min_abs_cos": 0.9}  # valores do manifesto
+
+
+def _oriented(pixels: np.ndarray, aff: np.ndarray | None, sp=SP) -> ImageData:
+    return ImageData(
+        pixels=pixels.astype(np.float32),
+        kind=ImageKind.VOLUME,
+        modality=Modality.MR,
+        meta=meta(patient_age_years=40.0, sequence_role="t1"),
+        spacing_mm=sp,
+        affine_lps=aff,
+        value_range=(0.0, 4095.0),
+    )
+
+
+def _brainstem_exit(vol: np.ndarray | None = None) -> np.ndarray:
+    """Encéfalo sem crânio cujo "tronco" (10 x 10 mm = 1 cm²) sai pela fatia 0."""
+    vol = _brain() if vol is None else vol
+    vol[0:5, 25:35, 20:30] = 200.0
+    return vol
+
+
+class TestCaudalFace:
+    def test_manifest_pins_anatomical_thresholds(self):
+        cfg = LSTAIConfig.model_validate(_manifest().config)
+        assert cfg.stripped_max_nonzero_ml == 2500.0
+        assert cfg.stripped_caudal_face_max_cm2 == CAUDAL["caudal_face_max_cm2"]
+        assert cfg.stripped_axis_min_abs_cos == CAUDAL["axis_min_abs_cos"]
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("stripped_caudal_face_max_cm2", 80.0),  # secção de pescoço: nunca liberada
+            ("stripped_caudal_face_max_cm2", -1.0),
+            ("stripped_axis_min_abs_cos", 0.7),  # <= 1/sqrt(2): dois eixos candidatos
+            ("stripped_axis_min_abs_cos", 1.1),
+        ],
+    )
+    def test_config_rejects_out_of_anatomy_thresholds(self, field, value):
+        raw = {**_manifest().config, field: value}
+        with pytest.raises(ValueError, match=field):
+            LSTAIConfig.model_validate(raw)
+
+    def test_caudal_face_read_from_affine_not_axis_order(self):
+        assert caudal_face(_oriented(_brain(), affine(SP)), 0.9) == (0, 0)
+        flipped = affine(SP)
+        flipped[2, 2] = -1.0  # índice de corte cresce para baixo: caudal é a última fatia
+        assert caudal_face(_oriented(_brain(), flipped), 0.9) == (0, -1)
+        permuted = np.zeros((4, 4))
+        permuted[3, 3] = 1.0
+        permuted[:3, 0] = (0.0, 0.0, 1.0)  # coluna (eixo de pixels 2) vai para S
+        permuted[:3, 1] = (1.0, 0.0, 0.0)
+        permuted[:3, 2] = (0.0, 1.0, 0.0)
+        assert caudal_face(_oriented(_brain(), permuted), 0.9) == (2, 0)
+
+    def test_stripped_brain_with_caudal_exit_passes(self):
+        ok, vol, why = looks_skull_stripped(
+            _oriented(_brainstem_exit(), affine(SP)), 2500.0, **CAUDAL
+        )
+        assert ok, why
+        assert vol > 0
+
+    def test_default_call_stays_strict(self):
+        img = _oriented(_brainstem_exit(), affine(SP))
+        assert not looks_skull_stripped(img, 2500.0)[0]
+
+    def test_same_signal_on_superior_face_fails(self):
+        flipped = affine(SP)
+        flipped[2, 2] = -1.0  # agora a fatia 0 é a SUPERIOR
+        ok, _, why = looks_skull_stripped(_oriented(_brainstem_exit(), flipped), 2500.0, **CAUDAL)
+        assert not ok
+        assert "não é a caudal" in why
+
+    @pytest.mark.parametrize(
+        "face",
+        [
+            (slice(None), 0, slice(None)),
+            (slice(None), -1, slice(None)),
+            (slice(None), slice(None), 0),
+            (slice(None), slice(None), -1),
+            (-1, slice(None), slice(None)),
+        ],
+    )
+    def test_signal_on_lateral_or_superior_face_fails(self, face):
+        vol = _brainstem_exit()
+        vol[face] = 10.0
+        ok, _, why = looks_skull_stripped(_oriented(vol, affine(SP)), 2500.0, **CAUDAL)
+        assert not ok
+        assert "não é a caudal" in why
+
+    def test_large_inferior_face_area_neck_fails(self):
+        vol = np.zeros((40, 120, 100), dtype=np.float32)
+        vol[0:30, 10:110, 10:90] = 200.0  # face caudal com 100 x 80 mm = 80 cm² (pescoço)
+        ok, _, why = looks_skull_stripped(_oriented(vol, affine(SP)), 2500.0, **CAUDAL)
+        assert not ok
+        assert "face caudal" in why
+        small = np.zeros((40, 120, 100), dtype=np.float32)
+        small[0:30, 50:60, 40:50] = 200.0  # mesma grade, 1 cm² na face caudal
+        assert looks_skull_stripped(_oriented(small, affine(SP)), 2500.0, **CAUDAL)[0]
+
+    def test_caudal_area_uses_in_plane_spacing(self):
+        sp = (1.0, 2.0, 2.0)  # 100 voxels na face caudal = 400 mm² = 4 cm²
+        vol = _brainstem_exit()
+        assert looks_skull_stripped(
+            _oriented(vol, affine(sp), sp=sp), 2500.0, caudal_face_max_cm2=4.0
+        )[0]
+        assert not looks_skull_stripped(
+            _oriented(vol, affine(sp), sp=sp), 2500.0, caudal_face_max_cm2=3.9
+        )[0]
+
+    def test_unknown_orientation_stays_strict(self):
+        ok, _, why = looks_skull_stripped(_oriented(_brainstem_exit(), None), 2500.0, **CAUDAL)
+        assert not ok
+        assert "regra estrita" in why
+        oblique = np.eye(4)
+        c = s_ = np.sqrt(0.5)  # eixos da grade a 45 graus do craniocaudal
+        oblique[1:3, 1:3] = [[c, -s_], [s_, c]]
+        assert caudal_face(_oriented(_brain(), oblique), 0.9) is None
+        assert not looks_skull_stripped(_oriented(_brainstem_exit(), oblique), 2500.0, **CAUDAL)[0]
+
+    def test_volume_limit_still_applies_with_caudal_exit(self):
+        img = _oriented(_brainstem_exit(), affine(SP))
+        assert not looks_skull_stripped(img, 10.0, **CAUDAL)[0]
+
+    @pytest.mark.usefixtures("fake_runner")
+    def test_applicability_accepts_caudal_exit_with_manifest_config(self, tmp_path):
+        t1 = _image(_brainstem_exit(), "t1")
+        flair = _image(_brainstem_exit(_brain(True)), "flair")
+        rep = _adapter(tmp_path).applicability(_inputs(t1, flair))
+        assert rep.applicable, rep.reasons
 
 
 class TestLSTAIOffline:

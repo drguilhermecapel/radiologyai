@@ -248,6 +248,22 @@ DATASETS: dict[str, DatasetInfo] = {
             ),
         ),
         DatasetInfo("brats"),
+        DatasetInfo(
+            "lst-ai-inhouse-491",
+            note=(
+                "treino do LST-AI: 491 pares T1w + FLAIR de pacientes com EM/CIS de um único "
+                "centro (TUM, Philips Achieva 3 T; Wiltgen 2024, doi:10.1016/j.nicl.2024.103611); "
+                "não público, sem lista de casos"
+            ),
+        ),
+        DatasetInfo(
+            "mslesseg",
+            note=(
+                "MSLesSeg, 75 pacientes de EM e 115 exames (Hospital Garibaldi, Catânia; "
+                "figshare 27919209, CC BY 4.0; Guarnera 2025, doi:10.1038/s41597-025-05250-y); "
+                "não deriva de outro dataset"
+            ),
+        ),
         # --- mamografia
         DatasetInfo("cbis-ddsm", ("ddsm",), "subconjunto curado do DDSM"),
         DatasetInfo("ddsm"),

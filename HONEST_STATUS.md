@@ -12,7 +12,7 @@
 - **Todas as métricas de desempenho publicadas pela versão legada (v1) deste repositório foram
   fabricadas.** Não correspondiam a nenhuma medição.
 - **Medições com artefato no repositório:** as duas execuções de linha de base de 2026-09-12 em
-  `artifacts/eval/` e **259 registros medidos sob o protocolo pré-registrado** em
+  `artifacts/eval/` e **260 registros medidos sob o protocolo pré-registrado** em
   `evidence/measured/` (sondas do projeto, MedSAM2, mammoscreen e 82 registros dos modelos
   TorchXRayVision no NIH ChestX-ray14; lista completa, inclusive as reprovações, em "Medições sob
   o protocolo" abaixo). Os relatos de Colab de 2026-11-25 **não
@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **581 itens no plano, 259 registros medidos, 6 exclusões e 316 pendências**.
+O ledger contabiliza **600 itens no plano, 260 registros medidos, 6 exclusões e 334 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -137,6 +137,7 @@ A deduplicação por imagem não exclui radiografias diferentes da mesma pessoa.
 | Derrame pleural em TC / `totalseg-pleural-pericard-effusion` (`totalseg-pleural-pericard-effusion@plethora`) | PleThora sobre NSCLC-Radiomics (Maastro, TC de planejamento de radioterapia), externo; linhagem conferida contra as 600 TC de treino publicadas, sem correspondência; referência: máscara do revisor primário | segmentação: Dice médio 0,402 [0,339; 0,463], mediana 0,375, 78 pacientes (6 predições vazias e 1 TC recusada pelo carregador contam como 0) — `evidence/measured/plethora/totalseg-pleural-pericard-effusion/pleural_effusion.json` | **refuta** `ct.pleural_effusion` (Dice médio < 0,85). Análises descritivas, não pré-especificadas: o Dice cresce com o tamanho do derrame (mediana 0,14, 0,37 e 0,72 por tercil de volume da referência); contra o segundo revisor a média é 0,399; entre os dois revisores, 0,88. Teto da referência perto da barra; não há negativos verificados, então a detecção não foi medida |
 | Metástase hepática em TC / `totalseg-liver-lesions` (`totalseg-liver-lesions@crlm`) | Colorectal-Liver-Metastases (MSKCC, TC portal pré-operatória, 197 pacientes), externo com **vazamento conhecido** pela regra de linhagem fixada antes (22 TC do CRLM e 21 do MSD Task08 encontradas no treino do Dataset591); referência: segmentos de tumor do DICOM SEG, leitor único | segmentação: Dice médio 0,613 [0,577; 0,649], mediana 0,707, 197 pacientes (1 predição vazia conta como 0); análise conservadora da emenda de 01/01/2027, com as falhas de bancada refeitas (CRLM-CT-1082 e CRLM-CT-1135) contadas como 0: 0,606 — `evidence/measured/crlm/totalseg-liver-lesions/liver_lesion.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.focal_liver_lesion`; o trio fica em D. Análise secundária por lesão, sem julgamento: 428 de 525 lesões de referência com algum voxel previsto e 463 componentes previstos sem referência. Sem negativos, então especificidade não é avaliável |
 | Tumor hepático em TC / `totalseg-liver-vessels`, rótulo `liver_tumor` (`totalseg-liver-vessels@crlm`) | Colorectal-Liver-Metastases (MSKCC, TC portal pré-operatória, 197 pacientes com metástase de câncer colorretal), externo com **vazamento conhecido** declarado antes de medir (treino no MSD Task08, da mesma série de ressecções do MSKCC); referência: segmentos de tumor do DICOM SEG, leitor único | segmentação: Dice médio 0,727 [0,694; 0,755], mediana 0,799, 197 pacientes (3 predições vazias contam como 0); análise conservadora da emenda de 01/01/2027, com a falha de bancada refeita (CRLM-CT-1026) contada como 0: 0,723 — `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.focal_liver_lesion`; o trio fica em D. Análise secundária por lesão, sem julgamento: 392 de 525 lesões de referência com algum voxel previsto e 104 componentes previstos sem referência. Sem negativos, então especificidade não é avaliável |
+| Cisto renal em TC / `totalseg-kidney-cysts` (`totalseg-kidney-cysts@kits23`) | KiTS23, treino público (M Health Fairview, TC pré-operatória de 489 pacientes com massa renal suspeita; população julgada: os 241 com cisto ≥ 0,1 mL na referência), externo com **vazamento conhecido** pela regra de linhagem fixada antes (122 TC do KiTS23 casam com TC de treino, 43 delas com alguma das 501 TC do Dataset789); referência: rótulo de cisto do KiTS23, delineação única com revisão especialista | segmentação: Dice médio 0,425 [0,384; 0,467], mediana 0,437, 241 pacientes (17 predições vazias e 3 TC mortas por memória com a fila sozinha contam como 0); análise conservadora da emenda de 01/01/2027, com as falhas de bancada refeitas (case_00114 e case_00115) contadas como 0: 0,422 — `evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.kidney_cyst`; o trio fica em D. Secundárias pré-especificadas, sem julgamento: Dice médio 0,232, 0,393 e 0,654 por tercil de volume de cisto; 0,392 nos casos 0-299 e 0,473 nos demais; 549 de 889 cistos de referência com algum voxel previsto; 348 componentes previstos sem referência na população, 197 dentro do rótulo de tumor. Detecção descritiva por paciente (≥ 0,1 mL; erro e abstenção contam como erro): sensibilidade 218/241 (0,905), especificidade 96/241 (0,398) contra os sem cisto rotulado; sem os voxels dentro do tumor, 211/241 (0,876) e 169/241 (0,701). Os negativos não têm leitura independente de ausência de cisto |
 | Fratura / `xr-probe-fracture` | GRAZPEDWRI-DX (punho pediátrico), externo, treino sem sobreposição, seleção `known` | AUROC 0,690 [0,633; 0,743], n=632 imagens — `evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json` | **refuta** a condição pela regra do protocolo (reprovação externa sem vazamento pelo treino; o reuso na seleção não anula uma reprovação) |
 | Lesão mamária maligna / `us-probe-breast-malignancy` | BrEaST-Lesions-USG (Polônia), externo, `possible` | AUROC 0,820 [0,740; 0,893], n=126 — `evidence/measured/breast-lesions-usg/us-probe-breast-malignancy/breast_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
 | Lesão hepática maligna / `us-probe-liver-lesion-malignancy` | Zenodo 7272660, interno, `known` | AUROC 0,811 [0,609; 0,848], n=362 — `evidence/measured/liver-lesion-us-7272660/us-probe-liver-lesion-malignancy/liver_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
@@ -300,7 +301,8 @@ conferido pela revisão adversarial, sem artefato versionado). A cardiomegalia �
 `nih` 0,825 / 0,825 / 0,826 (amostra completa / calibração / teste). O Open-i não publica id de paciente: divisão e bootstrap
 são agrupados por laudo, e um paciente com mais de um laudo pode cair nas duas metades, o que
 tende a otimizar a estimativa. Itens pré-especificados (`scripts/xrv_nih_evidence.py plan
---datasets openi-frontal`) e commitados antes da inferência.
+--datasets openi-frontal`) e commitados antes da inferência. Outros 17 itens, de `xrv-resnet50-res512-all` e
+`xrv-densenet121-res224-rsna`, foram pré-registrados em 02/01/2027 e seguem pendentes, sem métrica.
 
 Como ler:
 
@@ -574,11 +576,11 @@ medidos.
   exclusão foi decidida, o resultado da v2 no mesmo conjunto já era conhecido.
   [Datasheet TBX11K](docs/datasheets/tbx11k.md)
 - **Medidos em 01/01/2027** os itens `totalseg-liver-lesions@crlm` e `totalseg-liver-vessels@crlm` (tabela de reprovados acima).
-- **Pré-especificados, em inferência** dois itens públicos de TC:
+- **Medido em 02/01/2027** o item `totalseg-kidney-cysts@kits23` (tabela de reprovados acima;
+  [Datasheet KiTS23](docs/datasheets/kits23.md)).
+- **Pré-especificado, em inferência** o item público de TC
   `totalseg-lung-nodules@lndb` (detecção de nódulo pulmonar por paciente; referência sem
-  consenso entre leitores; vazamento possível, teto C; [Datasheet LNDb](docs/datasheets/lndb.md))
-  e `totalseg-kidney-cysts@kits23` (segmentação de cistos renais; detecção não julgada porque os
-  negativos não foram verificados; [Datasheet KiTS23](docs/datasheets/kits23.md)).
+  consenso entre leitores; vazamento possível, teto C; [Datasheet LNDb](docs/datasheets/lndb.md)).
 - **Pré-especificado em 01/01/2027, aguardando predição** o item público de RX
   `xrv-pspnet-chestxdet@mendeley-heart` (concordância do índice cardiotorácico contra máscaras
   de três radiologistas; procedência fraca e sem DICOM, então só a concordância é julgada, não o
@@ -587,6 +589,35 @@ medidos.
   `ct-biomarkers@amos-ct#splenomegaly` (concordância do volume esplênico contra a máscara de
   referência em 290 TC do AMOS; referência semiautomática revisada por radiologistas; linhagem
   contra o TotalSegmentator v3 a conferir por imagem; [Datasheet AMOS](docs/datasheets/amos-ct.md)).
+- **Pré-especificado em 02/01/2027, por emenda ao lote do AMOS e antes de qualquer predição,** o item
+  `ct-biomarkers@amos-ct#hepatomegaly` (concordância do volume hepático contra a máscara de
+  referência em 277 TC do AMOS; medida pura, sem limiar; mesma passada de predição e mesma
+  linhagem do baço; [Datasheet AMOS](docs/datasheets/amos-ct.md#emenda-de-02012027-volume-hepático-antes-de-qualquer-predição)).
+- **Pré-especificado em 02/01/2027, aguardando o modelo** o item público de RM
+  `lst-ai@mslesseg#lesion` (concordância do volume de lesão de substância branca contra a máscara
+  manual em 75 pacientes do MSLesSeg, primeiro exame de cada um; só medida, sem limiar). O `lst-ai`
+  ainda está `planned`. O portão "sem crânio" foi emendado pela anatomia no mesmo dia, antes de
+  qualquer predição: a face caudal do volume pode ter até 30 cm² de sinal (tronco e cerebelo
+  inferior). Com os limiares fixados antes da recontagem, ele ainda reprova 44 dos 75 pacientes
+  pela entrada (antes, 67), então o item reprova por abstenção pelas regras do protocolo
+  ([Datasheet MSLesSeg](docs/datasheets/mslesseg.md)).
+- **Pré-registrados em 02/01/2027, aguardando inferência** 17 itens públicos de RX de tórax no
+  Open-i para dois classificadores TorchXRayVision ainda sem medição: `xrv-resnet50-res512-all`
+  (15 rótulos; entrada 512x512) e `xrv-densenet121-res224-rsna` (pneumonia e opacidade pulmonar).
+  Mesmos rótulos MeSH automáticos, população e agrupamento por laudo dos seis densenet121, mas
+  fixados depois de os resultados desses seis no Open-i serem conhecidos (ressalva no plano).
+  Treino declarado sem o Open-i (pc-nih-rsna-siim-vin; RSNA sobre imagens do NIH): vazamento
+  esperado `none` pela tabela de linhagem, diferente do densenet121 `all`, que treinou no Open-i.
+  O manifesto do ResNet50 passou a usar a chave `siim-acr-pneumothorax` da tabela (antes
+  `siim-pneumothorax`, sem linhagem declarada). Não há predição destes pesos no Open-i no cache
+  de avaliação (`eval-preds`).
+
+<details>
+<summary>Ids pré-registrados no Open-i (17)</summary>
+
+- `openi-frontal` (17): `xrv-resnet50-res512-all@openi-frontal#atelectasis`, `xrv-resnet50-res512-all@openi-frontal#cardiomegaly`, `xrv-resnet50-res512-all@openi-frontal#emphysema`, `xrv-resnet50-res512-all@openi-frontal#fibrosis`, `xrv-resnet50-res512-all@openi-frontal#fracture`, `xrv-resnet50-res512-all@openi-frontal#hernia`, `xrv-resnet50-res512-all@openi-frontal#infiltration`, `xrv-resnet50-res512-all@openi-frontal#lung_opacity`, `xrv-resnet50-res512-all@openi-frontal#mass`, `xrv-resnet50-res512-all@openi-frontal#nodule`, `xrv-resnet50-res512-all@openi-frontal#pleural_effusion`, `xrv-resnet50-res512-all@openi-frontal#pleural_thickening`, `xrv-resnet50-res512-all@openi-frontal#pneumonia`, `xrv-resnet50-res512-all@openi-frontal#pneumothorax`, `xrv-resnet50-res512-all@openi-frontal#pulmonary_edema`, `xrv-densenet121-res224-rsna@openi-frontal#lung_opacity`, `xrv-densenet121-res224-rsna@openi-frontal#pneumonia`
+
+</details>
 
 ### Níveis: o que `levels.json` diz hoje
 
@@ -597,13 +628,13 @@ manifesto que cobre os pesos medidos):
 <!-- kpi-levels:inicio (gerado de src/radiologyai/catalog/levels.json) -->
 | Modalidade (prefixo) | A | B | C | D | Refutadas |
 |---|---:|---:|---:|---:|---:|
-| `ct` | 0 | 0 | 0 | 3 | 2 |
+| `ct` | 0 | 0 | 0 | 4 | 2 |
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 1 | 0 | 0 | 1 | 1 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 3 | 0 | 2 | 27 | 19 |
+| **Todas** | 3 | 0 | 2 | 28 | 19 |
 <!-- kpi-levels:fim -->
 
 O catálogo tem 63 condições; 30 têm entrada de modelo distribuído em `levels.json`. Os ids de

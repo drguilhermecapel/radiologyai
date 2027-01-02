@@ -91,3 +91,40 @@ def test_evidence_frame_abstentions_are_nan_and_only_eligible():
     assert list(frame.abstention.iloc[1:]) == ["acquisition", "RuntimeError: x", "sem linha"]
     assert frame.ref_above_threshold.tolist() == [True, False, False, False]
     assert frame.pred_above_threshold.iloc[0]
+
+
+def test_liver_fields_use_label_6_and_union_covers_both_populations():
+    affine = np.eye(4)
+    arr = np.zeros((10, 10, 10), dtype=np.uint8)
+    arr[2:6, 2:6, 2:6] = 6
+    arr[7, 7, 7] = 1
+    lv = mod.liver_fields(arr, affine)
+    assert lv == {"liver_status": "eligible", "liver_voxels": 64, "liver_volume_ml": 0.064}
+    rows = [
+        {"case_id": "a", "status": "eligible", "liver_status": "truncated"},
+        {"case_id": "b", "status": "truncated", "liver_status": "eligible"},
+        {"case_id": "c", "status": "empty", "liver_status": "truncated"},
+    ]
+    assert mod.union_cases(rows) == ["a", "b"]
+
+
+def test_liver_evidence_frame_upstream_and_liver_abstentions_are_nan():
+    ref_rows = [
+        {"case_id": "a", "split": "Tr", "liver_status": "eligible", "liver_volume_ml": 1500.0},
+        {"case_id": "b", "split": "Tr", "liver_status": "eligible", "liver_volume_ml": 1400.0},
+        {"case_id": "c", "split": "Va", "liver_status": "eligible", "liver_volume_ml": 1300.0},
+        {"case_id": "d", "split": "Va", "liver_status": "eligible", "liver_volume_ml": 1200.0},
+        {"case_id": "e", "split": "Va", "liver_status": "truncated", "liver_volume_ml": 900.0},
+    ]
+    preds = {
+        # baço abstido não afeta o fígado
+        "a": {"liver_volume_ml": 1490.0, "abstention": "acquisition", "liver_abstention": None},
+        "b": {"liver_volume_ml": None, "liver_abstention": "acquisition"},
+        "c": {"abstention": "upstream:input"},
+    }
+    frame = mod.liver_evidence_frame(ref_rows, preds)
+    assert list(frame.patient_id) == ["a", "b", "c", "d"]
+    assert frame.y_pred.iloc[0] == 1490.0
+    assert all(math.isnan(v) for v in frame.y_pred.iloc[1:])
+    assert list(frame.abstention.iloc[1:]) == ["acquisition", "upstream:input", "sem linha"]
+    assert "pred_above_threshold" not in frame.columns

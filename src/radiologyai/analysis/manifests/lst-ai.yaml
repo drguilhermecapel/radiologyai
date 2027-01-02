@@ -66,7 +66,10 @@ limitations:
   coortes de EM; evidence-ct-mr §7.2).
 - 'Só o modo --segment_only --stripped: T1w e FLAIR precisam chegar JÁ sem crânio (ex.: MSLesSeg, FSL
   BET). Sem HD-BET e sem FastSurfer; não há anotação por região (periventricular, justacortical...).
-  Entrada que não parece sem crânio (portão de engenharia, não validado) leva à abstenção.'
+  Entrada que não parece sem crânio (portão de engenharia, não validado) leva à abstenção: cinco faces
+  do volume em zero, a face caudal (pela afim) com no máximo 30 cm² de sinal (tronco e cerebelo inferior
+  saindo do campo; pescoço adulto tem 80 a 140 cm²) e volume não nulo <= 2500 mL; orientação incerta
+  => seis faces em zero.'
 - 'Treino: 491 pares T1w + FLAIR de um único centro (TUM, Philips Achieva 3 T, pacientes com EM/CIS);
   desempenho em 1,5 T, outros fabricantes ou outras doenças de substância branca não é conhecido.'
 - O registro ao MNI usa greedy, que não é determinístico de execução para execução (README do LST-AI);
@@ -103,4 +106,13 @@ config:
   threads: 2
   timeout_s: 5400
   min_slices: 32
+  # Portão "sem crânio" (heurística de engenharia, não validada; limiares pela anatomia,
+  # não ajustados a dados; emenda de 02/01/2027, fixada antes de recontar o MSLesSeg):
+  # volume intracraniano adulto ~1100-1900 mL (cabeça inteira > 3000 mL) => 2500 mL mantido;
+  # face caudal pode ter tronco + cerebelo inferior: forame magno ~8 cm², cerebelo inferior
+  # com tronco ~8 x 4,5 cm (~28 cm²), pescoço adulto 80-140 cm² => 30 cm²; as outras cinco
+  # faces em zero; face caudal só reconhecida com eixo da grade a |cos| >= 0,9 (~26 graus)
+  # do craniocaudal, senão regra estrita (seis faces em zero).
   stripped_max_nonzero_ml: 2500.0
+  stripped_caudal_face_max_cm2: 30.0
+  stripped_axis_min_abs_cos: 0.9

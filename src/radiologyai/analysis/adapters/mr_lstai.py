@@ -25,7 +25,10 @@ Garantias (REQ-130, REQ-131, REQ-132), como no adaptador do TotalSegmentator:
 * versão: ``lst-ai`` instalado deve ser exatamente ``config.package_version``;
 * geometria: a máscara devolvida deve ter a grade e a afim do FLAIR de entrada;
 * abstenção explícita quando falta T1w ou FLAIR, quando falta geometria ou
-  quando alguma das duas entradas não parece sem crânio.
+  quando alguma das duas entradas não parece sem crânio (cinco faces do volume em
+  zero; a face caudal, identificada pela afim, pode ter sinal de tronco e cerebelo
+  inferior até uma área anatômica máxima; emenda de 02/01/2027, ver
+  :func:`looks_skull_stripped`).
 """
 
 from __future__ import annotations
@@ -69,6 +72,7 @@ __all__ = [
     "LSTAIAdapter",
     "LSTAIConfig",
     "LSTAIRunError",
+    "caudal_face",
     "device_arg",
     "looks_skull_stripped",
 ]
@@ -98,11 +102,21 @@ class LSTAIConfig(BaseModel):
     threads: int = Field(default=1, ge=1)
     timeout_s: int = Field(default=3600, ge=10)
     min_slices: int = Field(default=32, ge=2)
-    # Portão de engenharia "sem crânio" (não validado; não ajustado a dados):
-    # fora do encéfalo a imagem é zero exato, as seis faces do volume são zero
-    # e o volume não nulo cabe num encéfalo (cabeça com crânio e couro cabeludo
-    # passa bem disso).
+    # Portão de engenharia "sem crânio" (não validado; limiares fixados pela
+    # anatomia, não ajustados a dados; ver ``looks_skull_stripped``):
+    # * volume não nulo <= ``stripped_max_nonzero_ml`` (volume intracraniano adulto
+    #   fica abaixo de ~2000 mL; cabeça inteira com crânio e couro cabeludo passa
+    #   bem de 3000 mL);
+    # * cinco faces do volume em zero exato; a face CAUDAL pode ter sinal (tronco
+    #   encefálico e cerebelo inferior saindo do campo) até
+    #   ``stripped_caudal_face_max_cm2``, que precisa ficar bem abaixo da secção do
+    #   pescoço adulto (~80 cm² ou mais);
+    # * a face caudal só é reconhecida quando um eixo da grade está alinhado ao eixo
+    #   craniocaudal com |cos| >= ``stripped_axis_min_abs_cos`` (>= 1/sqrt(2) garante
+    #   no máximo um eixo); sem isso, regra estrita (seis faces em zero).
     stripped_max_nonzero_ml: float = Field(default=2500.0, gt=0)
+    stripped_caudal_face_max_cm2: float = Field(default=30.0, ge=0.0, le=60.0)
+    stripped_axis_min_abs_cos: float = Field(default=0.9, ge=0.7072, le=1.0)
 
     @field_validator("bundle_files")
     @classmethod
@@ -126,11 +140,80 @@ def device_arg(device: str) -> str:
     return "cpu"
 
 
-def looks_skull_stripped(image: ImageData, max_nonzero_ml: float) -> tuple[bool, float, str]:
-    """Heurística de engenharia: a imagem parece já sem crânio?
+def caudal_face(image: ImageData, min_abs_cos: float) -> tuple[int, int] | None:
+    """Face caudal (inferior) do volume: ``(eixo de pixels, 0 ou -1)``; ``None`` se incerta.
 
-    Devolve ``(ok, volume_não_nulo_mL, motivo)``. Exige faces do volume em zero
-    exato e volume não nulo <= ``max_nonzero_ml``.
+    Usa ``affine_lps``, que leva ``(x=coluna, y=linha, z=corte)`` a LPS: o eixo de
+    pixels ``k`` de ``pixels`` ``(Z, Y, X)`` corresponde à coluna ``2 - k`` da afim, e
+    a terceira componente (S, +superior) dessa coluna normalizada é o cosseno do eixo
+    com a direção craniocaudal. A ordem dos eixos nunca é presumida: só um eixo com
+    ``|cos| >= min_abs_cos`` (e um único) define a face caudal; a ponta de menor S é
+    o índice 0 se o cosseno for positivo e -1 se for negativo. Sem afim, com afim
+    degenerada ou com aquisição oblíqua demais, devolve ``None`` (o chamador mantém a
+    regra estrita).
+    """
+    import numpy as np
+
+    aff = image.affine_lps
+    if aff is None or image.pixels.ndim != 3:
+        return None
+    cos_s: list[float] = []
+    for axis in range(3):
+        col = np.asarray(aff[:3, 2 - axis], dtype=np.float64)
+        norm = float(np.linalg.norm(col))
+        if not np.isfinite(norm) or norm <= 0.0:
+            return None
+        cos_s.append(float(col[2]) / norm)
+    aligned = [axis for axis in range(3) if abs(cos_s[axis]) >= min_abs_cos]
+    if len(aligned) != 1:
+        return None
+    axis = aligned[0]
+    return axis, (0 if cos_s[axis] > 0 else -1)
+
+
+def looks_skull_stripped(
+    image: ImageData,
+    max_nonzero_ml: float,
+    *,
+    caudal_face_max_cm2: float = 0.0,
+    axis_min_abs_cos: float = 0.9,
+) -> tuple[bool, float, str]:
+    """Heurística de engenharia (não validada): a imagem parece já sem crânio?
+
+    Devolve ``(ok, volume_não_nulo_mL, motivo)``. Regras, todas fixadas pela anatomia
+    antes de qualquer contagem em dados externos:
+
+    * **Faces.** Numa imagem sem crânio o fundo é zero exato; uma cabeça com crânio,
+      couro cabeludo e pescoço deixa sinal nas faces laterais, anterior, posterior e
+      superior. Cinco faces precisam estar em zero. A face CAUDAL (identificada pela
+      afim, ver :func:`caudal_face`) pode ter sinal, porque o encéfalo não termina no
+      crânio: o tronco encefálico continua como bulbo e medula pelo forame magno, e um
+      campo de visão (ou o recorte de um espaço padrão, como o MNI152) que pare acima
+      dele corta tronco e cerebelo inferior com o encéfalo legitimamente sem crânio.
+    * **Área na face caudal** ``<= caudal_face_max_cm2`` (manifesto: 30 cm²). O forame
+      magno adulto tem cerca de 3,5 x 3 cm (área em torno de 8 cm²): no nível dele só
+      passam bulbo e tonsilas cerebelares (bulbo com 1,5 a 2,5 cm² de secção). Acima,
+      o cerebelo inferior com o tronco cabe numa elipse de cerca de 8 x 4,5 cm (o
+      diâmetro transverso máximo do cerebelo adulto fica perto de 10 cm e o
+      anteroposterior perto de 5 a 6 cm, no plano mais largo), isto é, perto de
+      28 cm². Já o pescoço adulto (circunferência de 32 a 42 cm) tem secção de 80 a
+      140 cm², e um corte axial da cabeça com crânio na base do crânio passa disso:
+      30 cm² fica abaixo de 40% do menor pescoço. Um corte caudal acima do cerebelo,
+      no cérebro (secção axial de muitas dezenas de cm²), também reprova, o que é
+      desejado: encéfalo truncado não é entrada prevista. A área é a da face na grade
+      (voxels x produto dos dois espaçamentos do plano), que superestima a secção
+      axial num eixo inclinado (conservador).
+    * **Orientação incerta => regra estrita.** Sem afim, afim degenerada, eixo
+      craniocaudal a mais de ~26 graus de qualquer eixo da grade (``|cos| <
+      axis_min_abs_cos``, manifesto 0,9) ou ``caudal_face_max_cm2 == 0``: as seis
+      faces precisam estar em zero (abstenção).
+    * **Volume não nulo** ``<= max_nonzero_ml`` (manifesto: 2500 mL). O volume
+      intracraniano total adulto fica em torno de 1100 a 1900 mL (mulheres em média
+      perto de 1300 a 1450 mL, homens perto de 1500 a 1700 mL), e a máscara de uma
+      retirada de crânio (encéfalo e parte do líquor) não passa dele; uma cabeça
+      inteira com crânio, couro cabeludo e face passa de 3000 mL. 2500 mL deixa
+      margem acima do maior crânio adulto plausível e abaixo da cabeça inteira; não
+      foi mudado por esta emenda.
     """
     import numpy as np
 
@@ -138,11 +221,37 @@ def looks_skull_stripped(image: ImageData, max_nonzero_ml: float) -> tuple[bool,
 
     px = image.pixels
     assert image.spacing_mm is not None
+    spacing = tuple(float(s) for s in image.spacing_mm)
     nonzero = px != 0
     volume = round(float(nonzero.sum()) * voxel_volume_ml(image.spacing_mm), 1)
-    faces = (px[0], px[-1], px[:, 0], px[:, -1], px[:, :, 0], px[:, :, -1])
-    if any(bool(np.any(face != 0)) for face in faces):
-        return False, volume, "há sinal nas bordas do volume (fundo não zerado)"
+    caudal = (
+        caudal_face(image, axis_min_abs_cos)
+        if caudal_face_max_cm2 > 0 and px.ndim == 3 and len(spacing) == 3
+        else None
+    )
+    for axis in range(px.ndim):
+        for end in (0, -1):
+            face = np.take(nonzero, end, axis=axis)
+            if not bool(face.any()):
+                continue
+            if caudal is None:
+                why = (
+                    "há sinal nas bordas do volume (fundo não zerado; orientação não "
+                    "reconhecida ou face caudal não liberada: regra estrita)"
+                )
+                return False, volume, why
+            if (axis, end) != caudal:
+                why = "há sinal numa face do volume que não é a caudal (fundo não zerado)"
+                return False, volume, why
+            in_plane = [spacing[k] for k in range(3) if k != axis]
+            area_cm2 = float(face.sum()) * in_plane[0] * in_plane[1] / 100.0
+            if area_cm2 > caudal_face_max_cm2:
+                why = (
+                    f"área não nula na face caudal ({area_cm2:.1f} cm²) acima de "
+                    f"{caudal_face_max_cm2:g} cm² (tronco e cerebelo inferior): pescoço, "
+                    "tecido extracerebral ou encéfalo truncado"
+                )
+                return False, volume, why
     if volume > max_nonzero_ml:
         return False, volume, "volume não nulo grande demais para um encéfalo sem crânio"
     if volume <= 0:
@@ -240,7 +349,12 @@ class LSTAIAdapter(ModelAdapter):
             if not ok_n:
                 reasons.append(AbstentionReason.INPUT)
                 continue
-            ok, volume, why = looks_skull_stripped(image, self.config.stripped_max_nonzero_ml)
+            ok, volume, why = looks_skull_stripped(
+                image,
+                self.config.stripped_max_nonzero_ml,
+                caudal_face_max_cm2=self.config.stripped_caudal_face_max_cm2,
+                axis_min_abs_cos=self.config.stripped_axis_min_abs_cos,
+            )
             checks.append(
                 QACheck(
                     name=f"skull_stripped[{role}]",

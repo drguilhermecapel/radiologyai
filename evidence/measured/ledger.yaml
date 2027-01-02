@@ -216,6 +216,42 @@ entries:
   - pré-especificado em 01/01/2027 antes de qualquer predição no AMOS; aguarda a predição (scripts/predict_ct_amos.py
     predict, depois das filas de TC em andamento) e a conferência de linhagem por imagem contra as TC
     do TotalSegmentator v3
+- job: ct-biomarkers@amos-ct#hepatomegaly
+  outcome: pendente
+  model_id: ct-biomarkers
+  dataset_id: amos-ct
+  label: hepatomegaly
+  condition_id: ct.hepatomegaly
+  endpoint: agreement
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027, por emenda ao lote do AMOS, antes de qualquer predição no AMOS; aguarda
+    a mesma passada de predição do volume esplênico (scripts/predict_ct_amos.py predict) e a conferência
+    de linhagem por imagem contra as TC do TotalSegmentator v3
+- job: lst-ai@mslesseg#lesion
+  outcome: pendente
+  model_id: lst-ai
+  dataset_id: mslesseg
+  label: lesion
+  condition_id: mr.white_matter_lesions
+  endpoint: agreement
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer predição no MSLesSeg; aguarda o lst-ai virar available
+    (execução real ponta a ponta fora do MSLesSeg, dentro do orçamento de memória) e, depois, a predição
+    (scripts/predict_mr_mslesseg.py predict). O portão "sem crânio" foi emendado em 02/01/2027 pela anatomia,
+    antes de qualquer predição (face caudal com até 30 cm² de sinal); pela recontagem só da entrada ainda
+    reprova 44 dos 75 pacientes, e o item reprova por abstenção pelas regras do protocolo
 - job: xrv-pspnet-chestxdet@mendeley-heart
   outcome: pendente
   model_id: xrv-pspnet-chestxdet
@@ -2714,6 +2750,295 @@ entries:
   - 'não elegível: pacientes positivos 27 < min_positive 30'
   - AUROC 0.6698 < auroc_min 0.8
   - limite inferior do IC da AUROC 0.6004 < auroc_ci_low_min 0.75
+- job: xrv-resnet50-res512-all@openi-frontal#atelectasis
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: atelectasis
+  condition_id: cxr.atelectasis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#cardiomegaly
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: cardiomegaly
+  condition_id: cxr.cardiomegaly
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#emphysema
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: emphysema
+  condition_id: cxr.emphysema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#fibrosis
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: fibrosis
+  condition_id: cxr.pulmonary_fibrosis
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#fracture
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: fracture
+  condition_id: cxr.fracture
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#hernia
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: hernia
+  condition_id: cxr.hernia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#infiltration
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: infiltration
+  condition_id: cxr.infiltration
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#lung_opacity
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#mass
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: mass
+  condition_id: cxr.lung_mass
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#nodule
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: nodule
+  condition_id: cxr.lung_nodule
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#pleural_effusion
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: pleural_effusion
+  condition_id: cxr.pleural_effusion
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#pleural_thickening
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: pleural_thickening
+  condition_id: cxr.pleural_thickening
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#pneumonia
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#pneumothorax
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: pneumothorax
+  condition_id: cxr.pneumothorax
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-resnet50-res512-all@openi-frontal#pulmonary_edema
+  outcome: pendente
+  model_id: xrv-resnet50-res512-all
+  dataset_id: openi
+  label: pulmonary_edema
+  condition_id: cxr.pulmonary_edema
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-densenet121-res224-rsna@openi-frontal#lung_opacity
+  outcome: pendente
+  model_id: xrv-densenet121-res224-rsna
+  dataset_id: openi
+  label: lung_opacity
+  condition_id: cxr.lung_opacity
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
+- job: xrv-densenet121-res224-rsna@openi-frontal#pneumonia
+  outcome: pendente
+  model_id: xrv-densenet121-res224-rsna
+  dataset_id: openi
+  label: pneumonia
+  condition_id: cxr.pneumonia
+  endpoint: discrimination
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i;
+    aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+    convert)'
 - job: mammoscreen@cmmd
   outcome: reprovado
   model_id: mammoscreen
@@ -2821,22 +3146,20 @@ entries:
   - pré-especificado em 30/12/2026 antes de qualquer inferência no LNDb; aguarda o download (24,3 GB,
     Zenodo 8348419), a conversão .mhd para NIfTI e a predição
 - job: totalseg-kidney-cysts@kits23
-  outcome: pendente
+  outcome: reprovado
   model_id: totalseg-kidney-cysts
   dataset_id: kits23
   label: kidney_cyst
   condition_id: ct.kidney_cyst
   endpoint: segmentation
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/kits23/totalseg-kidney-cysts/kidney_cyst.json
+  kind: measured_external
+  leakage: known
+  n_total: 241
+  n_positive: 241
   reasons:
-  - pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda a predição (scripts/predict_ct_kits23.py;
-    cada imagem é baixada na hora, conferida pelo sha256 do Hugging Face e apagada depois) e a conferência
-    de linhagem por imagem contra as TC do TotalSegmentator v3
+  - Dice médio 0.4254 < segmentation_dice_min 0.85
 - job: xrv-densenet121-pc@nih-cxr14-sample300
   outcome: excluido
   model_id: xrv-densenet121-pc

@@ -16,15 +16,15 @@ Subcomandos
 -----------
 ``select``      membros das TC rotuladas -> ``selection.csv`` (id, membros, tamanho, CRC).
 ``labels``      extrai os 300 rótulos de TC e o ``dataset.json``.
-``reference``   só o PADRÃO DE REFERÊNCIA: volume do baço, vazio, cortado pelo campo de visão.
+``reference``   só o PADRÃO DE REFERÊNCIA: volume do baço e do fígado, vazio, cortado pelo FOV.
                 Grava ``reference.json`` (fora do git). Imprime só contagens.
 ``predict``     para cada caso elegível: extrai a TC, roda ``totalseg-total-3mm`` e
-                ``ct-biomarkers`` pelo registro do produto, grava ``spleen_volume_ml`` e as
+                ``ct-biomarkers`` pelo registro do produto, grava baço, fígado e as
                 projeções da linhagem, apaga a TC. Retomável (uma linha por caso).
 ``smoke``       o mesmo caminho numa TC de ``imagesTs`` (sem rótulo, fora da população).
 ``lineage``     cada TC elegível contra as 1939 TC do TotalSegmentator v3 (critério do
                 PleThora/KiTS23; projeções do TS v3 reaproveitadas do cache do KiTS23).
-``evidence``    ``evidence.parquet`` com ``y_true`` (referência) e ``y_pred`` (produto).
+``evidence``    ``evidence.parquet`` (baço) e ``evidence_liver.parquet`` (fígado), y_true e y_pred.
                 Nenhuma métrica é calculada aqui.
 
 Regras PRÉ-ESPECIFICADAS (01/01/2027, antes de qualquer predição no AMOS)
@@ -42,6 +42,20 @@ Regras PRÉ-ESPECIFICADAS (01/01/2027, antes de qualquer predição no AMOS)
   (314,47 mL) entre referência e produto. Pela referência: 38 elegíveis acima e 252 abaixo.
 * Linhagem: qualquer TC elegível com min(NCC coronal, NCC sagital) >= 0,6 contra alguma
   das 1939 TC do TotalSegmentator v3 torna o vazamento do item conhecido (teto C).
+
+Emenda de 02/01/2027 (antes de qualquer predição no AMOS): volume hepático
+-------------------------------------------------------------------------
+* Segundo item, ``ct-biomarkers@amos-ct#hepatomegaly``: a mesma regra de população aplicada
+  ao fígado (rótulo 6). Contagem pela referência, sem modelo: 277 elegíveis, 0 com fígado
+  vazio e 23 com fígado cortado; 274 elegíveis também para o baço, 3 só para o fígado.
+* ``y_true`` = voxels do rótulo 6 x volume do voxel; ``y_pred`` = ``liver_volume_ml`` do
+  mesmo ``ct-biomarkers`` na mesma passada. Medida pura: nenhum limiar, nenhuma decisão.
+* A predição roda na união das duas populações; cada linha grava as duas medidas. A linhagem
+  confere a união e conta as correspondências separadamente por população (a regra de
+  vazamento de cada item olha só a sua população).
+* O diâmetro da aorta abdominal ficou fora: o produto delimita a região abdominal pelas
+  vértebras T12/L1 do próprio modelo e o AMOS não tem rótulo de vértebra, então a referência
+  não seria independente.
 """
 
 from __future__ import annotations
@@ -71,9 +85,12 @@ WEIGHTS = Path("/root/medai-cache/weights/registry")
 MODEL_ID = "ct-biomarkers"
 UPSTREAM_ID = "totalseg-total-3mm"
 MEASUREMENT = "spleen_volume_ml"
+LIVER_MEASUREMENT = "liver_volume_ml"
 SPLEEN = 1
+LIVER = 6
 THRESHOLD_ML = 314.47  # ponto de operação do manifesto (descritivo aqui)
 PLAN_COUNTS = {"eligible": 290, "empty": 2, "truncated": 8}
+PLAN_COUNTS_LIVER = {"eligible": 277, "empty": 0, "truncated": 23}  # emenda de 02/01/2027
 MAX_CT_ID = 500  # ids < 500 são TC no AMOS
 _MEMBER = re.compile(
     r"^amos22/(imagesTr|imagesVa|labelsTr|labelsVa|imagesTs)/amos_(\d{4})\.nii\.gz$"
@@ -210,22 +227,33 @@ def extract_labels() -> int:
 
 
 # --------------------------------------------------------------------------- referência
-def spleen_reference(arr: Any, affine: Any) -> dict[str, Any]:
-    """Volume (mL) e elegibilidade do baço de referência num rótulo AMOS."""
+def organ_reference(arr: Any, affine: Any, label: int) -> dict[str, Any]:
+    """Volume (mL) e elegibilidade de um órgão de referência num rótulo AMOS."""
     import numpy as np
 
     from radiologyai.analysis.biomarkers.geometry import touches_border
 
-    spleen = np.asarray(arr) == SPLEEN
-    voxels = int(spleen.sum())
+    organ = np.asarray(arr) == label
+    voxels = int(organ.sum())
     voxel_ml = float(abs(np.linalg.det(np.asarray(affine)[:3, :3]))) / 1000.0
     if voxels == 0:
         status = "empty"
-    elif touches_border(spleen):
+    elif touches_border(organ):
         status = "truncated"
     else:
         status = "eligible"
     return {"status": status, "voxels": voxels, "volume_ml": voxels * voxel_ml}
+
+
+def spleen_reference(arr: Any, affine: Any) -> dict[str, Any]:
+    """Volume (mL) e elegibilidade do baço de referência num rótulo AMOS."""
+    return organ_reference(arr, affine, SPLEEN)
+
+
+def liver_fields(arr: Any, affine: Any) -> dict[str, Any]:
+    """Campos ``liver_*`` da linha de referência (emenda de 02/01/2027)."""
+    ref = organ_reference(arr, affine, LIVER)
+    return {f"liver_{k}": v for k, v in ref.items()}
 
 
 def reference() -> Path:
@@ -234,13 +262,23 @@ def reference() -> Path:
     rows = []
     for sel in _selection():
         img = nib.load(str(label_path(sel)))
-        ref = spleen_reference(img.dataobj, img.affine)
-        rows.append({"case_id": sel["case_id"], "split": sel["split"], **ref})
+        arr = img.dataobj
+        ref = spleen_reference(arr, img.affine)
+        rows.append(
+            {
+                "case_id": sel["case_id"],
+                "split": sel["split"],
+                **ref,
+                **liver_fields(arr, img.affine),
+            }
+        )
     counts = {k: sum(r["status"] == k for r in rows) for k in PLAN_COUNTS}
+    liver_counts = {k: sum(r["liver_status"] == k for r in rows) for k in PLAN_COUNTS}
     eligible = [r for r in rows if r["status"] == "eligible"]
     summary = {
         "counts": counts,
-        "matches_plan": counts == PLAN_COUNTS,
+        "liver_counts": liver_counts,
+        "matches_plan": counts == PLAN_COUNTS and liver_counts == PLAN_COUNTS_LIVER,
         "eligible_at_or_above_threshold": sum(r["volume_ml"] >= THRESHOLD_ML for r in eligible),
         "eligible_below_threshold": sum(r["volume_ml"] < THRESHOLD_ML for r in eligible),
     }
@@ -337,10 +375,23 @@ def predict_one(case: str, image_path: Path, weights_dir: Path) -> dict[str, Any
         row[MEASUREMENT] = m.value
         row["abstention"] = None if m.abstention is None else str(m.abstention)
         row["note"] = m.note
+        lv = meas[LIVER_MEASUREMENT]
+        row[LIVER_MEASUREMENT] = lv.value
+        row["liver_abstention"] = None if lv.abstention is None else str(lv.abstention)
+        row["liver_note"] = lv.note
         row["warnings"] = " | ".join(out.warnings)
     finally:
         registry.unload_all()
     return row
+
+
+def union_cases(ref_rows: list[dict[str, Any]]) -> list[str]:
+    """Casos elegíveis para o baço ou para o fígado (a predição roda uma vez por caso)."""
+    return [
+        r["case_id"]
+        for r in ref_rows
+        if r["status"] == "eligible" or r.get("liver_status") == "eligible"
+    ]
 
 
 def pending(cases: list[str], rows_dir: Path) -> list[str]:
@@ -351,7 +402,7 @@ def predict(only: list[str], weights_dir: Path) -> None:
     ref = _reference()
     if not ref["summary"]["matches_plan"]:
         raise SystemExit(f"contagem {ref['summary']['counts']} difere do plano; emende antes")
-    eligible = [r["case_id"] for r in ref["rows"] if r["status"] == "eligible"]
+    eligible = union_cases(ref["rows"])
     if only:
         eligible = [c for c in eligible if c in set(only)]
     members = {s["case_id"]: s["image_member"] for s in _selection()}
@@ -408,7 +459,9 @@ def lineage() -> Path:
     kits._POOL.clear()
     kits._POOL.update(pool)
     ref = _reference()
-    eligible = [r["case_id"] for r in ref["rows"] if r["status"] == "eligible"]
+    eligible = union_cases(ref["rows"])
+    spleen_pop = {r["case_id"] for r in ref["rows"] if r["status"] == "eligible"}
+    liver_pop = {r["case_id"] for r in ref["rows"] if r.get("liver_status") == "eligible"}
     rows = []
     for case in eligible:
         row: dict[str, Any] = {"case_id": case}
@@ -427,6 +480,10 @@ def lineage() -> Path:
         "n_checked": len(checked),
         "n_errors": len(rows) - len(checked),
         "n_matches": sum(r["match"] for r in checked),
+        "n_matches_spleen_population": sum(
+            r["match"] for r in checked if r["case_id"] in spleen_pop
+        ),
+        "n_matches_liver_population": sum(r["match"] for r in checked if r["case_id"] in liver_pop),
         "positive_controls_passed": sum(
             r["positive_control_ncc"] >= shared.LINEAGE_NCC_MATCH for r in checked
         ),
@@ -469,6 +526,42 @@ def evidence_frame(ref_rows: list[dict[str, Any]], pred_rows: dict[str, dict[str
     return pd.DataFrame(out)
 
 
+def liver_evidence_frame(
+    ref_rows: list[dict[str, Any]], pred_rows: dict[str, dict[str, Any]]
+) -> Any:
+    """Item do fígado: uma linha por caso elegível; sem medida => ``y_pred`` NaN."""
+    import math
+
+    import pandas as pd
+
+    out = []
+    for r in ref_rows:
+        if r.get("liver_status") != "eligible":
+            continue
+        p = pred_rows.get(r["case_id"], {})
+        value = p.get(LIVER_MEASUREMENT)
+        upstream = str(p.get("abstention") or "").startswith("upstream:")
+        ok = (
+            value is not None
+            and not p.get("error")
+            and not p.get("liver_abstention")
+            and not upstream
+        )
+        reason = p.get("liver_abstention") or p.get("error")
+        if upstream:
+            reason = p.get("abstention")
+        out.append(
+            {
+                "patient_id": r["case_id"],
+                "split": r["split"],
+                "y_true": r["liver_volume_ml"],
+                "y_pred": float(value) if ok else math.nan,
+                "abstention": reason or (None if ok else "sem linha"),
+            }
+        )
+    return pd.DataFrame(out)
+
+
 def evidence() -> Path:
     ref = _reference()
     rows_dir = OUT / "rows"
@@ -478,7 +571,10 @@ def evidence() -> Path:
     frame = evidence_frame(ref["rows"], preds)
     path = OUT / "evidence.parquet"
     frame.to_parquet(path, index=False)
-    print(f"{len(frame)} casos; sem medida do produto: {int(frame['y_pred'].isna().sum())}")
+    print(f"baço: {len(frame)} casos; sem medida: {int(frame['y_pred'].isna().sum())}")
+    liver = liver_evidence_frame(ref["rows"], preds)
+    liver.to_parquet(OUT / "evidence_liver.parquet", index=False)
+    print(f"fígado: {len(liver)} casos; sem medida: {int(liver['y_pred'].isna().sum())}")
     return path
 
 
