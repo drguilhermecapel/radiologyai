@@ -167,3 +167,5 @@ Rodado com `scripts/predict_mr_waw_glioma.py select` e `reference`, sem modelo e
 Escrita antes de baixar as imagens e antes de qualquer predição. O manifesto `monai-brats` passou a `available` com os pesos já fixados no plano (sha256 `860ccb3f…41a750ae`). O adaptador se abstém sem as quatro sequências, fora de 1 mm, com grades diferentes ou quando uma sequência não parece sem crânio, pelo mesmo critério do `lst-ai` (até 2500 mL e face caudal até 30 cm²). Esses limiares foram fixados no manifesto antes de qualquer contato com as imagens, e abstenção vale Dice 0.
 
 O manifesto exige idade adulta, e NIfTI não traz idade. Sem esta emenda, todo caso se absteria por população não validada. A idade passa a vir da tabela clínica publicada (`1_0_clinical_molecular_data.csv`, coluna `age`). Os 152 elegíveis têm idade, e todos são adultos.
+
+Contagem só da entrada, em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede: dos 152 elegíveis, 140 passam e 12 se abstêm por pré-condição de aquisição. Esses 12 valem Dice 0 em cada sub-região em que estão na população. Nenhum limiar muda depois desta contagem.
