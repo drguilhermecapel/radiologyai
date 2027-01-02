@@ -9,11 +9,11 @@ Saídas em D têm visibilidade de pesquisa.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | RX | 23 | 23 | 23 | 2 | 0 | 2 | 19 | 16 |
 | TC | 15 | 13 | 4 | 0 | 0 | 0 | 4 | 2 |
-| RM | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| RM | 3 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | Mamografia | 2 | 2 | 2 | 1 | 0 | 0 | 1 | 1 |
 | Ultrassom | 3 | 3 | 3 | 0 | 0 | 0 | 3 | 0 |
 | Ecocardiografia | 17 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | **63** | **42** | **33** | 3 | 0 | 2 | 28 | 19 |
+| **Total** | **63** | **42** | **34** | 3 | 0 | 2 | 29 | 19 |
 
 ¹ Número de condições com ao menos um modelo distribuído no catálogo.
 
@@ -34,13 +34,13 @@ das predições, da referência e do protocolo.
 | `mimic-cxr` | 8 | 21 | 59 |
 | `mimic-cxr-test-radiologist` | 8 | 21 | 59 |
 | `rsna-pneumonia` | 1 | 4 | 6 |
+| `waw-glioma` | 1 | 3 | 3 |
 | `amos-ct` | 0 | 0 | 2 |
 | `crlm` | 0 | 0 | 1 |
 | `lndb` | 0 | 0 | 1 |
 | `mendeley-heart` | 0 | 0 | 1 |
 | `mslesseg` | 0 | 0 | 1 |
 | `rsna-screening-mammo` | 0 | 0 | 1 |
-| `waw-glioma` | 0 | 0 | 3 |
 
 ## Condições e saídas do modelo
 
@@ -71,7 +71,7 @@ Saídas planejadas aparecem como candidatas para a próxima onda.
 | `ct.pleural_effusion` | [`totalseg-pleural-pericard-effusion`](../../src/radiologyai/analysis/manifests/totalseg-pleural-pericard-effusion.yaml) · Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator) → `pleural_effusion` (D) | `plethora` · `expert_segmentation` |
 | `ct.pericardial_effusion` | [`totalseg-pleural-pericard-effusion`](../../src/radiologyai/analysis/manifests/totalseg-pleural-pericard-effusion.yaml) · Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator) → `pericardial_effusion` (D) | A mapear |
 | `ct.focal_liver_lesion` | [`totalseg-liver-lesions`](../../src/radiologyai/analysis/manifests/totalseg-liver-lesions.yaml) · Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator) → `liver_lesion` (D)<br>[`totalseg-liver-vessels`](../../src/radiologyai/analysis/manifests/totalseg-liver-vessels.yaml) · Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator) → `liver_tumor` (D) | A mapear |
-| `mr.glioma_segmentation` | Planejado · [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `ET`<br>Planejado · [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `TC`<br>Planejado · [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `WT` | A mapear |
+| `mr.glioma_segmentation` | [`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `ET` (D; só segmentação, sem achado)<br>[`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `TC` (D; só segmentação, sem achado)<br>[`monai-brats`](../../src/radiologyai/analysis/manifests/monai-brats.yaml) · Apache-2.0 (LICENSE do bundle) → `WT` (D; só segmentação, sem achado) | `waw-glioma` · `expert_segmentation` (pendente) |
 | `mr.white_matter_lesions` | Planejado · [`lst-ai`](../../src/radiologyai/analysis/manifests/lst-ai.yaml) · distribuídos com o pacote (licença MIT do repositório) → `lesion` | A mapear |
 | `mg.breast_cancer` | [`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `malignancy_left` (D)<br>[`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `malignancy_right` (D) | `cdd-cesm` · `other`<br>`cmmd` · `histopathology` |
 | `mg.breast_density` | [`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `density_left` (D)<br>[`mammoscreen`](../../src/radiologyai/analysis/manifests/mammoscreen.yaml) · Apache-2.0 → `density_right` (D)<br>[`monai-breast-density`](../../src/radiologyai/analysis/manifests/monai-breast-density.yaml) · Apache-2.0 (bundle MONAI model-zoo) → `density` (D) | `cbis-ddsm` · `radiologist_single_read`<br>`cdd-cesm` · `other`<br>`rsna-screening-mammo` · `other` (pendente) |

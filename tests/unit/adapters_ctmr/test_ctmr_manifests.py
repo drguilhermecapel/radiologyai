@@ -96,20 +96,37 @@ def test_biomarker_thresholds_match_verified_evidence():
 
 
 @pytest.mark.requirement("REQ-139")
-@pytest.mark.parametrize("name", ["monai-brats", "lst-ai"])
+@pytest.mark.parametrize("name", ["lst-ai"])
 def test_mr_models_planned_with_reason(name):
     manifest = _load(name)
     assert manifest.status == "planned"
     assert manifest.planned_reason
     assert "Não roda de verdade" in manifest.planned_reason
-    if name == "lst-ai":
-        # adaptador e pacote oficial de pesos já fixados; execução real ainda pendente
-        assert manifest.adapter == "radiologyai.analysis.adapters.mr_lstai:LSTAIAdapter"
-        assert manifest.is_pinned
-        assert manifest.labels == ()  # rótulo/ponto de operação só no pré-registro
-    else:
-        assert manifest.adapter is None
-        assert manifest.weights == ()
+    # adaptador e pacote oficial de pesos já fixados; execução real ainda pendente
+    assert manifest.adapter == "radiologyai.analysis.adapters.mr_lstai:LSTAIAdapter"
+    assert manifest.is_pinned
+    assert manifest.labels == ()  # rótulo/ponto de operação só no pré-registro
+
+
+@pytest.mark.requirement("REQ-139")
+def test_monai_brats_available_research_only_without_labels():
+    """Execução real verificada (smoke sintético); continua só pesquisa, sem rota e sem rótulo."""
+    manifest = _load("monai-brats")
+    assert manifest.status == "available"
+    assert manifest.planned_reason is None
+    assert manifest.adapter == "radiologyai.analysis.adapters.mr_brats:MonaiBratsAdapter"
+    assert manifest.visibility_default == "research"
+    assert manifest.effective_route == "none"
+    assert manifest.is_pinned
+    (weights,) = manifest.weights
+    assert weights.sha256 == "860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae"
+    assert weights.bytes == 18840620
+    assert not weights.unsafe_pickle
+    assert manifest.source["revision"] in weights.url
+    assert manifest.labels == ()  # sem rótulo derivado: nenhum ponto de operação com origem
+    assert tuple(manifest.inputs.roles) == ("t1c", "t1", "t2", "flair")
+    assert any("tumor presente" in lim for lim in manifest.limitations)
+    assert manifest.license.commercial_use == "unclear"
 
 
 @pytest.mark.requirement("REQ-139")

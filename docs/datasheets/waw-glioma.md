@@ -10,9 +10,10 @@
 Avaliação externa **pré-especificada** das sub-regiões de glioma do `monai-brats` (bundle MONAI
 `brats_mri_segmentation`): itens `monai-brats@waw-glioma#WT`, `#TC` e `#ET`, desfecho
 `segmentation`, Dice por paciente contra a máscara de referência, barra Dice médio ≥ 0,85 em cada
-sub-região. Escrito em 02/01/2027, antes de qualquer predição no WAW-Glioma. O modelo continua
-`planned`, sem adaptador e sem pesos fixados no manifesto. A predição só roda pelo registro do
-produto depois disso (`scripts/predict_mr_waw_glioma.py`).
+sub-região. Escrito em 02/01/2027, antes de qualquer predição no WAW-Glioma. Depois do
+pré-registro, no mesmo dia, o modelo passou a `available` (só pesquisa, sem rota no produto), com
+o adaptador `mr_brats` e os pesos fixados pelo sha256. A execução real foi verificada só em volume
+sintético. A predição roda pelo registro do produto (`scripts/predict_mr_waw_glioma.py`).
 
 A saída é segmentação de um glioma **já conhecido**. Todo paciente do conjunto tem glioma, e uma
 saída não vazia nunca é lida como "tumor presente". A detecção não é julgada.

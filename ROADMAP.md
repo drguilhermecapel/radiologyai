@@ -125,9 +125,10 @@ reportados na metade de teste, conforme o protocolo ([`docs/protocolo-evidencia.
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 1 | 0 | 0 | 1 | 1 |
+| `mr` | 0 | 0 | 0 | 1 | 0 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 3 | 0 | 2 | 28 | 19 |
+| **Todas** | 3 | 0 | 2 | 29 | 19 |
 <!-- kpi-levels:fim -->
 
 A tabela é transcrita de `src/radiologyai/catalog/levels.json` contando **só entradas
@@ -225,7 +226,7 @@ sem protocolo).
 | Componente | Modelo / licença | O que calcula | Caminho de nível | Estado |
 |---|---|---|---|---|
 | Anatomia | TotalSegmentator `total_mr` (Apache-2.0) | classes anatômicas em RM | base | adaptador disponível |
-| Glioma (subregiões) | bundle MONAI `brats_mri_segmentation` (Apache-2.0; dados BraTS 2018 com termos próprios) | TC/WT/ET em glioma **já conhecido** | **D** — Dice do desenvolvedor no split de validação usado para seleção; **nunca** usar saída não vazia como "tumor presente" | **planejado**: exige T1c, T1, T2 e FLAIR co-registrados, sem crânio, a 1 mm (pré-processamento BraTS não implementado). Avaliação externa pré-especificada em 02/01/2027 no [WAW-Glioma](docs/datasheets/waw-glioma.md), com entrada já na grade do BraTS e três itens `pending` (WT, TC e ET; 152, 116 e 112 pacientes pela referência; Dice médio ≥ 0,85). Aguarda adaptador e pesos fixados |
+| Glioma (subregiões) | bundle MONAI `brats_mri_segmentation` (Apache-2.0; dados BraTS 2018 com termos próprios) | TC/WT/ET em glioma **já conhecido** | **D** — Dice do desenvolvedor no split de validação usado para seleção; **nunca** usar saída não vazia como "tumor presente" | **adaptador disponível, só pesquisa e sem rota no produto** (`monai-brats`, `mr_brats`): pesos da revisão `a2fa482` com sha256 fixado; reproduz a normalização, a janela deslizante e a sigmoide com limiar do bundle e devolve TC, WT e ET em máscaras separadas. O pré-processamento do BraTS continua fora: a entrada precisa chegar co-registrada, a 1 mm e sem crânio, ou o adaptador se abstém. Execução real verificada só em volume sintético. Avaliação externa pré-especificada em 02/01/2027 no [WAW-Glioma](docs/datasheets/waw-glioma.md), com entrada já na grade do BraTS e três itens `pending` (WT, TC e ET; 152, 116 e 112 pacientes pela referência; Dice médio ≥ 0,85). Aguarda a predição |
 | Lesões de substância branca | LST-AI (Wiltgen et al. 2024, DOI 10.1016/j.nicl.2024.103611; MIT) | carga lesional em T1w + FLAIR | publicado; saída é "carga lesional", **nunca** "esclerose múltipla" | **planejado**: pacote fora do ambiente travado e nenhum par T1w + FLAIR aberto no cache para verificar execução real |
 | Lesões hepáticas em RM | TotalSegmentator `liver_lesions_mr` (Apache-2.0) | lesões segmentadas | mesmo artigo de Nicoli et al.; desempenho em RM inferior ao de TC | planejado |
 

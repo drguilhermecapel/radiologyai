@@ -1773,12 +1773,12 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": false,
+      "distributed": true,
       "headline": null,
       "label": "ET",
       "level": "D",
       "limited_by": [
-        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+        "manifesto 'monai-brats' declara visibility_default: research (termo de uso ou dados de treino restringem o modelo ao modo pesquisa); nível limitado a D"
       ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
@@ -1787,12 +1787,12 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": false,
+      "distributed": true,
       "headline": null,
       "label": "TC",
       "level": "D",
       "limited_by": [
-        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+        "manifesto 'monai-brats' declara visibility_default: research (termo de uso ou dados de treino restringem o modelo ao modo pesquisa); nível limitado a D"
       ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,
@@ -1801,12 +1801,12 @@
     {
       "basis": [],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": false,
+      "distributed": true,
       "headline": null,
       "label": "WT",
       "level": "D",
       "limited_by": [
-        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+        "manifesto 'monai-brats' declara visibility_default: research (termo de uso ou dados de treino restringem o modelo ao modo pesquisa); nível limitado a D"
       ],
       "model_id": "monai-brats",
       "refuted_by_measurement": false,

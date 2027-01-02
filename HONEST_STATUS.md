@@ -615,7 +615,9 @@ medidos.
   referência tem 152 pacientes com WT, 116 com TC e 112 com ET ≥ 0,1 mL. O vazamento é nenhum pela
   tabela, por declaração: nenhuma das 19 instituições do BraTS 2018 é polonesa, e não há
   conferência por imagem. As máscaras foram iniciadas por um modelo da linhagem BraTS/FeTS, o que
-  pode favorecer o bundle. O `monai-brats` continua `planned`, sem adaptador e sem pesos fixados.
+  pode favorecer o bundle. O `monai-brats` passou a `available` (só pesquisa, sem rota no produto):
+  adaptador `mr_brats` e pesos com sha256 fixado, execução real verificada só em volume sintético
+  (nenhuma imagem do WAW-Glioma baixada ou predita).
   A saída nunca é lida como "tumor presente"
   ([Datasheet WAW-Glioma](docs/datasheets/waw-glioma.md)).
 - **Pré-registrados em 02/01/2027, aguardando inferência** 17 itens públicos de RX de tórax no
@@ -649,12 +651,13 @@ manifesto que cobre os pesos medidos):
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 1 | 0 | 0 | 1 | 1 |
+| `mr` | 0 | 0 | 0 | 1 | 0 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 3 | 0 | 2 | 28 | 19 |
+| **Todas** | 3 | 0 | 2 | 29 | 19 |
 <!-- kpi-levels:fim -->
 
-O catálogo tem 63 condições; 30 têm entrada de modelo distribuído em `levels.json`. Os ids de
+O catálogo tem 63 condições; 34 têm entrada de modelo distribuído em `levels.json`. Os ids de
 modelo dos registros publicados em `evidence/published/` foram corrigidos para os ids dos
 manifestos (antes 140 de 148 não casavam e ficavam fora da contagem); a ingestão agora falha se um
 registro citar modelo sem manifesto.
