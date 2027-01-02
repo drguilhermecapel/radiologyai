@@ -39,9 +39,17 @@ NEW = ("xrv-resnet50-res512-all", "xrv-densenet121-res224-rsna")
 
 @pytest.fixture(autouse=True)
 def _canonical_weights_dir(monkeypatch: pytest.MonkeyPatch) -> None:
-    """O plano versionado grava o caminho canônico da bancada; o CI aponta MEDAI_CACHE
-    para outro lugar, então a geração é comparada com o diretório canônico."""
-    monkeypatch.setattr(xne, "WEIGHTS_DIR", Path("/root/medai-cache/weights/xrv"))
+    """O plano versionado grava o diretório de pesos da bancada; o CI aponta MEDAI_CACHE
+    para outro lugar, então a geração usa o diretório que o próprio plano registra."""
+    raw = yaml.safe_load(PLAN.read_text(encoding="utf-8"))
+    dirs = {
+        Path(j["weights"]["model"]).parent
+        for j in raw["jobs"]
+        if str(j.get("model_id", "")).startswith("xrv-densenet121-")
+        and "model" in (j.get("weights") or {})
+    }
+    assert len(dirs) == 1, dirs
+    monkeypatch.setattr(xne, "WEIGHTS_DIR", dirs.pop())
 
 
 def _plan_jobs() -> dict[str, dict[str, Any]]:
