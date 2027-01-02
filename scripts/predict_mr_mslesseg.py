@@ -16,7 +16,7 @@ Subcomandos
 ``select``     um exame por paciente -> ``selection.csv``; extrai só FLAIR, T1 e máscara
                desses exames e as tabelas de ``info_dataset`` para ``extracted/``.
 ``reference``  só o PADRÃO DE REFERÊNCIA e a entrada: volume da máscara, geometria,
-               binaridade, portão "sem crânio" do produto nas duas entradas. Grava
+               binaridade, portão "sem crânio" do produto (regra emendada) nas duas entradas. Grava
                ``reference.json`` (fora do git). Imprime só contagens e agregados.
 ``predict``    para cada caso elegível: ``lst-ai`` pelo registro do produto (recusa enquanto
                o manifesto estiver ``planned``), grava ``white_matter_lesion_volume_ml``.
@@ -51,6 +51,28 @@ compatível com tronco e cerebelo cortados pelo campo, não conferido visualment
 e 59 T1, e 1 T1 acima de 2500 mL. Com o portão de hoje o item reprovaria por abstenção;
 qualquer mudança no portão é emenda separada, antes da predição, justificada fora dos
 desfechos do MSLesSeg.
+
+Emenda de 02/01/2027, antes de qualquer predição: portão "sem crânio" por anatomia
+--------------------------------------------------------------------------------
+O próprio manifesto do ``lst-ai`` cita entradas como as do MSLesSeg como uso previsto, e o
+encéfalo sem crânio não termina no crânio (tronco e cerebelo inferior seguem pelo forame
+magno). A regra nova (``looks_skull_stripped``) libera só a face CAUDAL do volume, identificada
+pela afim (nunca pela ordem dos eixos), até 30 cm² de sinal (forame magno ~8 cm²; cerebelo
+inferior com tronco ~28 cm²; pescoço adulto 80 a 140 cm²); as outras cinco faces seguem em zero,
+o volume não nulo segue <= 2500 mL (volume intracraniano adulto ~1100-1900 mL; cabeça inteira
+> 3000 mL) e orientação incerta (sem afim, afim degenerada ou eixo a mais de ~26 graus do
+craniocaudal) mantém a regra estrita. Os limiares (``stripped_caudal_face_max_cm2`` 30,
+``stripped_axis_min_abs_cos`` 0,9, ``stripped_max_nonzero_ml`` 2500) foram escritos no
+manifesto e testados ANTES da recontagem abaixo e não mudam depois dela.
+
+Recontagem só da entrada com a regra emendada (T1 e FLAIR dos 75 primeiros exames; sem
+modelo, sem máscara): face caudal reconhecida (fatia 0 do eixo z, índice crescente para o
+superior) nas 150 imagens; passam 68 FLAIR e 31 T1, **31 pacientes com as duas**; 44 reprovam
+(todos pelo T1; 7 também pelo FLAIR): 43 T1 e 7 FLAIR por área na face caudal acima de 30 cm²
+(30,9 a 181,2 cm² no T1, 31,5 a 68,9 cm² no FLAIR; não conferido visualmente se é tecido
+extracerebral deixado pelo BET ou cerebelo mais largo no nível do corte) e 1 T1 acima de
+2500 mL. Como o protocolo não tolera abstenção (``max_abstention_fraction`` 0), o item AINDA
+reprova pelas regras; o limiar não é reajustado depois desta contagem.
 """
 
 from __future__ import annotations
@@ -78,12 +100,17 @@ WEIGHTS = Path("/root/medai-cache/weights/registry")
 MODEL_ID = "lst-ai"
 MEASUREMENT = "white_matter_lesion_volume_ml"
 STRIPPED_MAX_ML = 2500.0  # config.stripped_max_nonzero_ml do manifesto, congelado antes do QC
+# config.stripped_caudal_face_max_cm2 e .stripped_axis_min_abs_cos (emenda de 02/01/2027,
+# fixados pela anatomia antes da recontagem)
+STRIPPED_CAUDAL_MAX_CM2 = 30.0
+STRIPPED_AXIS_MIN_COS = 0.9
 AFFINE_ATOL = 1e-3
 REQUIRED = ("FLAIR", "T1", "MASK")
 STATUSES = ("eligible", "incomplete", "geometry", "nonbinary")
 PLAN_COUNTS = {"eligible": 75, "incomplete": 0, "geometry": 0, "nonbinary": 0}
 PLAN_EMPTY_MASKS = 0
-PLAN_GATE_FAIL = {"flair": 37, "t1": 60}  # portão "sem crânio" de hoje; descritivo
+# portão "sem crânio" emendado (02/01/2027); descritivo. Regra estrita anterior: 37 e 60.
+PLAN_GATE_FAIL = {"flair": 7, "t1": 44}
 INFO_MEMBERS = (
     "MSLesSeg Dataset/info_dataset/clinical_data.csv",
     "MSLesSeg Dataset/info_dataset/patient_scanners_info/patient_scanners_info_FLAIR.csv",
@@ -273,7 +300,12 @@ def reference() -> Path:
         row.update(ref)
         for kind in ("FLAIR", "T1"):  # portão do produto, só sobre a entrada
             image = load_nifti(member_path(sel, kind), modality=Modality.MR)
-            ok, nonzero_ml, _ = looks_skull_stripped(image, STRIPPED_MAX_ML)
+            ok, nonzero_ml, _ = looks_skull_stripped(
+                image,
+                STRIPPED_MAX_ML,
+                caudal_face_max_cm2=STRIPPED_CAUDAL_MAX_CM2,
+                axis_min_abs_cos=STRIPPED_AXIS_MIN_COS,
+            )
             row[f"stripped_gate_{kind.lower()}"] = ok
             row[f"nonzero_ml_{kind.lower()}"] = nonzero_ml
         rows.append(row)

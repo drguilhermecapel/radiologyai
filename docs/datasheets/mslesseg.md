@@ -13,14 +13,21 @@ de operação. Escrito em 02/01/2027, antes de qualquer predição no MSLesSeg.
 
 ## Ressalvas principais
 
-- **O portão de entrada do produto reprova a maioria dos casos.** O `lst-ai` só roda com entrada
-  já sem crânio e abstém quando alguma face do volume tem sinal ou quando o volume não nulo passa de
-  2500 mL. Essa heurística de engenharia, não validada, estava congelada no manifesto antes desta
-  contagem. Ela reprova 67 dos 75 pacientes. Em 96 das 97 imagens reprovadas há sinal na face
-  inferior do volume, em z = -72 mm do MNI152. Isso é compatível com tronco encefálico e cerebelo
-  cortados pelo campo, mas **não foi conferido visualmente**. Com o portão atual o item reprova por
-  abstenção. Uma mudança no portão será uma emenda separada, feita antes da predição e justificada
-  pela anatomia do recorte, não por desfecho do MSLesSeg.
+- **O portão de entrada do produto ainda reprova muitos casos.** O `lst-ai` só roda com entrada
+  já sem crânio. A regra original abstinha quando qualquer face do volume tinha sinal ou quando o
+  volume não nulo passava de 2500 mL. Essa heurística de engenharia, não validada, estava congelada
+  no manifesto antes da primeira contagem e reprovou 67 dos 75 pacientes. Em 96 das 97 imagens
+  reprovadas havia sinal na face inferior do volume, em z = -72 mm do MNI152. Isso é compatível com
+  tronco encefálico e cerebelo cortados pelo campo, mas **não foi conferido visualmente**.
+- **Emenda de 02/01/2027, antes de qualquer predição.** A regra de seis faces em zero contradizia
+  o uso previsto do manifesto, que cita entradas como as do MSLesSeg. A regra nova libera só a face
+  caudal, identificada pela afim, até 30 cm² de sinal. Esse limite vem da anatomia: o forame magno
+  tem cerca de 8 cm², o cerebelo inferior com o tronco cerca de 28 cm² e o pescoço adulto de 80 a
+  140 cm². As outras cinco faces continuam em zero, o limite de 2500 mL continua, e orientação
+  incerta mantém a regra estrita. Os limiares foram escritos no manifesto e testados **antes** da
+  recontagem e não foram reajustados depois dela. Na recontagem, só da entrada, passam 68 FLAIR e
+  31 T1, ou seja, **31 pacientes com as duas**. Os outros 44 reprovam, todos pelo T1. Como o
+  protocolo não tolera abstenção, o item **ainda reprova** pelas regras.
 - **Volumes em espaço MNI.** Cada sequência foi registrada ao MNI152 de 1 mm por FLIRT afim com 12
   graus de liberdade, e o crânio foi retirado depois com FSL BET. Referência e produto medem volume
   nesse espaço, não no nativo.
@@ -90,9 +97,19 @@ seniores, ambos dedicados a EM, revisaram e validaram todas as máscaras. A conc
   razão mediana é 1,000, o que indica que a unidade da tabela é mm³.
 - Faixas de volume da referência: 37 pacientes abaixo de 5 mL, 25 entre 5 e 20 mL e 13 acima de
   20 mL.
-- Portão "sem crânio" do produto: 37 FLAIR e 60 T1 reprovados, 67 pacientes ao todo. Há sinal na
-  face inferior em 37 FLAIR e 59 T1, e 1 T1 passa de 2500 mL. O volume não nulo do FLAIR vai de
-  1634 a 3493 mL.
+- Portão "sem crânio" do produto, regra estrita original: 37 FLAIR e 60 T1 reprovados, 67
+  pacientes ao todo. Há sinal na face inferior em 37 FLAIR e 59 T1, e 1 T1 passa de 2500 mL. O
+  volume não nulo do FLAIR vai de 1634 a 3493 mL.
+- Emenda de 02/01/2027, antes de qualquer predição: o portão passou a liberar só a face caudal,
+  reconhecida pela afim, até 30 cm² de sinal; as outras cinco faces continuam em zero e o volume
+  não nulo continua limitado a 2500 mL. Os limiares vêm da anatomia e foram fixados antes desta
+  recontagem. A recontagem leu só T1 e FLAIR, sem modelo e sem máscara. A face caudal foi
+  reconhecida nas 150 imagens. Passam 68 FLAIR e 31 T1, ou 31 pacientes com as duas entradas.
+  Reprovam 44 pacientes, todos pelo T1 e 7 também pelo FLAIR. Em 43 T1 e 7 FLAIR a área na face
+  caudal passa de 30 cm²: vai de 30,9 a 181,2 cm² no T1 e de 31,5 a 68,9 cm² no FLAIR. **Não foi
+  conferido visualmente** se é tecido extracerebral deixado pelo BET ou cerebelo mais largo no
+  nível do corte. 1 T1 passa de 2500 mL. O item ainda reprova por abstenção, porque o protocolo
+  exige `max_abstention_fraction` 0. O limiar não será reajustado depois desta contagem.
 - No primeiro exame, os pacientes têm de 18 a 58 anos: 48 mulheres e 27 homens. São 71 com EM
   remitente-recorrente, 3 com EM secundariamente progressiva e 1 com EM primariamente progressiva.
   Aparelhos: 41 Philips Ingenia, 24 Philips Achieva ou Achieva dStream, 8 GE, 1 Siemens e 1 sem

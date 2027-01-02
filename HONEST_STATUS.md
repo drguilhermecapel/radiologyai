@@ -591,11 +591,13 @@ medidos.
   `ct-biomarkers@amos-ct#hepatomegaly` (concordância do volume hepático contra a máscara de
   referência em 277 TC do AMOS; medida pura, sem limiar; mesma passada de predição e mesma
   linhagem do baço; [Datasheet AMOS](docs/datasheets/amos-ct.md#emenda-de-02012027-volume-hepático-antes-de-qualquer-predição)).
-- **Pré-especificado em 02/01/2027, aguardando o modelo e uma decisão sobre o portão de entrada** o
-  item público de RM `lst-ai@mslesseg#lesion` (concordância do volume de lesão de substância branca
-  contra a máscara manual em 75 pacientes do MSLesSeg, primeiro exame de cada um; só medida, sem
-  limiar). O `lst-ai` ainda está `planned`, e o portão "sem crânio" do produto reprova 67 dos 75
-  pacientes pela entrada; sem emenda antes da predição, o item reprova por abstenção
+- **Pré-especificado em 02/01/2027, aguardando o modelo** o item público de RM
+  `lst-ai@mslesseg#lesion` (concordância do volume de lesão de substância branca contra a máscara
+  manual em 75 pacientes do MSLesSeg, primeiro exame de cada um; só medida, sem limiar). O `lst-ai`
+  ainda está `planned`. O portão "sem crânio" foi emendado pela anatomia no mesmo dia, antes de
+  qualquer predição: a face caudal do volume pode ter até 30 cm² de sinal (tronco e cerebelo
+  inferior). Com os limiares fixados antes da recontagem, ele ainda reprova 44 dos 75 pacientes
+  pela entrada (antes, 67), então o item reprova por abstenção pelas regras do protocolo
   ([Datasheet MSLesSeg](docs/datasheets/mslesseg.md)).
 
 ### Níveis: o que `levels.json` diz hoje

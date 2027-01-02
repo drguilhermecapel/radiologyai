@@ -113,3 +113,13 @@ def test_evidence_frame_abstentions_are_nan_and_only_eligible():
     assert list(frame.abstention.iloc[1:]) == ["acquisition", "LSTAIRunError: x", "sem linha"]
     assert frame.reference_empty.tolist() == [False, False, True, False]
     assert "threshold" not in " ".join(frame.columns)  # item só de medida (REQ-134)
+
+
+def test_stripped_gate_constants_match_manifest():
+    from radiologyai.analysis.manifest import load_manifest
+    from radiologyai.analysis.registry import PACKAGE_MANIFEST_DIR
+
+    cfg = load_manifest(PACKAGE_MANIFEST_DIR / "lst-ai.yaml")[0].config
+    assert cfg["stripped_max_nonzero_ml"] == mod.STRIPPED_MAX_ML
+    assert cfg["stripped_caudal_face_max_cm2"] == mod.STRIPPED_CAUDAL_MAX_CM2
+    assert cfg["stripped_axis_min_abs_cos"] == mod.STRIPPED_AXIS_MIN_COS

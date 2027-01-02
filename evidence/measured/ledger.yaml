@@ -248,10 +248,10 @@ entries:
   n_positive: null
   reasons:
   - pré-especificado em 02/01/2027 antes de qualquer predição no MSLesSeg; aguarda o lst-ai virar available
-    (execução real ponta a ponta fora do MSLesSeg, dentro do orçamento de memória) e, antes da predição,
-    uma decisão registrada sobre o portão "sem crânio", que pela contagem só da entrada reprova 67 dos
-    75 pacientes (sinal na face inferior do volume no MNI); depois, a predição (scripts/predict_mr_mslesseg.py
-    predict)
+    (execução real ponta a ponta fora do MSLesSeg, dentro do orçamento de memória) e, depois, a predição
+    (scripts/predict_mr_mslesseg.py predict). O portão "sem crânio" foi emendado em 02/01/2027 pela anatomia,
+    antes de qualquer predição (face caudal com até 30 cm² de sinal); pela recontagem só da entrada ainda
+    reprova 44 dos 75 pacientes, e o item reprova por abstenção pelas regras do protocolo
 - job: xrv-pspnet-chestxdet@mendeley-heart
   outcome: pendente
   model_id: xrv-pspnet-chestxdet
