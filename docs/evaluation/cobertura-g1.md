@@ -35,6 +35,7 @@ das predições, da referência e do protocolo.
 | `mimic-cxr-test-radiologist` | 8 | 21 | 59 |
 | `rsna-pneumonia` | 1 | 4 | 6 |
 | `amos-ct` | 0 | 0 | 2 |
+| `crlm` | 0 | 0 | 1 |
 | `lndb` | 0 | 0 | 1 |
 | `mendeley-heart` | 0 | 0 | 1 |
 | `mslesseg` | 0 | 0 | 1 |

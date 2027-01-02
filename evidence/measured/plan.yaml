@@ -364,6 +364,43 @@ jobs:
       - "Fora do escopo por decisão anterior à predição: o diâmetro da aorta abdominal, porque o produto delimita a região abdominal pelas vértebras T12/L1 do próprio modelo e o AMOS não rotula vértebras; a referência não seria independente."
       - "Licença conflitante: CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json; vale a mais restritiva. Predições por caso ficam fora do git."
       - "Resultado prévio deste pipeline neste conjunto: nenhum conhecido."
+  # ------------------------------------------------------------------ TC: atenuação hepática portal
+  - id: ct-biomarkers@crlm#steatosis_portal_venous
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer predição do ct-biomarkers no CRLM; aguarda a
+      predição (scripts/predict_ct_crlm_biomarkers.py predict, depois das filas de TC em andamento)
+      e a conferência de linhagem por imagem contra as TC do TotalSegmentator v3
+    endpoint: agreement
+    model_id: ct-biomarkers
+    dataset_id: crlm
+    label: steatosis_portal_venous
+    condition_id: ct.hepatic_steatosis
+    predictions: ct-biomarkers/crlm/evidence.parquet
+    reference_column: y_true
+    measured_column: y_pred
+    training_data: [totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      Colorectal-Liver-Metastases (TCIA, doi:10.7937/QXK2-QG03, CC BY 4.0): dos 197 pacientes
+      operados de metástase hepática de câncer colorretal no MSKCC, uma TC portal pré-operatória
+      e um DICOM SEG por paciente, os 197 cuja TC o carregador do produto lê e cujo parênquima
+      de referência tem núcleo >= 10 mL; sem amostragem
+    weights:
+      total3mm_checkpoint: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__checkpoint_final.pth
+      total3mm_plans: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__plans.json
+      total3mm_dataset: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__dataset.json
+    manifest: totalseg-total-3mm
+    caveats:
+      - "Desfecho: liver_attenuation_portal_venous_hu do ct-biomarkers (HU médio do fígado do mapa total do totalseg-total-3mm erodido 5 mm) contra o HU médio da mesma TC no parênquima de referência erodido 5 mm (erode_mm do produto, mesma grade e espaçamento); parênquima = segmento 'Liver' do SEG (o 'Liver Remnant', mesmo código SNOMED, fica fora) menos a união dos segmentos Tumor_N. Barra do protocolo ICC(2,1) >= 0,75. Abstenção, erro ou recusa ficam no denominador e reprovam (o 2026-11-v1 não tolera abstenção)."
+      - "Referência derivada de máscara, não ROI manual: a erosão de 5 mm também afasta das margens dos tumores (construto clínico: atenuação do parênquima). A máscara do produto não exclui tumores; metástase dentro do núcleo previsto puxa a medida para baixo e conta como erro do produto. O segmento 'Liver' contém os tumores em todos os casos conferidos (fração de voxels de tumor dentro do fígado >= 0,5 em 197 dos 197 elegíveis)."
+      - "Fase portal injetada por declaração documental: o artigo de dados (Simpson 2024, doi:10.1038/s41597-024-02981-2) descreve todas as TC como portais pré-operatórias (atraso de 80 s); o avaliador fixa ImageMeta.contrast_phase = 'portal_venous' em todos os casos, como o LNDb fixa 'sem contraste'. O portão de fase do produto fica satisfeito por construção e não é avaliado. Cabeçalhos: 195 das 197 séries nomeiam agente em ContrastBolusAgent (oral e/ou iodado), 2 vazios; fase por caso não conferida."
+      - "Contagem da referência antes de qualquer predição do ct-biomarkers: 197 elegíveis, 0 com parênquima vazio, 0 com núcleo < 10 mL e 0 TC recusadas pelo carregador. Entre os elegíveis, 10 abaixo de 80 HU, 7 entre 80 e 90 HU e 180 >= 90 HU; 28 com fígado encostando no limite craniocaudal (não exclui; o produto não se abstém por isso). Referência: mediana 117,2 HU (IIQ 104,9 a 129,7; faixa 44,6 a 168,8; DP 20,7); núcleo de referência mínimo 528 mL, mediana 1.154 mL."
+      - "Secundária descritiva, sem julgamento: concordância da decisão nos pontos de operação do manifesto (80 e 90 HU, Pickhardt 2024). A referência é atenuação, não esteatose por RM-PDFF nem biópsia; 62% dos pacientes receberam quimioterapia neoadjuvante."
+      - "Referência de leitor único: fígado e tumores segmentados de forma semiautomática (Scout Liver) por um radiologista ou fellow; teto interleitor desconhecido."
+      - "Linhagem: o manifesto declara treino no Dataset297 (totalsegmentator-ct). Pela tabela, nenhuma linhagem comum (vazamento none). 109 TC do CRLM são cópias de imagens de treino do MSD Task08 (conferência do totalseg-liver-vessels@crlm); a presença do MSD Task08 ou do CRLM no TotalSegmentator não é declarada. Antes de virar measure, cada TC elegível é comparada às 1939 TC do TotalSegmentator v3 (Zenodo 22688904) pelo critério do PleThora, do KiTS23 e do AMOS (passa-alta, NCC >= 0,6 nas duas projeções, controle positivo); qualquer correspondência torna o vazamento conhecido (teto C)."
+      - "Conhecimento prévio: o totalseg-total-3mm já rodou nessas 197 TC como portão dos itens de lesão hepática (máscara total e atenuação não gravadas), e os Dice daqueles dois modelos no CRLM já eram conhecidos. Resultado prévio do ct-biomarkers neste conjunto: nenhum conhecido."
+      - "Coorte cirúrgica, um centro, tomógrafos GE (LightSpeed 16 e VCT), 120 kV em 195 das 197 séries; espessura 1,25 a 7,5 mm."
   # ------------------------------------------------------------------ RM: carga de lesão de substância branca
   - id: lst-ai@mslesseg#lesion
     status: pending

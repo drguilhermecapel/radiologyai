@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **600 itens no plano, 260 registros medidos, 6 exclusões e 334 pendências**.
+O ledger contabiliza **601 itens no plano, 260 registros medidos, 6 exclusões e 335 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -593,6 +593,12 @@ medidos.
   `ct-biomarkers@amos-ct#hepatomegaly` (concordância do volume hepático contra a máscara de
   referência em 277 TC do AMOS; medida pura, sem limiar; mesma passada de predição e mesma
   linhagem do baço; [Datasheet AMOS](docs/datasheets/amos-ct.md#emenda-de-02012027-volume-hepático-antes-de-qualquer-predição)).
+- **Pré-especificado em 02/01/2027, antes de qualquer predição do `ct-biomarkers` no CRLM,** o item
+  `ct-biomarkers@crlm#steatosis_portal_venous` (concordância da atenuação hepática em fase portal
+  contra o HU médio do parênquima de referência, fígado menos tumores, erodido 5 mm, em 197 TC do
+  Colorectal-Liver-Metastases; a fase portal vem da declaração do artigo de dados, então o portão
+  de fase não é avaliado; referência de leitor único; linhagem contra o TotalSegmentator v3 a
+  conferir por imagem; [Datasheet CRLM](docs/datasheets/crlm.md#atenuação-hepática-portal-do-ct-biomarkers)).
 - **Pré-especificado em 02/01/2027, aguardando o modelo** o item público de RM
   `lst-ai@mslesseg#lesion` (concordância do volume de lesão de substância branca contra a máscara
   manual em 75 pacientes do MSLesSeg, primeiro exame de cada um; só medida, sem limiar). O `lst-ai`

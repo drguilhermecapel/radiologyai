@@ -189,12 +189,37 @@ def _ct_hu(pid: str) -> Any:
 
 
 def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
-    """União dos segmentos de tumor do DICOM SEG na grade ZYX da TC carregada pelo produto.
+    """União dos segmentos de tumor do DICOM SEG na grade ZYX da TC carregada pelo produto."""
+    import numpy as np
+
+    def tumors(ds: Any) -> set[int]:
+        return {
+            int(s.SegmentNumber)
+            for s in ds.SegmentSequence
+            if s.SegmentedPropertyTypeCodeSequence[0].CodeValue == TUMOR_CODE
+        }
+
+    mask, tumor_numbers, n_frames = seg_segments_mask(seg_path, image, tumors, "tumor")
+    aff = np.asarray(image.affine_lps, dtype=float)
+    facts = {
+        "n_tumor_segments": len(tumor_numbers),
+        "n_tumor_frames": n_frames,
+        "tumor_voxels": int(mask.sum()),
+        "tumor_volume_ml": float(mask.sum() * abs(np.linalg.det(aff[:3, :3])) / 1000.0),
+    }
+    return mask, facts
+
+
+def seg_segments_mask(
+    seg_path: Path, image: Any, pick: Any, what: str
+) -> tuple[Any, set[int], int]:
+    """União dos segmentos escolhidos por ``pick(ds)`` na grade ZYX da TC do produto.
 
     Cada voxel marcado no SEG vai para a TC pelas coordenadas do paciente: posição e
     orientação DICOM do quadro (ImagePositionPatient, ImageOrientationPatient, PixelSpacing)
     e o inverso da afim da TC. O índice resultante precisa ser inteiro (tolerância de 0,01
-    voxel) e cair dentro da TC; qualquer divergência interrompe.
+    voxel) e cair dentro da TC; qualquer divergência interrompe. Devolve a máscara, os
+    números de segmento escolhidos e o número de quadros deles.
     """
     import numpy as np
     import pydicom
@@ -202,13 +227,9 @@ def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
     ds = pydicom.dcmread(seg_path)
     if ds.SegmentationType != "BINARY":
         raise SystemExit(f"{seg_path}: SEG {ds.SegmentationType}")
-    tumor_numbers = {
-        int(s.SegmentNumber)
-        for s in ds.SegmentSequence
-        if s.SegmentedPropertyTypeCodeSequence[0].CodeValue == TUMOR_CODE
-    }
-    if not tumor_numbers:
-        raise SystemExit(f"{seg_path}: sem segmento de tumor")
+    numbers = set(pick(ds))
+    if not numbers:
+        raise SystemExit(f"{seg_path}: sem segmento de {what}")
     aff = np.asarray(image.affine_lps, dtype=float)
     inv = np.linalg.inv(aff)
     shape = tuple(int(v) for v in np.asarray(image.pixels).shape)  # z, y, x
@@ -229,7 +250,7 @@ def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
     n_frames = 0
     for k, fg in enumerate(ds.PerFrameFunctionalGroupsSequence):
         number = int(fg.SegmentIdentificationSequence[0].ReferencedSegmentNumber)
-        if number not in tumor_numbers:
+        if number not in numbers:
             continue
         n_frames += 1
         rows, cols = np.nonzero(frames[k])
@@ -254,13 +275,7 @@ def seg_tumor_mask(seg_path: Path, image: Any) -> tuple[Any, dict[str, Any]]:
         ):
             raise SystemExit(f"{seg_path}: quadro {k} fora da TC")
         mask[zi, yi, xi] = True
-    facts = {
-        "n_tumor_segments": len(tumor_numbers),
-        "n_tumor_frames": n_frames,
-        "tumor_voxels": int(mask.sum()),
-        "tumor_volume_ml": float(mask.sum() * abs(np.linalg.det(aff[:3, :3])) / 1000.0),
-    }
-    return mask, facts
+    return mask, numbers, n_frames
 
 
 def reference() -> Path:
