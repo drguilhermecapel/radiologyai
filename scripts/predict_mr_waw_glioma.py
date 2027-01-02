@@ -400,7 +400,28 @@ def image_path(pid: str, exam: int, seq: str) -> Path:
     return hits[0]
 
 
-def predict_one(pid: str, exam: int, model: Any) -> dict[str, Any]:
+def clinical_ages(path: Path) -> dict[str, float]:
+    """Idade por paciente da tabela clínica (separador ``;``; ``-`` ou vazio = sem idade).
+
+    Emenda de 02/01/2027, antes de qualquer predição: o manifesto exige idade adulta
+    (``adult_only``) e NIfTI não traz idade, então sem isto todo caso se absteria por
+    ``unvalidated_population``. A idade vem da tabela clínica publicada; paciente sem
+    idade na tabela segue sem idade e se abstém (Dice 0 pela regra).
+    """
+    import csv
+
+    ages: dict[str, float] = {}
+    with path.open(encoding="utf-8", newline="") as fh:
+        for rec in csv.DictReader(fh, delimiter=";"):
+            raw = (rec.get("age") or "").strip()
+            try:
+                ages[str(rec["id"]).strip()] = float(raw)
+            except ValueError:
+                continue
+    return ages
+
+
+def predict_one(pid: str, exam: int, model: Any, age_years: float | None = None) -> dict[str, Any]:
     import numpy as np
 
     from radiologyai.analysis.base import ModelInputs
@@ -411,7 +432,10 @@ def predict_one(pid: str, exam: int, model: Any) -> dict[str, Any]:
     t0 = time.monotonic()
     try:
         images = tuple(
-            load_nifti(image_path(pid, exam, seq), modality=Modality.MR) for seq in SEQUENCES
+            load_nifti(
+                image_path(pid, exam, seq), modality=Modality.MR, patient_age_years=age_years
+            )
+            for seq in SEQUENCES
         )
     except Exception as exc:  # noqa: BLE001 - recusa do carregador: Dice 0 pela regra
         return {"case_id": pid, "stage": "loader", "error": f"{type(exc).__name__}: {exc}"}
@@ -462,13 +486,14 @@ def predict(only: list[str], weights_dir: Path) -> None:
         eligible = [c for c in eligible if c[0] in set(only)]
     rows_dir = OUT / "rows"
     rows_dir.mkdir(parents=True, exist_ok=True)
+    ages = clinical_ages(DATA / CLINICAL)
     try:
         model = registry.load(MODEL_ID)
         for pid, exam in eligible:
             if (rows_dir / f"{pid}.json").is_file():
                 continue
             try:
-                row = predict_one(pid, exam, model)
+                row = predict_one(pid, exam, model, ages.get(pid))
             except BaseException as exc:  # noqa: BLE001 - registrado como erro do caso
                 if isinstance(exc, KeyboardInterrupt):
                     raise

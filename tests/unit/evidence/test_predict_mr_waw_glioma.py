@@ -193,3 +193,9 @@ def test_plan_preregisters_three_pending_regions_without_known_leakage():
         assert str(mod.PLAN_REGIONS[region]["present"]) in " ".join(job.caveats)
         assert assess_leakage(job.dataset_id, job.training_data)[0] == "none"
     assert mod.PLAN_STATUS["eligible"] == 152
+
+
+def test_clinical_ages_semicolon_table_skips_missing(tmp_path):
+    table = tmp_path / "clinical.csv"
+    table.write_text("id;mri_preop;age;female\n873;1;63;0\n740;1;-;1\n801;1;37.5;1\n", "utf-8")
+    assert mod.clinical_ages(table) == {"873": 63.0, "801": 37.5}

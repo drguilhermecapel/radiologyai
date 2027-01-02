@@ -123,3 +123,12 @@ def test_stripped_gate_constants_match_manifest():
     assert cfg["stripped_max_nonzero_ml"] == mod.STRIPPED_MAX_ML
     assert cfg["stripped_caudal_face_max_cm2"] == mod.STRIPPED_CAUDAL_MAX_CM2
     assert cfg["stripped_axis_min_abs_cos"] == mod.STRIPPED_AXIS_MIN_COS
+
+
+def test_clinical_ages_by_patient_and_timepoint_with_decimal_comma(tmp_path):
+    table = tmp_path / "clinical_data.csv"
+    table.write_text(
+        "\ufeffPatient;Timepoint;Age;Sex;\nP1;T1;28,09;F;\nP1;T2;28,51;F;\nP2;T1;;M;\n",
+        "utf-8",
+    )
+    assert mod.clinical_ages(table) == {("P1", "T1"): 28.09, ("P1", "T2"): 28.51}
