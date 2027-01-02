@@ -320,22 +320,22 @@ entries:
   - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
     available e a predição, como monai-brats@waw-glioma#WT
 - job: xrv-pspnet-chestxdet@mendeley-heart
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xrv-pspnet-chestxdet
   dataset_id: mendeley-heart
   label: cardiomegaly_ctr
   condition_id: cxr.cardiomegaly
   endpoint: agreement
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/mendeley-heart/xrv-pspnet-chestxdet/cardiomegaly_ctr.json
+  kind: measured_external
+  leakage: none
+  n_total: 111
+  n_positive: 111
   reasons:
-  - pré-especificado em 01/01/2027 antes de qualquer predição no Heart Dataset (Mendeley 10.17632/czmn5ypdz5.2);
-    aguarda a predição (scripts/predict_xr_heart_ctr.py predict), que roda depois das filas de TC para
-    não disputar memória com elas
+  - 'medição exploratória: identificação de paciente indisponível; unidade e bootstrap por imagem; procedência
+    e aprovação ética não declaradas'
+  - abstenção em 1 de 111 casos com referência (0.9%) > max_abstention_fraction 0.0 do protocolo 2026-11-v1
 - job: medsam2-echo-lv@camus:box
   outcome: aprovado
   model_id: medsam2-echo-lv

@@ -38,7 +38,6 @@ das predições, da referência e do protocolo.
 | `amos-ct` | 0 | 0 | 2 |
 | `crlm` | 0 | 0 | 1 |
 | `lndb` | 0 | 0 | 1 |
-| `mendeley-heart` | 0 | 0 | 1 |
 | `mslesseg` | 0 | 0 | 1 |
 | `openswisshcc` | 0 | 0 | 1 |
 | `rsna-screening-mammo` | 0 | 0 | 1 |

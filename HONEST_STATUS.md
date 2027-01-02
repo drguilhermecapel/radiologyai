@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **605 itens no plano, 260 registros medidos, 6 exclusões e 339 pendências**.
+O ledger contabiliza **605 itens no plano, 261 registros medidos, 6 exclusões e 338 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -156,6 +156,7 @@ A deduplicação por imagem não exclui radiografias diferentes da mesma pessoa.
 | Metal / `xr-probe-grazpedwri-metal` | GRAZPEDWRI-DX, hold-out 30% | 1 paciente positivo — `evidence/measured/grazpedwri-dx-sample-test30/xr-probe-grazpedwri-metal/metal.json` |
 | Gesso / `xr-probe-grazpedwri-cast` | GRAZPEDWRI-DX, hold-out 30% | 12 pacientes positivos — `evidence/measured/grazpedwri-dx-sample-test30/xr-probe-grazpedwri-cast/cast.json` |
 | Esteatose / `us-probe-liver-steatosis` | Byra (55 pacientes, um centro) | 19 positivos e 9 negativos no teste — `evidence/measured/byra-fatty-liver/us-probe-liver-steatosis/liver_steatosis.json` |
+| Índice cardiotorácico / `xrv-pspnet-chestxdet` (`xrv-pspnet-chestxdet@mendeley-heart`, medido em 02/01/2027) | Heart Dataset (Mendeley, 111 RX PA, máscaras de três radiologistas), vazamento nenhum pela tabela | 1 abstenção em 111 (testing-9, tórax cortado na borda lateral) > tolerância 0 do 2026-11-v1; nas outras 110, ICC(2,1) 0,829 [0,746; 0,892], viés de Bland-Altman −0,026 (limites −0,095 e 0,042), erro absoluto médio 0,031; mesmo sem a abstenção, o limite inferior ficaria abaixo da barra de 0,75. Medição exploratória (sem id de paciente, procedência não declarada): trio em D — `evidence/measured/mendeley-heart/xrv-pspnet-chestxdet/cardiomegaly_ctr.json` |
 
 ### RX de tórax: TorchXRayVision no NIH ChestX-ray14 (82 registros)
 
@@ -581,10 +582,8 @@ medidos.
 - **Pré-especificado, em inferência** o item público de TC
   `totalseg-lung-nodules@lndb` (detecção de nódulo pulmonar por paciente; referência sem
   consenso entre leitores; vazamento possível, teto C; [Datasheet LNDb](docs/datasheets/lndb.md)).
-- **Pré-especificado em 01/01/2027, aguardando predição** o item público de RX
-  `xrv-pspnet-chestxdet@mendeley-heart` (concordância do índice cardiotorácico contra máscaras
-  de três radiologistas; procedência fraca e sem DICOM, então só a concordância é julgada, não o
-  limiar 0,5; [Datasheet Heart Dataset](docs/datasheets/mendeley-heart.md)).
+- **Medido em 02/01/2027** o item `xrv-pspnet-chestxdet@mendeley-heart`: não elegível por uma
+  abstenção (tabela de não elegíveis acima; [Datasheet Heart Dataset](docs/datasheets/mendeley-heart.md)).
 - **Pré-especificado em 01/01/2027, aguardando predição e linhagem** o item público de TC
   `ct-biomarkers@amos-ct#splenomegaly` (concordância do volume esplênico contra a máscara de
   referência em 290 TC do AMOS; referência semiautomática revisada por radiologistas; linhagem

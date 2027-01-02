@@ -312,6 +312,20 @@
       "condition_id": "cxr.cardiomegaly",
       "distributed": true,
       "headline": null,
+      "label": "cardiomegaly_ctr",
+      "level": "D",
+      "limited_by": [
+        "measured:mendeley-heart:xrv-pspnet-chestxdet:cardiomegaly_ctr:agreement: medição exploratória (identificação de paciente indisponível; unidade e bootstrap por imagem; procedência e aprovação ética não declaradas); fora do cálculo"
+      ],
+      "model_id": "xrv-pspnet-chestxdet",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.cardiomegaly",
+      "distributed": true,
+      "headline": null,
       "label": "cardiomegaly",
       "level": "D",
       "limited_by": [],
@@ -1924,6 +1938,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "1fe806932e614a15568aa0959a3a335e5c134eff6898b03d22159104ebe371da",
+  "evidence_digest": "5b6a6d23c6a4c4c128c1e744180b4572c34062d1b8dec6ff582d5689ffc9ada8",
   "protocol_id": "2026-11-v1"
 }
