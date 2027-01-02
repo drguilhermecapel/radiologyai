@@ -10,3 +10,5 @@ ec7ca3a87fa3fddca18d37b446be26673be61661:tests/unit/persistence/test_persistence
 3d086739d6b4ee18fe4a1d3547dbc20f0377af9b:tests/unit/interop/test_interop_ingest.py:generic-api-key:283
 d6b8cfe7d60b0dd569e4ec3b4c38fa97ebdaace0:tests/unit/interop/test_interop_ingest.py:generic-api-key:279
 d6b8cfe7d60b0dd569e4ec3b4c38fa97ebdaace0:tests/integration/test_audit_fixes_main.py:generic-api-key:16
+# Falso positivo verificado (2027-01-02): sha256 dos pesos do PSPNet (o mesmo fixado no manifesto xrv-pspnet-chestxdet), casado pela regra jfrog (PR #91).
+cc6ba37ffc63df219dcd1d4d86f595790599541c:evidence/measured/mendeley-heart/xrv-pspnet-chestxdet/cardiomegaly_ctr.json:jfrog-identity-token:99

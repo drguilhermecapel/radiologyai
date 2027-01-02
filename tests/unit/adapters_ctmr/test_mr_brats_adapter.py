@@ -26,10 +26,12 @@ from radiologyai.analysis.types import AbstentionReason, ImageData, ImageKind, I
 from radiologyai.catalog.schema import ExamType
 from radiologyai.errors import IntegrityCheckError, ManifestError
 
-pytest.importorskip("torch")
-pytest.importorskip("monai")
-
-import torch  # noqa: E402
+# Sem ``importorskip`` no módulo: o pulo na importação deixaria o arquivo fora de
+# ``sys.modules`` e reprovaria ``test_todo_arquivo_de_teste_foi_importado`` no CI sem [ml].
+HAS_ML = all(importlib.util.find_spec(m) is not None for m in ("torch", "monai"))
+pytestmark = pytest.mark.skipif(not HAS_ML, reason="requer torch e monai (extra [ml])")
+if HAS_ML:
+    import torch
 
 from radiologyai.analysis.adapters.mr_brats import (  # noqa: E402
     CHANNEL_ROLES,
@@ -109,19 +111,21 @@ def _four(shape: tuple[int, int, int] = SHAPE, **kw: Any) -> dict[str, ImageData
     return out
 
 
-class _ChannelEcho(torch.nn.Module):
-    """Rede falsa: logit do canal ``c`` = 10 x entrada normalizada do canal ``c`` - 1.
+if HAS_ML:
 
-    O fundo (0 após a normalização ``nonzero``) e o preenchimento da janela ficam em
-    logit -1 (sigmoide < 0,5); só voxels acima da média do canal passam do limiar.
-    """
+    class _ChannelEcho(torch.nn.Module):
+        """Rede falsa: logit do canal ``c`` = 10 x entrada normalizada do canal ``c`` - 1.
 
-    def __init__(self) -> None:
-        super().__init__()
-        self.anchor = torch.nn.Parameter(torch.zeros(1))
+        O fundo (0 após a normalização ``nonzero``) e o preenchimento da janela ficam em
+        logit -1 (sigmoide < 0,5); só voxels acima da média do canal passam do limiar.
+        """
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return x[:, :3] * 10.0 - 1.0
+        def __init__(self) -> None:
+            super().__init__()
+            self.anchor = torch.nn.Parameter(torch.zeros(1))
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return x[:, :3] * 10.0 - 1.0
 
 
 def _loaded(model: torch.nn.Module | None = None, **config: Any) -> MonaiBratsAdapter:
