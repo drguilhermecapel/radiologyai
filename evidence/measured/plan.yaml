@@ -538,11 +538,7 @@ jobs:
       - "Contagem só da entrada em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede (imagens baixadas, md5 do Zenodo conferido, CRC-32 por membro): dos 152 elegíveis, 140 passam nos portões e 12 se abstêm por pré-condição de aquisição; esses 12 valem Dice 0 nas três sub-regiões em que estão na população. Nenhum limiar muda depois desta contagem."
   # ------------------------------------------------------------------ RX: índice cardiotorácico
   - id: xrv-pspnet-chestxdet@mendeley-heart
-    status: pending
-    reason: >-
-      pré-especificado em 01/01/2027 antes de qualquer predição no Heart Dataset (Mendeley
-      10.17632/czmn5ypdz5.2); aguarda a predição (scripts/predict_xr_heart_ctr.py predict), que roda
-      depois das filas de TC para não disputar memória com elas
+    status: measure
     endpoint: agreement
     model_id: xrv-pspnet-chestxdet
     dataset_id: mendeley-heart
