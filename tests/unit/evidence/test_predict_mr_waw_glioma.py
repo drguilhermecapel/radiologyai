@@ -139,6 +139,7 @@ def test_dice_and_status():
 def _facts(cls: str = "present") -> dict:
     return {
         "patient_id": "5",
+        "exam": 0,
         "voxel_ml": 0.001,
         "field_strength": "3T",
         "tc_class": cls,
@@ -149,6 +150,7 @@ def _facts(cls: str = "present") -> dict:
 def test_region_record_counts_failures_as_zero():
     ref = np.array([1, 1, 0, 0], dtype=bool)
     ok = mod.region_record("TC", _facts(), {}, np.array([1, 0, 0, 0], bool), ref)
+    assert ok["image_id"] == "5_0"
     assert ok["dice"] == pytest.approx(2 / 3)
     assert ok["pred_ml"] == pytest.approx(0.001)
     assert mod.region_record("TC", _facts(), {"abstention": "x"}, None, ref)["dice"] == 0.0
@@ -181,12 +183,12 @@ def test_to_product_grid_transposes():
     assert mod.to_product_grid(arr).shape == (4, 3, 2)
 
 
-def test_plan_preregisters_three_pending_regions_without_known_leakage():
+def test_plan_preregisters_three_regions_without_known_leakage():
     jobs = {j.id: j for j in load_plan().jobs if j.dataset_id == "waw-glioma"}
     assert set(jobs) == {f"monai-brats@waw-glioma#{r}" for r in mod.REGIONS}
     for region in mod.REGIONS:
         job = jobs[f"monai-brats@waw-glioma#{region}"]
-        assert job.status == "pending"
+        assert job.status in {"pending", "measure"}
         assert (job.endpoint, job.dice_column, job.label) == ("segmentation", "dice", region)
         assert job.condition_id == "mr.glioma_segmentation"
         assert job.predictions == f"monai-brats/waw-glioma/evidence_{region.lower()}.parquet"

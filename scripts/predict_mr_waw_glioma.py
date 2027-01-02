@@ -539,6 +539,8 @@ def region_record(
     record: dict[str, Any] = {
         "case_id": facts["patient_id"],
         "patient_id": facts["patient_id"],
+        # Exigido pelo executor do plano; um exame pré-operatório por paciente.
+        "image_id": f"{facts['patient_id']}_{facts['exam']}",
         "region": region,
         "status": status,
         "ref_class": facts[f"{key}_class"],
