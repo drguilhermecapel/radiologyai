@@ -3146,22 +3146,20 @@ entries:
   - pré-especificado em 30/12/2026 antes de qualquer inferência no LNDb; aguarda o download (24,3 GB,
     Zenodo 8348419), a conversão .mhd para NIfTI e a predição
 - job: totalseg-kidney-cysts@kits23
-  outcome: pendente
+  outcome: reprovado
   model_id: totalseg-kidney-cysts
   dataset_id: kits23
   label: kidney_cyst
   condition_id: ct.kidney_cyst
   endpoint: segmentation
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/kits23/totalseg-kidney-cysts/kidney_cyst.json
+  kind: measured_external
+  leakage: known
+  n_total: 241
+  n_positive: 241
   reasons:
-  - pré-especificado em 30/12/2026 antes de qualquer inferência no KiTS23; aguarda a predição (scripts/predict_ct_kits23.py;
-    cada imagem é baixada na hora, conferida pelo sha256 do Hugging Face e apagada depois) e a conferência
-    de linhagem por imagem contra as TC do TotalSegmentator v3
+  - Dice médio 0.4254 < segmentation_dice_min 0.85
 - job: xrv-densenet121-pc@nih-cxr14-sample300
   outcome: excluido
   model_id: xrv-densenet121-pc

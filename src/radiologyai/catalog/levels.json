@@ -39,6 +39,18 @@
       "visibility": "research"
     },
     {
+      "basis": [],
+      "condition_id": "ct.kidney_cyst",
+      "distributed": true,
+      "headline": null,
+      "label": "kidney_cyst",
+      "level": "D",
+      "limited_by": [],
+      "model_id": "totalseg-kidney-cysts",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
       "basis": [
         "measured:plethora:totalseg-pleural-pericard-effusion:pleural_effusion:segmentation"
       ],
@@ -1912,6 +1924,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "f01f60a104c36091e2882a4794b4de5e4e1d2fe2db41fbfe29c8580553c214e1",
+  "evidence_digest": "1fe806932e614a15568aa0959a3a335e5c134eff6898b03d22159104ebe371da",
   "protocol_id": "2026-11-v1"
 }

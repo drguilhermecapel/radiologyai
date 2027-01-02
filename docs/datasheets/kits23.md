@@ -67,3 +67,22 @@ conhecido.
 - Consequência, pela regra fixada antes: vazamento conhecido. `totalsegmentator-ct` passa a
   derivar de `kits23` em `src/radiologyai/evidence/leakage.py`; o item fica limitado ao nível C e
   uma medição abaixo da barra não o refuta.
+
+## Resultados medidos
+
+`totalseg-kidney-cysts@kits23`, medido em 02/01/2027 a partir de um commit limpo. **Reprovado.** O registro é `evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json`: Dice médio 0,425 [0,384; 0,467], mediana 0,437, nos 241 pacientes com cisto ≥ 0,1 mL na referência. A barra é Dice médio ≥ 0,85. Dezessete predições vazias contam como 0, e também as três TC mortas por memória com a fila rodando sozinha (case_00151, case_00156 e case_00442, erro do produto pela regra registrada antes de qualquer métrica). O vazamento é conhecido pela regra de linhagem fixada antes de qualquer inferência, então a reprovação não refuta `ct.kidney_cyst` e o trio fica em D.
+
+Houve duas falhas de bancada, case_00114 e case_00115, refeitas sozinhas depois do fim da fila. Na análise conservadora da emenda de 01/01/2027, em que os dois casos contam como 0 (`evidence_conservative.parquet`, no cache da bancada, ao lado das linhas do `evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json`), o Dice médio é 0,422 e o veredito não muda.
+
+Análises secundárias pré-especificadas, sem julgamento, das linhas do `evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json`:
+
+| Análise (`evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json`) | Resultado |
+|---|---|
+| Dice por tercil de volume de cisto (limites 2,032 e 12,045 mL) | média 0,232 (mediana 0,112), 0,393 (0,315) e 0,654 (0,744); 81, 80 e 80 pacientes (`evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json`) |
+| Dice por bloco | casos 0-299 (KiTS19/21, fase corticomedular): 0,392 em 142; demais: 0,473 em 99 |
+| Sensibilidade por cisto (conectividade 26) | 549 de 889 cistos de referência com algum voxel previsto |
+| Componentes previstos sem voxel de referência (população) | 348: 197 dentro do rótulo de tumor e 151 fora |
+| Detecção por paciente, ponto do manifesto (≥ 0,1 mL) | sensibilidade 218/241 (0,905); especificidade 96/241 (0,398) contra os sem cisto rotulado |
+| A mesma regra sem os voxels previstos dentro do tumor | sensibilidade 211/241 (0,876); especificidade 169/241 (0,701) |
+
+Na detecção descritiva, erro e abstenção contam como erro nos dois braços: as três TC mortas por memória entre os positivos e uma abstenção entre os negativos (case_00516). Os negativos são ausência de rótulo no circuito de anotação, sem leitura independente de ausência de cisto, e a exaustividade para cistos pequenos não é documentada; por isso a especificidade é só descritiva. Boa parte dos falsos positivos cai dentro do tumor: é uma coorte de massa renal, e tumores císticos têm rótulo 2.

@@ -8,12 +8,12 @@ Saídas em D têm visibilidade de pesquisa.
 | Modalidade | Catalogadas | Saída registrada | Modelos distribuídos¹ | A | B | C | D | Refutadas |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | RX | 23 | 23 | 23 | 2 | 0 | 2 | 19 | 16 |
-| TC | 15 | 13 | 3 | 0 | 0 | 0 | 3 | 2 |
+| TC | 15 | 13 | 4 | 0 | 0 | 0 | 4 | 2 |
 | RM | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Mamografia | 2 | 2 | 2 | 1 | 0 | 0 | 1 | 1 |
 | Ultrassom | 3 | 3 | 3 | 0 | 0 | 0 | 3 | 0 |
 | Ecocardiografia | 17 | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
-| **Total** | **63** | **42** | **32** | 3 | 0 | 2 | 27 | 19 |
+| **Total** | **63** | **42** | **33** | 3 | 0 | 2 | 28 | 19 |
 
 ¹ Número de condições com ao menos um modelo distribuído no catálogo.
 
@@ -35,7 +35,6 @@ das predições, da referência e do protocolo.
 | `mimic-cxr-test-radiologist` | 8 | 21 | 59 |
 | `rsna-pneumonia` | 1 | 4 | 6 |
 | `amos-ct` | 0 | 0 | 2 |
-| `kits23` | 0 | 0 | 1 |
 | `lndb` | 0 | 0 | 1 |
 | `mendeley-heart` | 0 | 0 | 1 |
 | `mslesseg` | 0 | 0 | 1 |
