@@ -68,3 +68,18 @@ A conferência usa as 1939 TC do TotalSegmentator v3 (Zenodo 22688904), versão 
 que ela contenha todo o treino do Dataset297 é **suposição não conferida**. Critério do PleThora e do
 KiTS23: projeções coronal e sagital em passa-alta, min(NCC) >= 0,6, controle positivo por caso.
 Qualquer correspondência torna o vazamento do item conhecido (teto C).
+
+## Emenda de 02/01/2027: volume hepático (antes de qualquer predição)
+
+- Segundo item: `ct-biomarkers@amos-ct#hepatomegaly`, concordância (ICC) do `liver_volume_ml` do
+  produto contra o volume do rótulo 6 (fígado). Mesma regra de população do baço.
+- Contagem só pela referência: 277 elegíveis, 0 com fígado vazio e 23 com fígado encostando no
+  limite do exame. 274 casos são elegíveis para os dois órgãos e 3 só para o fígado. A predição
+  roda uma vez na união (293 TC) e grava as duas medidas.
+- Medida pura: `liver_volume_ml` já é emitido pelo `ct-biomarkers`; o manifesto não tem rótulo
+  nem ponto de operação de hepatomegalia (REQ-134 exige ponto com fonte) e nenhum limiar é usado.
+- A linhagem confere a união e conta as correspondências por população; a regra de vazamento de
+  cada item olha só a sua população.
+- O diâmetro da aorta abdominal ficou fora: o produto delimita a região abdominal pelas vértebras
+  T12/L1 do próprio modelo, e o AMOS não rotula vértebras, então a referência não seria
+  independente.

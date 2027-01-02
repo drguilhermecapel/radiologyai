@@ -330,6 +330,40 @@ jobs:
       - "Licença conflitante: CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json; vale a mais restritiva. Predições por caso ficam fora do git."
       - "Metadados sem fase de contraste, kVp nem kernel; o volume não depende de fase. Coorte hospitalar com tumor ou anormalidade abdominal."
       - "Resultado prévio deste pipeline neste conjunto: nenhum conhecido."
+  - id: ct-biomarkers@amos-ct#hepatomegaly
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027, por emenda ao lote do AMOS, antes de qualquer predição no
+      AMOS; aguarda a mesma passada de predição do volume esplênico (scripts/predict_ct_amos.py
+      predict) e a conferência de linhagem por imagem contra as TC do TotalSegmentator v3
+    endpoint: agreement
+    model_id: ct-biomarkers
+    dataset_id: amos-ct
+    label: hepatomegaly
+    condition_id: ct.hepatomegaly
+    predictions: ct-biomarkers/amos-ct/evidence_liver.parquet
+    reference_column: y_true
+    measured_column: y_pred
+    training_data: [totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      AMOS 2022 (Zenodo 7262581): das 300 TC rotuladas (labelsTr 200 e labelsVa 100) de dois
+      hospitais de Longgang (Shenzhen, 2018-2021), as 277 com fígado de referência presente e sem
+      encostar no limite do exame; uma TC por paciente, sem amostragem
+    weights:
+      total3mm_checkpoint: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__checkpoint_final.pth
+      total3mm_plans: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__plans.json
+      total3mm_dataset: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__dataset.json
+    manifest: totalseg-total-3mm
+    caveats:
+      - "Desfecho: liver_volume_ml do ct-biomarkers (mapa total do totalseg-total-3mm, contagem de voxels x volume do voxel) contra o volume do rótulo 6 da referência; barra do protocolo ICC(2,1) >= 0,75. Abstenção (inclusive fígado previsto encostando no limite do exame ou abstenção do modelo a montante), erro ou recusa ficam no denominador e reprovam (o 2026-11-v1 não tolera abstenção)."
+      - "Contagem da referência antes de qualquer predição: 277 elegíveis, 0 com fígado vazio e 23 com fígado encostando no limite do exame (regra touches_border do produto). 274 casos são elegíveis também para o baço e 3 só para o fígado; a predição roda uma vez na união (293 TC) e grava as duas medidas."
+      - "Medida pura (REQ-134): o manifesto não tem ponto de operação para hepatomegalia e nenhum limiar é usado aqui. A referência é volume de máscara, não diagnóstico clínico de hepatomegalia."
+      - "Referência semiautomática: pré-rotulação por redes 3D, revisão por cinco radiologistas juniores e validação por três seniores; teto interleitor desconhecido. Pode favorecer modelos parecidos com a rede de pré-rotulação."
+      - "Linhagem: mesma conferência do item do baço (TS v3, passa-alta, NCC >= 0,6 nas duas projeções, controle positivo), contada só nas TC desta população; qualquer correspondência torna o vazamento conhecido (teto C)."
+      - "Fora do escopo por decisão anterior à predição: o diâmetro da aorta abdominal, porque o produto delimita a região abdominal pelas vértebras T12/L1 do próprio modelo e o AMOS não rotula vértebras; a referência não seria independente."
+      - "Licença conflitante: CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json; vale a mais restritiva. Predições por caso ficam fora do git."
+      - "Resultado prévio deste pipeline neste conjunto: nenhum conhecido."
   # ------------------------------------------------------------------ RM: carga de lesão de substância branca
   - id: lst-ai@mslesseg#lesion
     status: pending
