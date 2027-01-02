@@ -37,6 +37,7 @@ das predições, da referência e do protocolo.
 | `kits23` | 0 | 0 | 1 |
 | `lndb` | 0 | 0 | 1 |
 | `mendeley-heart` | 0 | 0 | 1 |
+| `mslesseg` | 0 | 0 | 1 |
 | `rsna-screening-mammo` | 0 | 0 | 1 |
 
 ## Condições e saídas do modelo

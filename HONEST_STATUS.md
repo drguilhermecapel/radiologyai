@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **581 itens no plano, 259 registros medidos, 6 exclusões e 316 pendências**.
+O ledger contabiliza **582 itens no plano, 259 registros medidos, 6 exclusões e 317 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -587,6 +587,12 @@ medidos.
   `ct-biomarkers@amos-ct#splenomegaly` (concordância do volume esplênico contra a máscara de
   referência em 290 TC do AMOS; referência semiautomática revisada por radiologistas; linhagem
   contra o TotalSegmentator v3 a conferir por imagem; [Datasheet AMOS](docs/datasheets/amos-ct.md)).
+- **Pré-especificado em 02/01/2027, aguardando o modelo e uma decisão sobre o portão de entrada** o
+  item público de RM `lst-ai@mslesseg#lesion` (concordância do volume de lesão de substância branca
+  contra a máscara manual em 75 pacientes do MSLesSeg, primeiro exame de cada um; só medida, sem
+  limiar). O `lst-ai` ainda está `planned`, e o portão "sem crânio" do produto reprova 67 dos 75
+  pacientes pela entrada; sem emenda antes da predição, o item reprova por abstenção
+  ([Datasheet MSLesSeg](docs/datasheets/mslesseg.md)).
 
 ### Níveis: o que `levels.json` diz hoje
 

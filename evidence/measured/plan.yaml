@@ -330,6 +330,43 @@ jobs:
       - "Licença conflitante: CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json; vale a mais restritiva. Predições por caso ficam fora do git."
       - "Metadados sem fase de contraste, kVp nem kernel; o volume não depende de fase. Coorte hospitalar com tumor ou anormalidade abdominal."
       - "Resultado prévio deste pipeline neste conjunto: nenhum conhecido."
+  # ------------------------------------------------------------------ RM: carga de lesão de substância branca
+  - id: lst-ai@mslesseg#lesion
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer predição no MSLesSeg; aguarda o lst-ai virar
+      available (execução real ponta a ponta fora do MSLesSeg, dentro do orçamento de memória) e,
+      antes da predição, uma decisão registrada sobre o portão "sem crânio", que pela contagem só da
+      entrada reprova 67 dos 75 pacientes (sinal na face inferior do volume no MNI); depois, a
+      predição (scripts/predict_mr_mslesseg.py predict)
+    endpoint: agreement
+    model_id: lst-ai
+    dataset_id: mslesseg
+    label: lesion
+    condition_id: mr.white_matter_lesions
+    predictions: lst-ai/mslesseg/evidence.parquet
+    reference_column: y_true
+    measured_column: y_pred
+    training_data: [lst-ai-inhouse-491]
+    reference_standard: expert_segmentation
+    population: >-
+      MSLesSeg (figshare 27919209 v1, CC BY 4.0): os 75 pacientes de EM (53 do treino e 22 do teste
+      dos autores; Hospital Garibaldi, Catânia; 18 a 58 anos no primeiro exame), um exame por
+      paciente, o primeiro tempo, sem amostragem; T1w e FLAIR já no MNI152 de 1 mm e sem crânio
+    weights:
+      lst_data: /root/medai-cache/weights/registry/lst-ai/lst_data.zip
+    manifest: lst-ai
+    caveats:
+      - "Desfecho: white_matter_lesion_volume_ml do lst-ai (máscara binária do ensemble, limiar 0,5 do próprio LST-AI, na grade do FLAIR de entrada) contra o volume da máscara de referência (voxels x volume do voxel pela afim do NIfTI); barra do protocolo ICC(2,1) >= 0,75 com >= 30 pacientes. Abstenção (inclusive o portão 'sem crânio'), erro ou recusa ficam no denominador e reprovam (o 2026-11-v1 não tolera abstenção)."
+      - "Item só de medida (REQ-134): nenhum limiar de carga de lesão nem ponto de operação é avaliado ou declarado; a saída é carga de lesão, nunca diagnóstico de esclerose múltipla."
+      - "Um exame por paciente, pré-especificado: o primeiro tempo (T1 do treino; único exame do teste), sem troca por tempo posterior. Unidade = paciente (patient_id P<n>). Treino e teste dos autores entram juntos, porque o LST-AI não treinou em nenhum dos dois; split fica como coluna descritiva."
+      - "Contagem só da referência, antes de qualquer predição: 75 pacientes com FLAIR, T1 e máscara; 75 elegíveis (mesma grade e afim nas três imagens, máscara só com 0 e 1), nenhuma máscara vazia; volume calculado confere em 1% com a coluna Lesion Volume (mm³) da tabela clínica nos 75. Faixas de volume: 37 abaixo de 5 mL, 25 entre 5 e 20 mL e 13 acima de 20 mL."
+      - "Portão de entrada do produto (faces do volume em zero e volume não nulo <= 2500 mL, config congelada no manifesto antes desta contagem; heurística de engenharia, não validada): reprova 37 FLAIR e 60 T1, 67 pacientes ao todo. 96 das 97 reprovações têm sinal na face inferior do volume (z = -72 mm do MNI152 182 x 218 x 182, BET aplicado depois do registro), compatível com tronco encefálico e cerebelo cortados pelo campo, não conferido visualmente; 1 T1 passa de 2500 mL. Com o portão de hoje o item reprova por abstenção. Mudar o portão é emenda separada, antes da predição, justificada pela anatomia do recorte e não por desfecho do MSLesSeg; esta contagem fica registrada aqui como já conhecida."
+      - "Espaço MNI: os volumes, da referência e do produto, são medidos depois do registro afim de 12 graus de liberdade ao MNI152 (FLIRT), não no espaço nativo; a concordância vale nesse espaço. As matrizes de transformação (mat_files.zip) não são usadas."
+      - "Referência: máscaras manuais em FLAIR registrado (JIM 9.0) por um avaliador júnior, revisadas e validadas por um neurorradiologista e um neurologista seniores; uma máscara por exame, teto interleitor não publicado."
+      - "Aquisição heterogênea, sem protocolo único: aparelhos de 1,5 e 3 T, majoritariamente Philips (no primeiro exame: 41 Ingenia, 24 Achieva/Achieva dStream), alguns GE e 1 Siemens; o LST-AI treinou só em Philips Achieva 3 T de um centro. Intensidade de campo por exame não consta das tabelas."
+      - "Linhagem: treino do LST-AI privado (491 pares da TUM), sem lista de casos; o MSLesSeg vem de Catânia e foi publicado depois do artigo do LST-AI. Vazamento por declaração (nenhuma sobreposição conhecida), sem conferência por imagem possível. Que os pesos do pacote 2.0.0 sejam os do artigo de 2024, sem dado de treino adicional, não foi conferido."
+      - "Resultado prévio do LST-AI neste conjunto: nenhum conhecido; o artigo do MSLesSeg compara outros modelos. Predições e linhas por caso ficam fora do git."
   # ------------------------------------------------------------------ RX: índice cardiotorácico
   - id: xrv-pspnet-chestxdet@mendeley-heart
     status: pending
