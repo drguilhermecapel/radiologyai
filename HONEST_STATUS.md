@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **583 itens no plano, 259 registros medidos, 6 exclusões e 318 pendências**.
+O ledger contabiliza **600 itens no plano, 259 registros medidos, 6 exclusões e 335 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -300,7 +300,8 @@ conferido pela revisão adversarial, sem artefato versionado). A cardiomegalia �
 `nih` 0,825 / 0,825 / 0,826 (amostra completa / calibração / teste). O Open-i não publica id de paciente: divisão e bootstrap
 são agrupados por laudo, e um paciente com mais de um laudo pode cair nas duas metades, o que
 tende a otimizar a estimativa. Itens pré-especificados (`scripts/xrv_nih_evidence.py plan
---datasets openi-frontal`) e commitados antes da inferência.
+--datasets openi-frontal`) e commitados antes da inferência. Outros 17 itens, de `xrv-resnet50-res512-all` e
+`xrv-densenet121-res224-rsna`, foram pré-registrados em 02/01/2027 e seguem pendentes, sem métrica.
 
 Como ler:
 
@@ -599,6 +600,23 @@ medidos.
   inferior). Com os limiares fixados antes da recontagem, ele ainda reprova 44 dos 75 pacientes
   pela entrada (antes, 67), então o item reprova por abstenção pelas regras do protocolo
   ([Datasheet MSLesSeg](docs/datasheets/mslesseg.md)).
+- **Pré-registrados em 02/01/2027, aguardando inferência** 17 itens públicos de RX de tórax no
+  Open-i para dois classificadores TorchXRayVision ainda sem medição: `xrv-resnet50-res512-all`
+  (15 rótulos; entrada 512x512) e `xrv-densenet121-res224-rsna` (pneumonia e opacidade pulmonar).
+  Mesmos rótulos MeSH automáticos, população e agrupamento por laudo dos seis densenet121, mas
+  fixados depois de os resultados desses seis no Open-i serem conhecidos (ressalva no plano).
+  Treino declarado sem o Open-i (pc-nih-rsna-siim-vin; RSNA sobre imagens do NIH): vazamento
+  esperado `none` pela tabela de linhagem, diferente do densenet121 `all`, que treinou no Open-i.
+  O manifesto do ResNet50 passou a usar a chave `siim-acr-pneumothorax` da tabela (antes
+  `siim-pneumothorax`, sem linhagem declarada). Não há predição destes pesos no Open-i no cache
+  de avaliação (`eval-preds`).
+
+<details>
+<summary>Ids pré-registrados no Open-i (17)</summary>
+
+- `openi-frontal` (17): `xrv-resnet50-res512-all@openi-frontal#atelectasis`, `xrv-resnet50-res512-all@openi-frontal#cardiomegaly`, `xrv-resnet50-res512-all@openi-frontal#emphysema`, `xrv-resnet50-res512-all@openi-frontal#fibrosis`, `xrv-resnet50-res512-all@openi-frontal#fracture`, `xrv-resnet50-res512-all@openi-frontal#hernia`, `xrv-resnet50-res512-all@openi-frontal#infiltration`, `xrv-resnet50-res512-all@openi-frontal#lung_opacity`, `xrv-resnet50-res512-all@openi-frontal#mass`, `xrv-resnet50-res512-all@openi-frontal#nodule`, `xrv-resnet50-res512-all@openi-frontal#pleural_effusion`, `xrv-resnet50-res512-all@openi-frontal#pleural_thickening`, `xrv-resnet50-res512-all@openi-frontal#pneumonia`, `xrv-resnet50-res512-all@openi-frontal#pneumothorax`, `xrv-resnet50-res512-all@openi-frontal#pulmonary_edema`, `xrv-densenet121-res224-rsna@openi-frontal#lung_opacity`, `xrv-densenet121-res224-rsna@openi-frontal#pneumonia`
+
+</details>
 
 ### Níveis: o que `levels.json` diz hoje
 

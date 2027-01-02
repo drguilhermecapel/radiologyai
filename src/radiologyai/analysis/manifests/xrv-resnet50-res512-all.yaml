@@ -56,7 +56,7 @@ training_data:
 - padchest
 - nih-cxr14
 - rsna-pneumonia
-- siim-pneumothorax
+- siim-acr-pneumothorax
 - vindr-cxr
 labels:
 - key: atelectasis

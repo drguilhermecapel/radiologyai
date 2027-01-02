@@ -15,10 +15,18 @@ entra; ``nodule`` isolado x "Nodule or mass" não entra).
 
 ``plan`` imprime os itens ``measure`` do plano (um por modelo x conjunto x rótulo).
 
+Os modelos de :data:`PREREGISTERED` foram pré-registrados no Open-i depois de os seis
+densenet121 terem sido medidos lá; os itens deles levam a ressalva própria
+(:data:`PREREGISTERED_CAVEATS`) no lugar da escolha dos pesos ``pc`` e da inferência em
+fragmentos, que não se aplicam a eles.
+
 Uso::
 
     python scripts/xrv_nih_evidence.py convert
     python scripts/xrv_nih_evidence.py plan > /tmp/jobs.yaml
+    python scripts/xrv_nih_evidence.py plan --datasets openi-frontal \\
+        --models xrv-resnet50-res512-all,xrv-densenet121-res224-rsna \\
+        --status pending --reason "medição pendente: ..."
 """
 
 from __future__ import annotations
@@ -44,6 +52,13 @@ MODELS = (
     "xrv-densenet121-res224-all",
     "xrv-densenet121-res224-nih",
 )
+# Pré-registrados só no Open-i em 2027-01-02, antes de qualquer predição deles.
+PREREGISTERED = (
+    "xrv-resnet50-res512-all",
+    "xrv-densenet121-res224-rsna",
+)
+KNOWN_MODELS = (*MODELS, *PREREGISTERED)
+PREREGISTERED_DATASETS = ("openi-frontal",)
 
 # chave do manifesto -> coluna de rótulo no conjunto (sem o prefixo y_)
 NIH_TEST_MAP = {
@@ -92,6 +107,11 @@ GOOGLE_MAP = {
     "lung_opacity": "lung_opacity",  # "Airspace opacity"
     "lung_lesion": "nodule_or_mass",  # "Nodule or mass"
 }
+
+OPENI_PC_CAVEAT = (
+    "Pesos pc escolhidos como modelo de validação externa em c80c22e (2026-09-09), antes "
+    "de qualquer medição no Open-i; não houve comparação entre modelos no Open-i."
+)
 
 DATASETS: dict[str, dict[str, Any]] = {
     "nih-cxr14-test": {
@@ -149,12 +169,39 @@ DATASETS: dict[str, dict[str, Any]] = {
             "O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e "
             "bootstrap) é por laudo (uid); um paciente com mais de um laudo pode cair nas duas "
             "metades, o que tende a otimizar a estimativa.",
-            "Pesos pc escolhidos como modelo de validação externa em c80c22e (2026-09-09), antes "
-            "de qualquer medição no Open-i; não houve comparação entre modelos no Open-i.",
+            OPENI_PC_CAVEAT,
             "138 frontais do Open-i entraram na calibração do limiar do portão OOD "
             "(eval-preds/_gates/summary.json); o portão não é aplicado nesta medição.",
         ],
     },
+}
+
+FRAGMENTS_CAVEAT = (
+    "Inferência feita em fragmentos ao longo de vários commits (código de inferência e "
+    "adaptador sem mudança funcional entre eles); o checkout limpo vale para o cálculo das "
+    "métricas."
+)
+_PREREG_COMMON = (
+    "Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois "
+    "de os seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto "
+    "(resultados conhecidos). O modelo entra por completar os classificadores TorchXRayVision do "
+    "catálogo, não por desempenho; os rótulos são a interseção das cabeças do manifesto com o "
+    "mapa do Open-i já usado nos seis."
+)
+PREREGISTERED_CAVEATS: dict[str, tuple[str, ...]] = {
+    "xrv-resnet50-res512-all": (
+        _PREREG_COMMON,
+        "ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram "
+        "224x224. Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é "
+        "outro checkpoint e treinou no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não "
+        "têm limiar de operação na biblioteca e ficam fora do manifesto.",
+    ),
+    "xrv-densenet121-res224-rsna": (
+        _PREREG_COMMON,
+        "Só duas cabeças treinadas (Pneumonia e Lung Opacity), do desafio RSNA Pneumonia (imagens "
+        "do NIH); no Open-i os dois rótulos são substrings do MeSH automático, de definição "
+        "diferente da do desafio.",
+    ),
 }
 
 KEEP = ("image_id", "patient_id", "sex", "age", "view")
@@ -203,12 +250,28 @@ def convert(datasets: list[str], models: tuple[str, ...] = MODELS) -> int:
     return 0
 
 
-def plan(datasets: list[str], status: str, reason: str | None) -> int:
+def _caveats(mid: str, ds: str) -> list[str]:
+    info = DATASETS[ds]
+    if mid not in PREREGISTERED:
+        return [*info["caveats"], FRAGMENTS_CAVEAT]
+    own = PREREGISTERED_CAVEATS[mid]
+    return [c for c in info["caveats"] if c != OPENI_PC_CAVEAT] + list(own)
+
+
+def plan_jobs(
+    datasets: list[str],
+    status: str,
+    reason: str | None,
+    models: tuple[str, ...] = MODELS,
+) -> list[dict[str, Any]]:
+    """Itens do plano, um por modelo x conjunto x rótulo (nada lido além dos manifestos)."""
     jobs = []
-    for mid in MODELS:
+    for mid in models:
         man = _manifest(mid)
         fname = man["weights"][0]["filename"]
         for ds in datasets:
+            if mid in PREREGISTERED and ds not in PREREGISTERED_DATASETS:
+                raise ValueError(f"{mid} só foi pré-registrado em {PREREGISTERED_DATASETS}")
             info = DATASETS[ds]
             for key, _ycol, cond in _pairs(mid, ds):
                 head: dict[str, Any] = {"id": f"{mid}@{ds}#{key}", "status": status}
@@ -229,14 +292,19 @@ def plan(datasets: list[str], status: str, reason: str | None) -> int:
                         "population": info["population"],
                         "weights": {"model": str(WEIGHTS_DIR / fname)},
                         "manifest": mid,
-                        "caveats": [
-                            *info["caveats"],
-                            "Inferência feita em fragmentos ao longo de vários commits (código de "
-                            "inferência e adaptador sem mudança funcional entre eles); o checkout "
-                            "limpo vale para o cálculo das métricas.",
-                        ],
+                        "caveats": _caveats(mid, ds),
                     }
                 )
+    return jobs
+
+
+def plan(
+    datasets: list[str],
+    status: str,
+    reason: str | None,
+    models: tuple[str, ...] = MODELS,
+) -> int:
+    jobs = plan_jobs(datasets, status, reason, models)
     yaml.safe_dump(jobs, sys.stdout, allow_unicode=True, sort_keys=False, width=100)
     return 0
 
@@ -245,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("command", choices=("convert", "plan"))
     ap.add_argument("--datasets", default=",".join(DATASETS), help="separados por vírgula")
-    ap.add_argument("--models", default=",".join(MODELS), help="conversão, separados por vírgula")
+    ap.add_argument("--models", default=",".join(MODELS), help="separados por vírgula")
     ap.add_argument("--status", choices=("measure", "pending"), default="measure")
     ap.add_argument("--reason", help="obrigatório com --status pending")
     args = ap.parse_args(argv)
@@ -255,12 +323,14 @@ def main(argv: list[str] | None = None) -> int:
         ap.error(f"conjuntos desconhecidos: {unknown}")
     if args.status == "pending" and not args.reason:
         ap.error("--status pending exige --reason")
+    models = tuple(m for m in args.models.split(",") if m)
+    if not models or set(models) - set(KNOWN_MODELS):
+        ap.error("--models exige IDs da lista de modelos XRV conhecida")
+    if set(models) & set(PREREGISTERED) and set(datasets) - set(PREREGISTERED_DATASETS):
+        ap.error(f"{sorted(PREREGISTERED)} só têm itens em {list(PREREGISTERED_DATASETS)}")
     if args.command == "convert":
-        models = tuple(m for m in args.models.split(",") if m)
-        if not models or set(models) - set(MODELS):
-            ap.error("--models exige IDs da lista de modelos XRV conhecida")
         return convert(datasets, models)
-    return plan(datasets, args.status, args.reason)
+    return plan(datasets, args.status, args.reason, models)
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ pulado se já existe. Rode cada fragmento sob o lock pesado, por exemplo::
 
 Conjuntos: ``nih-cxr14-test`` (split oficial de teste, 10 fragmentos parquet),
 ``openi-frontal`` (Open-i com ViewPosition PA/AP no índice, 10 fragmentos).
+Cada modelo recebe a imagem no lado de entrada do seu adaptador (224 nos densenet121,
+512 no ``xrv-resnet50-res512-all``).
 O subconjunto do Google (releitura adjudicada) é derivado no ``--merge`` de
 ``nih-cxr14-test`` por junção com ``google_labels_joined.csv``.
 """
@@ -188,6 +190,22 @@ def load_adapters(model_ids: list[str]) -> dict[str, Any]:
     return {mid: (registry.load(mid), registry.provenance(mid)) for mid in model_ids}
 
 
+def models_by_input_size(adapters: dict[str, Any]) -> dict[int, list[str]]:
+    """Agrupa os modelos pelo lado da entrada (``input_resolution`` da biblioteca).
+
+    Cada modelo recebe a imagem no lado do próprio adaptador, como no produto
+    (``XrvClassifierAdapter._tensor``): os densenet121 usam 224, o resnet50-res512-all 512.
+    """
+    groups: dict[int, list[str]] = {}
+    for mid, (adapter, _prov) in adapters.items():
+        groups.setdefault(int(adapter._size), []).append(mid)
+    return dict(sorted(groups.items()))
+
+
+def preprocessing_note(size: int) -> str:
+    return f"radiologyai.analysis.adapters.xr_common.xrv_input(size={size})"
+
+
 def run_shard(dataset: str, shard: int, model_ids: list[str], limit: int | None = None) -> None:
     import pandas as pd
     import torch
@@ -200,29 +218,36 @@ def run_shard(dataset: str, shard: int, model_ids: list[str], limit: int | None 
         print(f"[{dataset}#{shard}] já feito para todos os modelos")
         return
     adapters = load_adapters(pending)
+    by_size = models_by_input_size(adapters)
     meta_rows: list[dict[str, Any]] = []
     logits: dict[str, list[np.ndarray]] = {m: [] for m in pending}
     started = time.monotonic()
-    batch_planes: list[np.ndarray] = []
+    batch_planes: dict[int, list[np.ndarray]] = {size: [] for size in by_size}
+    in_batch = 0
 
     def flush() -> None:
-        if not batch_planes:
+        nonlocal in_batch
+        if not in_batch:
             return
-        tensor = torch.from_numpy(np.stack(batch_planes))[:, None]
-        for mid in pending:
-            adapter = adapters[mid][0]
-            logits[mid].append(adapter.logits(tensor).numpy().astype(np.float32))
-        batch_planes.clear()
+        for size, mids in by_size.items():
+            tensor = torch.from_numpy(np.stack(batch_planes[size]))[:, None]
+            for mid in mids:
+                adapter = adapters[mid][0]
+                logits[mid].append(adapter.logits(tensor).numpy().astype(np.float32))
+            batch_planes[size].clear()
+        in_batch = 0
 
     for i, row in enumerate(SOURCES[dataset](shard)):
         if limit is not None and i >= limit:
             break
         data = row.pop("bytes")
         image = raster_image(data, view=row["view"], age=row["age"], sex=row["sex"])
-        batch_planes.append(xrv_input(image, 224))
+        for size in by_size:
+            batch_planes[size].append(xrv_input(image, size))
+        in_batch += 1
         row["image_sha256"] = hashlib.sha256(data).hexdigest()
         meta_rows.append(row)
-        if len(batch_planes) == BATCH:
+        if in_batch == BATCH:
             flush()
         if (i + 1) % 512 == 0:
             rate = (i + 1) / (time.monotonic() - started)
@@ -251,7 +276,7 @@ def run_shard(dataset: str, shard: int, model_ids: list[str], limit: int | None 
                 "git_sha": git_sha(),
                 "command": command_line(),
                 "seconds": round(time.monotonic() - started, 1),
-                "preprocessing": "radiologyai.analysis.adapters.xr_common.xrv_input(size=224)",
+                "preprocessing": preprocessing_note(int(adapter._size)),
             },
         )
         print(f"[{dataset}#{shard}] {mid}: {len(frame)} linhas -> {out}")

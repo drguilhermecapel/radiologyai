@@ -5087,6 +5087,730 @@ jobs:
       o portão não é aplicado nesta medição.
     - Inferência feita em fragmentos ao longo de vários commits (código de inferência e adaptador sem mudança
       funcional entre eles); o checkout limpo vale para o cálculo das métricas.
+  # PRÉ-REGISTRADOS em 2027-01-02 (scripts/xrv_nih_evidence.py plan --datasets openi-frontal
+  # --models xrv-resnet50-res512-all,xrv-densenet121-res224-rsna --status pending), antes de
+  # qualquer predição destes pesos no Open-i; nada abaixo muda depois de ver resultados (só status/reason).
+  - id: xrv-resnet50-res512-all@openi-frontal#atelectasis
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: atelectasis
+    condition_id: cxr.atelectasis
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: atelectasis
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#cardiomegaly
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: cardiomegaly
+    condition_id: cxr.cardiomegaly
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: cardiomegaly
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#emphysema
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: emphysema
+    condition_id: cxr.emphysema
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: emphysema
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#fibrosis
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: fibrosis
+    condition_id: cxr.pulmonary_fibrosis
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: fibrosis
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#fracture
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: fracture
+    condition_id: cxr.fracture
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: fracture
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#hernia
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: hernia
+    condition_id: cxr.hernia
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: hernia
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#infiltration
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: infiltration
+    condition_id: cxr.infiltration
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: infiltration
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#lung_opacity
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: lung_opacity
+    condition_id: cxr.lung_opacity
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: lung_opacity
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#mass
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: mass
+    condition_id: cxr.lung_mass
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: mass
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#nodule
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: nodule
+    condition_id: cxr.lung_nodule
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: nodule
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#pleural_effusion
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: pleural_effusion
+    condition_id: cxr.pleural_effusion
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: pleural_effusion
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#pleural_thickening
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: pleural_thickening
+    condition_id: cxr.pleural_thickening
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: pleural_thickening
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#pneumonia
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: pneumonia
+    condition_id: cxr.pneumonia
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: pneumonia
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#pneumothorax
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: pneumothorax
+    condition_id: cxr.pneumothorax
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: pneumothorax
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-resnet50-res512-all@openi-frontal#pulmonary_edema
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-resnet50-res512-all
+    dataset_id: openi
+    label: pulmonary_edema
+    condition_id: cxr.pulmonary_edema
+    predictions: xrv-resnet50-res512-all/openi-frontal/evidence.parquet
+    label_column: pulmonary_edema
+    score_scale: logit
+    training_data:
+    - padchest
+    - nih-cxr14
+    - rsna-pneumonia
+    - siim-acr-pneumothorax
+    - vindr-cxr
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/pc-nih-rsna-siim-vin-resnet50-test512-e400-state.pt
+    manifest: xrv-resnet50-res512-all
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - ResNet50 com entrada 512x512 (input_resolution da biblioteca); os seis densenet121 usaram 224x224.
+      Treino declarado pc-nih-rsna-siim-vin, sem o Open-i (o densenet121 'all' é outro checkpoint e treinou
+      no Open-i). 'Lung Lesion' e 'Enlarged Cardiomediastinum' não têm limiar de operação na biblioteca
+      e ficam fora do manifesto.
+  - id: xrv-densenet121-res224-rsna@openi-frontal#lung_opacity
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-densenet121-res224-rsna
+    dataset_id: openi
+    label: lung_opacity
+    condition_id: cxr.lung_opacity
+    predictions: xrv-densenet121-res224-rsna/openi-frontal/evidence.parquet
+    label_column: lung_opacity
+    score_scale: logit
+    training_data:
+    - rsna-pneumonia
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-rsna
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - Só duas cabeças treinadas (Pneumonia e Lung Opacity), do desafio RSNA Pneumonia (imagens do NIH);
+      no Open-i os dois rótulos são substrings do MeSH automático, de definição diferente da do desafio.
+  - id: xrv-densenet121-res224-rsna@openi-frontal#pneumonia
+    status: pending
+    reason: 'medição pendente: pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no
+      Open-i; aguarda a inferência (scripts/predict_xr_xrv.py --dataset openi-frontal) e a conversão (scripts/xrv_nih_evidence.py
+      convert)'
+    model_id: xrv-densenet121-res224-rsna
+    dataset_id: openi
+    label: pneumonia
+    condition_id: cxr.pneumonia
+    predictions: xrv-densenet121-res224-rsna/openi-frontal/evidence.parquet
+    label_column: pneumonia
+    score_scale: logit
+    training_data:
+    - rsna-pneumonia
+    - nih-cxr14
+    reference_standard: other
+    population: 'Indiana University / Open-i (NLMCXR, EUA); todas as radiografias frontais (PA/AP) com PNG
+      do índice local: 4014 imagens de 2561 laudos'
+    weights:
+      model: /root/medai-cache/weights/xrv/kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt
+    manifest: xrv-densenet121-res224-rsna
+    caveats:
+    - 'Rótulos: termos MeSH automáticos (labels_automatic, extraídos por máquina do laudo) por busca de
+      substring, como no Openi_Dataset do torchxrayvision; não é o MeSH ''major'' de curadores nem leitura
+      adjudicada da imagem. 1957 das 4014 frontais não têm termo automático e contam como negativas em todos
+      os rótulos.'
+    - 'Correspondência por substring: ''Edema'' inclui edemas não pulmonares; ''Lung Lesion'' casa só ''lesion''
+      (poucos positivos).'
+    - 'O Open-i não publica id de paciente: o agrupamento (divisão calibração/teste e bootstrap) é por laudo
+      (uid); um paciente com mais de um laudo pode cair nas duas metades, o que tende a otimizar a estimativa.'
+    - 138 frontais do Open-i entraram na calibração do limiar do portão OOD (eval-preds/_gates/summary.json);
+      o portão não é aplicado nesta medição.
+    - Pré-registrado em 2027-01-02, antes de qualquer predição destes pesos no Open-i, mas depois de os
+      seis densenet121-res224 da mesma biblioteca terem sido medidos neste conjunto (resultados conhecidos).
+      O modelo entra por completar os classificadores TorchXRayVision do catálogo, não por desempenho; os
+      rótulos são a interseção das cabeças do manifesto com o mapa do Open-i já usado nos seis.
+    - Só duas cabeças treinadas (Pneumonia e Lung Opacity), do desafio RSNA Pneumonia (imagens do NIH);
+      no Open-i os dois rótulos são substrings do MeSH automático, de definição diferente da do desafio.
   # ------------------------------------------------------------------ Mamografia
   - id: mammoscreen@cmmd
     status: measure
