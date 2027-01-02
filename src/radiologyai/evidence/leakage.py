@@ -249,6 +249,26 @@ DATASETS: dict[str, DatasetInfo] = {
         ),
         DatasetInfo("brats"),
         DatasetInfo(
+            "brats-2018",
+            ("brats",),
+            (
+                "treino do bundle MONAI brats_mri_segmentation: os 285 casos rotulados do "
+                "treino do BraTS 2018 (split próprio 200/42/43, docs/README.md do bundle); "
+                "dados de 19 instituições (Bakas 2018, arXiv:1811.02629, agradecimentos: "
+                "CBICA/UPenn, UAB, Heidelberg, Berna, Debrecen, MD Anderson, Washington "
+                "University, Tata Memorial e as coleções TCGA-GBM/LGG do TCIA)"
+            ),
+        ),
+        DatasetInfo(
+            "waw-glioma",
+            note=(
+                "WAW-Glioma (Bartnik et al., Medical University of Warsaw; Zenodo 22205631 v3, "
+                "CC BY 4.0): 192 adultos com glioma difuso (OMS CNS5 2-4), 152 exames "
+                "pré-operatórios co-registrados com máscara; instituição fora das 19 "
+                "contribuintes do BraTS 2018; não deriva de outro dataset"
+            ),
+        ),
+        DatasetInfo(
             "lst-ai-inhouse-491",
             note=(
                 "treino do LST-AI: 491 pares T1w + FLAIR de pacientes com EM/CIS de um único "

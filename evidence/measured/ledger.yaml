@@ -269,6 +269,56 @@ entries:
     (scripts/predict_mr_mslesseg.py predict). O portão "sem crânio" foi emendado em 02/01/2027 pela anatomia,
     antes de qualquer predição (face caudal com até 30 cm² de sinal); pela recontagem só da entrada ainda
     reprova 44 dos 75 pacientes, e o item reprova por abstenção pelas regras do protocolo
+- job: monai-brats@waw-glioma#WT
+  outcome: pendente
+  model_id: monai-brats
+  dataset_id: waw-glioma
+  label: WT
+  condition_id: mr.glioma_segmentation
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
+    available (adaptador com os pesos fixados pelo sha256 e execução real ponta a ponta fora do WAW-Glioma)
+    e, depois, o download das imagens pré-operatórias (3,2 GB) e a predição (scripts/predict_mr_waw_glioma.py
+    predict)
+- job: monai-brats@waw-glioma#TC
+  outcome: pendente
+  model_id: monai-brats
+  dataset_id: waw-glioma
+  label: TC
+  condition_id: mr.glioma_segmentation
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
+    available e a predição, como monai-brats@waw-glioma#WT
+- job: monai-brats@waw-glioma#ET
+  outcome: pendente
+  model_id: monai-brats
+  dataset_id: waw-glioma
+  label: ET
+  condition_id: mr.glioma_segmentation
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
+    available e a predição, como monai-brats@waw-glioma#WT
 - job: xrv-pspnet-chestxdet@mendeley-heart
   outcome: pendente
   model_id: xrv-pspnet-chestxdet

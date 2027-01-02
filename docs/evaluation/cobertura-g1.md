@@ -40,6 +40,7 @@ das predições, da referência e do protocolo.
 | `mendeley-heart` | 0 | 0 | 1 |
 | `mslesseg` | 0 | 0 | 1 |
 | `rsna-screening-mammo` | 0 | 0 | 1 |
+| `waw-glioma` | 0 | 0 | 3 |
 
 ## Condições e saídas do modelo
 

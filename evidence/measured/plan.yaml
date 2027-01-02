@@ -440,6 +440,95 @@ jobs:
       - "Aquisição heterogênea, sem protocolo único: aparelhos de 1,5 e 3 T, majoritariamente Philips (no primeiro exame: 41 Ingenia, 24 Achieva/Achieva dStream), alguns GE e 1 Siemens; o LST-AI treinou só em Philips Achieva 3 T de um centro. Intensidade de campo por exame não consta das tabelas."
       - "Linhagem: treino do LST-AI privado (491 pares da TUM), sem lista de casos; o MSLesSeg vem de Catânia e foi publicado depois do artigo do LST-AI. Vazamento por declaração (nenhuma sobreposição conhecida), sem conferência por imagem possível. Que os pesos do pacote 2.0.0 sejam os do artigo de 2024, sem dado de treino adicional, não foi conferido."
       - "Resultado prévio do LST-AI neste conjunto: nenhum conhecido; o artigo do MSLesSeg compara outros modelos. Predições e linhas por caso ficam fora do git."
+  # ------------------------------------------------------------------ RM: sub-regiões de glioma
+  - id: monai-brats@waw-glioma#WT
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats
+      virar available (adaptador com os pesos fixados pelo sha256 e execução real ponta a ponta fora
+      do WAW-Glioma) e, depois, o download das imagens pré-operatórias (3,2 GB) e a predição
+      (scripts/predict_mr_waw_glioma.py predict)
+    endpoint: segmentation
+    dice_column: dice
+    model_id: monai-brats
+    dataset_id: waw-glioma
+    label: WT
+    condition_id: mr.glioma_segmentation
+    predictions: monai-brats/waw-glioma/evidence_wt.parquet
+    training_data: [brats-2018]
+    reference_standard: expert_segmentation
+    population: >-
+      WAW-Glioma (Zenodo 22205631 v3, CC BY 4.0; Medical University of Warsaw): os 152 adultos com
+      glioma difuso (OMS CNS5, graus 2 a 4) que têm exame pré-operatório no arquivo co-registrado e
+      máscara, um exame por paciente (o pré-operatório de índice 0, o único de cada um), sem
+      amostragem; T1c, T1n, T2w e T2f já na grade do BraTS (240 x 240 x 155, 1 mm) e sem crânio;
+      população do item = os 152 com tumor inteiro (WT) >= 0,1 mL na referência
+    weights:
+      model: /root/medai-cache/weights/registry/monai-brats/model.pt
+    manifest: monai-brats
+    caveats:
+      - "Contagem só da referência, antes de qualquer predição (scripts/predict_mr_waw_glioma.py reference): 152 pacientes, 152 elegíveis (máscara e as quatro sequências do arquivo co-registrado na mesma grade 240 x 240 x 155 de 1 mm e na mesma afim; nenhuma máscara com rótulo fora de 0 a 4); rótulos {1, 2, 3} em 81, {2, 3} em 42, {2} em 26 e {1, 2} em 3; nenhum rótulo 4. WT >= 0,1 mL em 152; TC >= 0,1 mL em 116 (26 sem voxel, 10 entre 0 e 0,1 mL); ET >= 0,1 mL em 112 (29 sem voxel, 11 entre 0 e 0,1 mL)."
+      - "Sub-regiões pela convenção do BraTS sobre os rótulos do WAW (FL-PoST/FeTS 2.0: 1 núcleo necrótico, 2 anormalidade FLAIR, 3 realce, 4 leito de ressecção): WT = 1 U 2 U 3, TC = 1 U 3, ET = 3; o rótulo 4 fica fora das três. Predição = os três canais do bundle (0 TC, 1 WT, 2 ET) após a sigmoide e o limiar 0,5 do próprio bundle, sem a conversão para mapa único do inference.json; o adaptador expõe cada região com o nome TC, WT ou ET."
+      - "Dice por paciente na grade do arquivo co-registrado; abstenção, erro, recusa do carregador ou predição vazia valem 0 e ficam no denominador. Barra: Dice médio >= 0,85 em cada sub-região; os três itens (WT, TC, ET) são julgados em separado, sem média entre eles."
+      - "População de cada item: pacientes com a sub-região >= 0,1 mL na referência. Sub-região sem voxel ou entre 0 e 0,1 mL fica fora do Dice; o volume previsto nesses casos é só descritivo (descriptive.parquet). Detecção não é julgada: todo paciente tem glioma, e saída não vazia nunca é lida como 'tumor presente'."
+      - "Análises secundárias, sem julgamento, fixadas agora: Dice por tercil de volume da sub-região (limites só pela referência, em mL: WT 42,128 e 103,362; TC 6,244 e 27,597; ET 4,755 e 20,324); Dice por intensidade de campo (no t1c: 114 exames de 3 T, 33 de 1,5 T, 1 de 0,38 T e 4 sem registro) e por grau OMS da tabela clínica (74 de grau 4, 34 de grau 3 e 44 de grau 2 entre os 152); volume previsto de TC e ET nos pacientes sem a sub-região na referência."
+      - "Entrada: 2_1_preop_scans_coreg.zip (3.164.137.716 bytes, md5 0d24a3a2c76bc6fa9b5b6468679676b1), sequências t1c (pós-contraste TARDIO; o T1 precoce t1ce fica fora), t1n, t2w e t2f nos papéis t1c, t1, t2 e flair do manifesto. As imagens já estão sem crânio (SynthStrip, revisado à mão) e co-registradas pelo fluxo FL-PoST/FeTS na grade do BraTS (afim diag(-1, -1, 1), origem (0, 239, 0)), o que cobre o pré-processamento que o manifesto diz faltar; o adaptador não refaz registro nem remoção de crânio. Conferir, antes de virar measure, que a normalização do bundle (NormalizeIntensity nonzero, por canal) é a do adaptador."
+      - "Referência: máscaras iniciadas em agosto de 2025 por um nnU-Net pré-treinado do FL-PoST/FeTS 2.0 (identificador do modelo e comando não guardados, fets_run_manifest.csv), corrigidas à mão no ITK-SNAP e revistas por radiologista com experiência em neuro-oncologia; uma máscara por exame. O modelo de iniciação é da linhagem BraTS/FeTS e pode favorecer modelos treinados na mesma convenção (viés otimista possível). Teto interleitor publicado por rótulo, não por sub-região, em 15 pares pré-operatórios: Dice mediano 0,897 no núcleo necrótico (7 avaliáveis), 0,981 na anormalidade FLAIR (15) e 0,927 no realce (10)."
+      - "Convenção do núcleo: no BraTS 2018 o rótulo 1 é necrose e núcleo não realçante (NCR/NET); no WAW o segment_1 é descrito como núcleo necrótico (Zenodo) e como 'necrotic/non-enhancing core' (fets_run_manifest.csv). Os 26 gliomas só com anormalidade FLAIR não têm TC na referência; um modelo treinado no BraTS 2018 pode chamar parte dessa área de TC. Nenhuma reclassificação é feita."
+      - "Linhagem: o bundle treinou nos 285 casos rotulados do BraTS 2018 (split próprio 200/42/43, docs/README.md do bundle), de 19 instituições listadas nos agradecimentos de Bakas 2018 (arXiv:1811.02629); nenhuma é polonesa e o WAW-Glioma vem da Medical University of Warsaw, com segmentações iniciadas em 2025. Vazamento nenhum pela tabela, por declaração: o BraTS 2018 exige cadastro no CBICA e não há conferência por imagem; as datas dos exames não foram publicadas."
+      - "Resultado prévio: o do desenvolvedor no próprio split de validação do BraTS 2018 (Dice TC 0,8559, WT 0,9026, ET 0,7905; nível D); nenhum no WAW-Glioma conhecido."
+      - "Domínio: gliomas difusos adultos de graus 2 a 4 (o BraTS 2018 tem HGG e LGG pré-operatórios), aparelhos heterogêneos (112 dos 152 exames num GE SIGNA Architect), T1 pós-contraste tardio. Licença CC BY 4.0; predições e linhas por caso ficam fora do git."
+      - "Pesos: models/model.pt da revisão a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4 do Hugging Face MONAI/brats_mri_segmentation (18.840.620 bytes, sha256 LFS 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae), a fixar no manifesto antes de virar measure (hoje planned e sem pesos)."
+      - "Falha de bancada (regra do CRLM e do KiTS23): caso morto por falta de memória do processo quando outra inferência roda ao lado é arquivado em infra-failures/ e refeito uma vez, sozinho; a análise conservadora conta o caso arquivado como Dice 0; se só a primária passar a barra, vale o registro conservador. Falta de memória com o caso rodando sozinho conta como erro do produto."
+  - id: monai-brats@waw-glioma#TC
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats
+      virar available e a predição, como monai-brats@waw-glioma#WT
+    endpoint: segmentation
+    dice_column: dice
+    model_id: monai-brats
+    dataset_id: waw-glioma
+    label: TC
+    condition_id: mr.glioma_segmentation
+    predictions: monai-brats/waw-glioma/evidence_tc.parquet
+    training_data: [brats-2018]
+    reference_standard: expert_segmentation
+    population: >-
+      WAW-Glioma, a mesma seleção do item monai-brats@waw-glioma#WT (152 pacientes, um exame
+      pré-operatório cada); população do item = os 116 com núcleo tumoral (TC = núcleo necrótico U
+      realce) >= 0,1 mL na referência
+    weights:
+      model: /root/medai-cache/weights/registry/monai-brats/model.pt
+    manifest: monai-brats
+    caveats:
+      - "Regras, referência, entrada, linhagem e pesos: os do item monai-brats@waw-glioma#WT."
+      - "Contagem só da referência: TC >= 0,1 mL em 116 dos 152; 26 sem voxel de TC (só anormalidade FLAIR) e 10 entre 0 e 0,1 mL, fora do Dice e só descritivos. Limites de tercil: 6,244 e 27,597 mL."
+      - "Convenção do núcleo possivelmente diferente da do BraTS 2018 (NCR/NET no rótulo 1): ver o item WT; o teto interleitor do núcleo necrótico é o mais baixo (Dice mediano 0,897 em 7 pares)."
+  - id: monai-brats@waw-glioma#ET
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats
+      virar available e a predição, como monai-brats@waw-glioma#WT
+    endpoint: segmentation
+    dice_column: dice
+    model_id: monai-brats
+    dataset_id: waw-glioma
+    label: ET
+    condition_id: mr.glioma_segmentation
+    predictions: monai-brats/waw-glioma/evidence_et.parquet
+    training_data: [brats-2018]
+    reference_standard: expert_segmentation
+    population: >-
+      WAW-Glioma, a mesma seleção do item monai-brats@waw-glioma#WT (152 pacientes, um exame
+      pré-operatório cada); população do item = os 112 com realce (ET) >= 0,1 mL na referência
+    weights:
+      model: /root/medai-cache/weights/registry/monai-brats/model.pt
+    manifest: monai-brats
+    caveats:
+      - "Regras, referência, entrada, linhagem e pesos: os do item monai-brats@waw-glioma#WT."
+      - "Contagem só da referência: ET >= 0,1 mL em 112 dos 152; 29 sem voxel de realce e 11 entre 0 e 0,1 mL, fora do Dice e só descritivos. Limites de tercil: 4,755 e 20,324 mL."
+      - "O realce é lido no T1 pós-contraste tardio do WAW; o desenvolvedor relata Dice de ET 0,7905 no próprio split de validação do BraTS 2018, abaixo da barra de 0,85."
   # ------------------------------------------------------------------ RX: índice cardiotorácico
   - id: xrv-pspnet-chestxdet@mendeley-heart
     status: pending

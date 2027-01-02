@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **601 itens no plano, 260 registros medidos, 6 exclusões e 335 pendências**.
+O ledger contabiliza **604 itens no plano, 260 registros medidos, 6 exclusões e 338 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -607,6 +607,17 @@ medidos.
   inferior). Com os limiares fixados antes da recontagem, ele ainda reprova 44 dos 75 pacientes
   pela entrada (antes, 67), então o item reprova por abstenção pelas regras do protocolo
   ([Datasheet MSLesSeg](docs/datasheets/mslesseg.md)).
+- **Pré-especificados em 02/01/2027, aguardando o modelo** três itens públicos de RM:
+  `monai-brats@waw-glioma#WT`, `monai-brats@waw-glioma#TC` e `monai-brats@waw-glioma#ET`. O
+  desfecho é o Dice por paciente das sub-regiões de glioma contra máscaras corrigidas à mão e
+  revistas por radiologista no WAW-Glioma (Zenodo, CC BY 4.0, Varsóvia), com um exame
+  pré-operatório por paciente e barra Dice médio ≥ 0,85 em cada sub-região. A contagem só da
+  referência tem 152 pacientes com WT, 116 com TC e 112 com ET ≥ 0,1 mL. O vazamento é nenhum pela
+  tabela, por declaração: nenhuma das 19 instituições do BraTS 2018 é polonesa, e não há
+  conferência por imagem. As máscaras foram iniciadas por um modelo da linhagem BraTS/FeTS, o que
+  pode favorecer o bundle. O `monai-brats` continua `planned`, sem adaptador e sem pesos fixados.
+  A saída nunca é lida como "tumor presente"
+  ([Datasheet WAW-Glioma](docs/datasheets/waw-glioma.md)).
 - **Pré-registrados em 02/01/2027, aguardando inferência** 17 itens públicos de RX de tórax no
   Open-i para dois classificadores TorchXRayVision ainda sem medição: `xrv-resnet50-res512-all`
   (15 rótulos; entrada 512x512) e `xrv-densenet121-res224-rsna` (pneumonia e opacidade pulmonar).
