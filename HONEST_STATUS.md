@@ -103,7 +103,7 @@ no cálculo de nível. Relatório completo em
 
 Fonte: [`evidence/measured/ledger.yaml`](evidence/measured/ledger.yaml) (desfecho de cada item de
 [`evidence/measured/plan.yaml`](evidence/measured/plan.yaml)) e o registro JSON de cada linha.
-O ledger contabiliza **605 itens no plano, 261 registros medidos, 6 exclusões e 338 pendências**.
+O ledger contabiliza **605 itens no plano, 264 registros medidos, 6 exclusões e 335 pendências**.
 Protocolo `2026-11-v1` ([`docs/protocolo-evidencia.md`](docs/protocolo-evidencia.md)): AUROC
 ≥ 0,80 com limite inferior do IC ≥ 0,75, ou ICC ≥ 0,75, com ≥ 30 pacientes positivos e ≥ 30
 negativos. "Teste" é a metade de teste do split por paciente; IC95% bootstrap por paciente.
@@ -138,6 +138,9 @@ A deduplicação por imagem não exclui radiografias diferentes da mesma pessoa.
 | Metástase hepática em TC / `totalseg-liver-lesions` (`totalseg-liver-lesions@crlm`) | Colorectal-Liver-Metastases (MSKCC, TC portal pré-operatória, 197 pacientes), externo com **vazamento conhecido** pela regra de linhagem fixada antes (22 TC do CRLM e 21 do MSD Task08 encontradas no treino do Dataset591); referência: segmentos de tumor do DICOM SEG, leitor único | segmentação: Dice médio 0,613 [0,577; 0,649], mediana 0,707, 197 pacientes (1 predição vazia conta como 0); análise conservadora da emenda de 01/01/2027, com as falhas de bancada refeitas (CRLM-CT-1082 e CRLM-CT-1135) contadas como 0: 0,606 — `evidence/measured/crlm/totalseg-liver-lesions/liver_lesion.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.focal_liver_lesion`; o trio fica em D. Análise secundária por lesão, sem julgamento: 428 de 525 lesões de referência com algum voxel previsto e 463 componentes previstos sem referência. Sem negativos, então especificidade não é avaliável |
 | Tumor hepático em TC / `totalseg-liver-vessels`, rótulo `liver_tumor` (`totalseg-liver-vessels@crlm`) | Colorectal-Liver-Metastases (MSKCC, TC portal pré-operatória, 197 pacientes com metástase de câncer colorretal), externo com **vazamento conhecido** declarado antes de medir (treino no MSD Task08, da mesma série de ressecções do MSKCC); referência: segmentos de tumor do DICOM SEG, leitor único | segmentação: Dice médio 0,727 [0,694; 0,755], mediana 0,799, 197 pacientes (3 predições vazias contam como 0); análise conservadora da emenda de 01/01/2027, com a falha de bancada refeita (CRLM-CT-1026) contada como 0: 0,723 — `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.focal_liver_lesion`; o trio fica em D. Análise secundária por lesão, sem julgamento: 392 de 525 lesões de referência com algum voxel previsto e 104 componentes previstos sem referência. Sem negativos, então especificidade não é avaliável |
 | Cisto renal em TC / `totalseg-kidney-cysts` (`totalseg-kidney-cysts@kits23`) | KiTS23, treino público (M Health Fairview, TC pré-operatória de 489 pacientes com massa renal suspeita; população julgada: os 241 com cisto ≥ 0,1 mL na referência), externo com **vazamento conhecido** pela regra de linhagem fixada antes (122 TC do KiTS23 casam com TC de treino, 43 delas com alguma das 501 TC do Dataset789); referência: rótulo de cisto do KiTS23, delineação única com revisão especialista | segmentação: Dice médio 0,425 [0,384; 0,467], mediana 0,437, 241 pacientes (17 predições vazias e 3 TC mortas por memória com a fila sozinha contam como 0); análise conservadora da emenda de 01/01/2027, com as falhas de bancada refeitas (case_00114 e case_00115) contadas como 0: 0,422 — `evidence/measured/kits23/totalseg-kidney-cysts/kidney_cyst.json` | **reprovado** (Dice médio < 0,85). Com vazamento conhecido a medição não refuta `ct.kidney_cyst`; o trio fica em D. Secundárias pré-especificadas, sem julgamento: Dice médio 0,232, 0,393 e 0,654 por tercil de volume de cisto; 0,392 nos casos 0-299 e 0,473 nos demais; 549 de 889 cistos de referência com algum voxel previsto; 348 componentes previstos sem referência na população, 197 dentro do rótulo de tumor. Detecção descritiva por paciente (≥ 0,1 mL; erro e abstenção contam como erro): sensibilidade 218/241 (0,905), especificidade 96/241 (0,398) contra os sem cisto rotulado; sem os voxels dentro do tumor, 211/241 (0,876) e 169/241 (0,701). Os negativos não têm leitura independente de ausência de cisto |
+| Glioma WT em RM / `monai-brats` (`monai-brats@waw-glioma#WT`) | WAW-Glioma (Varsóvia, Zenodo CC BY 4.0; um exame pré-operatório por paciente com as quatro sequências na grade do BraTS), externo, vazamento nenhum por declaração (nenhuma instituição polonesa no BraTS 2018), sem conferência por imagem; referência: máscaras iniciadas por modelo da linhagem BraTS/FeTS, corrigidas à mão e revistas por radiologista | segmentação: Dice médio 0,814 [0,771; 0,857], mediana 0,935, 152 pacientes (12 abstenções por pré-condição de aquisição contam como 0) — `evidence/measured/waw-glioma/monai-brats/WT.json` | **reprovado** (Dice médio < 0,85); sem vazamento conhecido, **refuta** o trio. Nos 140 aplicáveis, média 0,884 (descritivo, fora da regra). Por tercil de volume: 0,773, 0,873 e 0,798; por campo: 3 T 0,821 (114), 1,5 T 0,803 (33); por grau OMS: 2 0,745 (44), 3 0,880 (34), 4 0,826 (74) |
+| Glioma TC em RM / `monai-brats` (`monai-brats@waw-glioma#TC`) | WAW-Glioma (Varsóvia, Zenodo CC BY 4.0; um exame pré-operatório por paciente com as quatro sequências na grade do BraTS), externo, vazamento nenhum por declaração (nenhuma instituição polonesa no BraTS 2018), sem conferência por imagem; referência: máscaras iniciadas por modelo da linhagem BraTS/FeTS, corrigidas à mão e revistas por radiologista | segmentação: Dice médio 0,690 [0,631; 0,751], mediana 0,886, 116 pacientes (9 abstenções por pré-condição de aquisição contam como 0) — `evidence/measured/waw-glioma/monai-brats/TC.json` | **reprovado** (Dice médio < 0,85); sem vazamento conhecido, **refuta** o trio. Nos 107 aplicáveis, média 0,748. Por tercil de volume: 0,572, 0,711 e 0,788; por grau OMS: 2 0,574 (19), 3 0,554 (27), 4 0,774 (70). Nos 25 aplicáveis sem TC na referência, 25 têm TC previsto ≥ 0,1 mL (mediana 11,8 mL) |
+| Glioma ET em RM / `monai-brats` (`monai-brats@waw-glioma#ET`) | WAW-Glioma (Varsóvia, Zenodo CC BY 4.0; um exame pré-operatório por paciente com as quatro sequências na grade do BraTS), externo, vazamento nenhum por declaração (nenhuma instituição polonesa no BraTS 2018), sem conferência por imagem; referência: máscaras iniciadas por modelo da linhagem BraTS/FeTS, corrigidas à mão e revistas por radiologista | segmentação: Dice médio 0,763 [0,711; 0,811], mediana 0,899, 112 pacientes (9 abstenções por pré-condição de aquisição contam como 0) — `evidence/measured/waw-glioma/monai-brats/ET.json` | **reprovado** (Dice médio < 0,85); sem vazamento conhecido, **refuta** o trio. Nos 103 aplicáveis, média 0,830. Por tercil de volume: 0,705, 0,810 e 0,776; por grau OMS: 2 0,693 (16), 3 0,741 (26), 4 0,787 (70). Nos 28 aplicáveis sem realce na referência, 19 têm ET previsto ≥ 0,1 mL (mediana 0,19 mL) |
 | Fratura / `xr-probe-fracture` | GRAZPEDWRI-DX (punho pediátrico), externo, treino sem sobreposição, seleção `known` | AUROC 0,690 [0,633; 0,743], n=632 imagens — `evidence/measured/grazpedwri-dx-sample/xr-probe-fracture/fracture.json` | **refuta** a condição pela regra do protocolo (reprovação externa sem vazamento pelo treino; o reuso na seleção não anula uma reprovação) |
 | Lesão mamária maligna / `us-probe-breast-malignancy` | BrEaST-Lesions-USG (Polônia), externo, `possible` | AUROC 0,820 [0,740; 0,893], n=126 — `evidence/measured/breast-lesions-usg/us-probe-breast-malignancy/breast_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
 | Lesão hepática maligna / `us-probe-liver-lesion-malignancy` | Zenodo 7272660, interno, `known` | AUROC 0,811 [0,609; 0,848], n=362 — `evidence/measured/liver-lesion-us-7272660/us-probe-liver-lesion-malignancy/liver_lesion_malignant.json` | limite inferior do IC abaixo de 0,75 |
@@ -606,19 +609,9 @@ medidos.
   inferior). Com os limiares fixados antes da recontagem, ele ainda reprova 44 dos 75 pacientes
   pela entrada (antes, 67), então o item reprova por abstenção pelas regras do protocolo
   ([Datasheet MSLesSeg](docs/datasheets/mslesseg.md)).
-- **Pré-especificados em 02/01/2027, aguardando o modelo** três itens públicos de RM:
-  `monai-brats@waw-glioma#WT`, `monai-brats@waw-glioma#TC` e `monai-brats@waw-glioma#ET`. O
-  desfecho é o Dice por paciente das sub-regiões de glioma contra máscaras corrigidas à mão e
-  revistas por radiologista no WAW-Glioma (Zenodo, CC BY 4.0, Varsóvia), com um exame
-  pré-operatório por paciente e barra Dice médio ≥ 0,85 em cada sub-região. A contagem só da
-  referência tem 152 pacientes com WT, 116 com TC e 112 com ET ≥ 0,1 mL. O vazamento é nenhum pela
-  tabela, por declaração: nenhuma das 19 instituições do BraTS 2018 é polonesa, e não há
-  conferência por imagem. As máscaras foram iniciadas por um modelo da linhagem BraTS/FeTS, o que
-  pode favorecer o bundle. O `monai-brats` passou a `available` (só pesquisa, sem rota no produto):
-  adaptador `mr_brats` e pesos com sha256 fixado, execução real verificada só em volume sintético
-  (nenhuma imagem do WAW-Glioma baixada ou predita).
-  A saída nunca é lida como "tumor presente"
-  ([Datasheet WAW-Glioma](docs/datasheets/waw-glioma.md)).
+- **Medidos em 02/01/2027** os itens `monai-brats@waw-glioma#WT`, `#TC` e `#ET`: reprovados e, sem
+  vazamento conhecido, refutam os três trios (tabela de reprovados acima;
+  [Datasheet WAW-Glioma](docs/datasheets/waw-glioma.md)).
 - **Pré-especificado em 02/01/2027, aguardando o modelo e a linhagem** o item público de RM
   `totalseg-liver-lesions-mr@openswisshcc`: segmentação de lesões hepáticas na fase arterial,
   contra as máscaras de especialista do OpenSwissHCC (CHUV, CC BY 4.0). São 63 pacientes com CHC,
@@ -660,10 +653,10 @@ manifesto que cobre os pesos medidos):
 | `cxr` | 2 | 0 | 2 | 15 | 15 |
 | `echo` | 0 | 0 | 0 | 1 | 0 |
 | `mg` | 1 | 0 | 0 | 1 | 1 |
-| `mr` | 0 | 0 | 0 | 1 | 0 |
+| `mr` | 0 | 0 | 0 | 1 | 1 |
 | `msk_xr` | 0 | 0 | 0 | 4 | 1 |
 | `us` | 0 | 0 | 0 | 3 | 0 |
-| **Todas** | 3 | 0 | 2 | 29 | 19 |
+| **Todas** | 3 | 0 | 2 | 29 | 20 |
 <!-- kpi-levels:fim -->
 
 O catálogo tem 63 condições; 34 têm entrada de modelo distribuído em `levels.json`. Os ids de

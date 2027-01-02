@@ -1,0 +1,87 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "brats-2018"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "dice_column": "dice",
+    "plan_job": "monai-brats@waw-glioma#TC",
+    "predictions_file": "monai-brats/waw-glioma/evidence_tc.parquet",
+    "predictions_sha256": "50e360503f3caac7313ad995f0531ad5915f47aa3072ae5466990fc16e4b07f6"
+  },
+  "operating_points": [],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "0 casos com referência e predição vazias excluídos da média.",
+      "IC: IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124.",
+      "Regras, referência, entrada, linhagem e pesos: os do item monai-brats@waw-glioma#WT.",
+      "Contagem só da referência: TC >= 0,1 mL em 116 dos 152; 26 sem voxel de TC (só anormalidade FLAIR) e 10 entre 0 e 0,1 mL, fora do Dice e só descritivos. Limites de tercil: 6,244 e 27,597 mL.",
+      "Convenção do núcleo possivelmente diferente da do BraTS 2018 (NCR/NET no rótulo 1): ver o item WT; o teto interleitor do núcleo necrótico é o mais baixo (Dice mediano 0,897 em 7 pares).",
+      "Emenda de 02/01/2027, antes de qualquer predição e sem imagem do WAW-Glioma baixada: (1) o manifesto monai-brats passou a available (pesos models/model.pt da revisão a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4 do Hugging Face, sha256 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae, o mesmo fixado acima), com adaptador que devolve TC, WT e ET pelos canais sigmoides a 0,5 e se abstém sem as quatro sequências, fora de 1 mm, com grades diferentes ou sem crânio pelo mesmo critério do lst-ai (até 2500 mL e face caudal até 30 cm²), limiares fixados no manifesto antes de qualquer contato com as imagens; abstenção vale Dice 0 pela regra. (2) O manifesto exige idade adulta e NIfTI não traz idade: a idade de cada paciente passa a vir da tabela clínica publicada (1_0_clinical_molecular_data.csv, coluna age); os 152 elegíveis têm idade, todos adultos. Sem esta emenda todo caso se absteria por população não validada.",
+      "Contagem só da entrada em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede (imagens baixadas, md5 do Zenodo conferido, CRC-32 por membro): dos 152 elegíveis, 140 passam nos portões e 12 se abstêm por pré-condição de aquisição; esses 12 valem Dice 0 nas três sub-regiões em que estão na população. Nenhum limiar muda depois desta contagem."
+    ],
+    "condition_id": "mr.glioma_segmentation",
+    "dataset": "waw-glioma",
+    "endpoint": "segmentation",
+    "failure_reasons": [
+      "Dice médio 0.6902 < segmentation_dice_min 0.85"
+    ],
+    "id": "measured:waw-glioma:monai-brats:TC:segmentation",
+    "kind": "measured_external",
+    "label": "TC",
+    "leakage": "none",
+    "leakage_note": "nenhuma linhagem comum entre avaliação e treino (brats-2018)",
+    "metrics": {
+      "dice_mean": {
+        "ci_high": 0.7510814015591049,
+        "ci_low": 0.6314423599481621,
+        "value": 0.6901617358165699
+      },
+      "dice_median": {
+        "ci_high": null,
+        "ci_low": null,
+        "value": 0.8856497721263399
+      }
+    },
+    "model_id": "monai-brats",
+    "n_positive": 116,
+    "n_total": 116,
+    "passes_protocol": false,
+    "population": "WAW-Glioma, a mesma seleção do item monai-brats@waw-glioma#WT (152 pacientes, um exame pré-operatório cada); população do item = os 116 com núcleo tumoral (TC = núcleo necrótico U realce) >= 0,1 mL na referência",
+    "provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job 'monai-brats@waw-glioma#TC'",
+      "created_at": "2027-01-02T13:46:26.943191Z",
+      "dataset_id": "waw-glioma",
+      "dataset_sha256": "7acc99cc7fdd27740adc0961798f43e652c67b190bfb1f3ba7565706d397386d",
+      "git_sha": "21679becc6211d38f50fe0dee470bb5d12dc2824",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "model.pt": "860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "expert_segmentation",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "none"
+  },
+  "report": {
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124",
+    "dice_ci_high": 0.7510814015591049,
+    "dice_ci_low": 0.6314423599481621,
+    "dice_mean": 0.6901617358165699,
+    "dice_median": 0.8856497721263399,
+    "n_both_empty": 0,
+    "n_cases": 116,
+    "n_patients": 116
+  }
+}

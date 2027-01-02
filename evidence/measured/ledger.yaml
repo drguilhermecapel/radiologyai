@@ -270,55 +270,50 @@ entries:
     antes de qualquer predição (face caudal com até 30 cm² de sinal); pela recontagem só da entrada ainda
     reprova 44 dos 75 pacientes, e o item reprova por abstenção pelas regras do protocolo
 - job: monai-brats@waw-glioma#WT
-  outcome: pendente
+  outcome: reprovado
   model_id: monai-brats
   dataset_id: waw-glioma
   label: WT
   condition_id: mr.glioma_segmentation
   endpoint: segmentation
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/waw-glioma/monai-brats/WT.json
+  kind: measured_external
+  leakage: none
+  n_total: 152
+  n_positive: 152
   reasons:
-  - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
-    available (adaptador com os pesos fixados pelo sha256 e execução real ponta a ponta fora do WAW-Glioma)
-    e, depois, o download das imagens pré-operatórias (3,2 GB) e a predição (scripts/predict_mr_waw_glioma.py
-    predict)
+  - Dice médio 0.8143 < segmentation_dice_min 0.85
 - job: monai-brats@waw-glioma#TC
-  outcome: pendente
+  outcome: reprovado
   model_id: monai-brats
   dataset_id: waw-glioma
   label: TC
   condition_id: mr.glioma_segmentation
   endpoint: segmentation
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/waw-glioma/monai-brats/TC.json
+  kind: measured_external
+  leakage: none
+  n_total: 116
+  n_positive: 116
   reasons:
-  - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
-    available e a predição, como monai-brats@waw-glioma#WT
+  - Dice médio 0.6902 < segmentation_dice_min 0.85
 - job: monai-brats@waw-glioma#ET
-  outcome: pendente
+  outcome: reprovado
   model_id: monai-brats
   dataset_id: waw-glioma
   label: ET
   condition_id: mr.glioma_segmentation
   endpoint: segmentation
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/waw-glioma/monai-brats/ET.json
+  kind: measured_external
+  leakage: none
+  n_total: 112
+  n_positive: 112
   reasons:
-  - pré-especificado em 02/01/2027 antes de qualquer predição no WAW-Glioma; aguarda o monai-brats virar
-    available e a predição, como monai-brats@waw-glioma#WT
+  - Dice médio 0.7632 < segmentation_dice_min 0.85
 - job: xrv-pspnet-chestxdet@mendeley-heart
   outcome: nao_elegivel
   model_id: xrv-pspnet-chestxdet

@@ -169,3 +169,25 @@ Escrita antes de baixar as imagens e antes de qualquer predição. O manifesto `
 O manifesto exige idade adulta, e NIfTI não traz idade. Sem esta emenda, todo caso se absteria por população não validada. A idade passa a vir da tabela clínica publicada (`1_0_clinical_molecular_data.csv`, coluna `age`). Os 152 elegíveis têm idade, e todos são adultos.
 
 Contagem só da entrada, em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede: dos 152 elegíveis, 140 passam e 12 se abstêm por pré-condição de aquisição. Esses 12 valem Dice 0 em cada sub-região em que estão na população. Nenhum limiar muda depois desta contagem.
+
+## Resultados medidos
+
+Os três itens foram medidos em 02/01/2027 a partir de um commit limpo. Todos **reprovaram** contra a barra de Dice médio ≥ 0,85. Sem vazamento conhecido, a medição refuta os três trios do `monai-brats`. As 12 abstenções por pré-condição de aquisição, contadas só pela entrada antes da inferência, valem Dice 0 em cada sub-região em que o paciente está na população.
+
+| Sub-região | Pacientes | Dice médio [IC 95%] | Mediana | Abstenções | Registro |
+|---|---|---|---|---|---|
+| WT | 152 | 0,814 [0,771; 0,857] | 0,935 | 12 | `evidence/measured/waw-glioma/monai-brats/WT.json` |
+| TC | 116 | 0,690 [0,631; 0,751] | 0,886 | 9 | `evidence/measured/waw-glioma/monai-brats/TC.json` |
+| ET | 112 | 0,763 [0,711; 0,811] | 0,899 | 9 | `evidence/measured/waw-glioma/monai-brats/ET.json` |
+
+Análises secundárias pré-especificadas, sem julgamento (linhas de `evidence/measured/waw-glioma/monai-brats/WT.json`, `evidence/measured/waw-glioma/monai-brats/TC.json` e `evidence/measured/waw-glioma/monai-brats/ET.json`):
+
+| Análise (`evidence/measured/waw-glioma/monai-brats/WT.json`) | WT | TC | ET |
+|---|---|---|---|
+| Dice médio só nos aplicáveis (descritivo, fora da regra; `evidence/measured/waw-glioma/monai-brats/WT.json`) | 0,884 (140) | 0,748 (107) | 0,830 (103) |
+| Dice médio por tercil de volume, do menor ao maior (`evidence/measured/waw-glioma/monai-brats/WT.json`) | 0,773 / 0,873 / 0,798 | 0,572 / 0,711 / 0,788 | 0,705 / 0,810 / 0,776 |
+| Dice médio a 3 T e a 1,5 T (`evidence/measured/waw-glioma/monai-brats/WT.json`) | 0,821 (114) / 0,803 (33) | 0,692 (79) / 0,685 (32) | 0,781 (76) / 0,727 (31) |
+| Dice médio por grau OMS 2 / 3 / 4 (`evidence/measured/waw-glioma/monai-brats/WT.json`) | 0,745 (44) / 0,880 (34) / 0,826 (74) | 0,574 (19) / 0,554 (27) / 0,774 (70) | 0,693 (16) / 0,741 (26) / 0,787 (70) |
+| Sem a sub-região na referência: aplicáveis com volume previsto ≥ 0,1 mL (`evidence/measured/waw-glioma/monai-brats/WT.json`) | — | 25 de 25 (mediana 11,8 mL) | 19 de 28 (mediana 0,19 mL) |
+
+Leitura: o desempenho cai nos gliomas de grau 2 e 3 e nos volumes pequenos, e o modelo prevê núcleo tumoral em todos os gliomas aplicáveis sem núcleo na referência. Isso é compatível com treino no BraTS 2018, de maioria glioblastoma, mas é hipótese, não medido. Um exame a 0,38 T e quatro sem registro de campo ficam fora da tabela por campo.
