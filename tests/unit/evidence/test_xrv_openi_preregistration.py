@@ -37,6 +37,13 @@ pxx = _load("predict_xr_xrv")
 NEW = ("xrv-resnet50-res512-all", "xrv-densenet121-res224-rsna")
 
 
+@pytest.fixture(autouse=True)
+def _canonical_weights_dir(monkeypatch: pytest.MonkeyPatch) -> None:
+    """O plano versionado grava o caminho canônico da bancada; o CI aponta MEDAI_CACHE
+    para outro lugar, então a geração é comparada com o diretório canônico."""
+    monkeypatch.setattr(xne, "WEIGHTS_DIR", Path("/root/medai-cache/weights/xrv"))
+
+
 def _plan_jobs() -> dict[str, dict[str, Any]]:
     raw = yaml.safe_load(PLAN.read_text(encoding="utf-8"))
     return {j["id"]: j for j in raw["jobs"]}
