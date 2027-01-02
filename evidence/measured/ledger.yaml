@@ -233,6 +233,23 @@ entries:
   - pré-especificado em 02/01/2027, por emenda ao lote do AMOS, antes de qualquer predição no AMOS; aguarda
     a mesma passada de predição do volume esplênico (scripts/predict_ct_amos.py predict) e a conferência
     de linhagem por imagem contra as TC do TotalSegmentator v3
+- job: ct-biomarkers@crlm#steatosis_portal_venous
+  outcome: pendente
+  model_id: ct-biomarkers
+  dataset_id: crlm
+  label: steatosis_portal_venous
+  condition_id: ct.hepatic_steatosis
+  endpoint: agreement
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer predição do ct-biomarkers no CRLM; aguarda a predição
+    (scripts/predict_ct_crlm_biomarkers.py predict, depois das filas de TC em andamento) e a conferência
+    de linhagem por imagem contra as TC do TotalSegmentator v3
 - job: lst-ai@mslesseg#lesion
   outcome: pendente
   model_id: lst-ai
@@ -252,23 +269,68 @@ entries:
     (scripts/predict_mr_mslesseg.py predict). O portão "sem crânio" foi emendado em 02/01/2027 pela anatomia,
     antes de qualquer predição (face caudal com até 30 cm² de sinal); pela recontagem só da entrada ainda
     reprova 44 dos 75 pacientes, e o item reprova por abstenção pelas regras do protocolo
+- job: monai-brats@waw-glioma#WT
+  outcome: reprovado
+  model_id: monai-brats
+  dataset_id: waw-glioma
+  label: WT
+  condition_id: mr.glioma_segmentation
+  endpoint: segmentation
+  awaiting_condition: false
+  record: measured/waw-glioma/monai-brats/WT.json
+  kind: measured_external
+  leakage: none
+  n_total: 152
+  n_positive: 152
+  reasons:
+  - Dice médio 0.8143 < segmentation_dice_min 0.85
+- job: monai-brats@waw-glioma#TC
+  outcome: reprovado
+  model_id: monai-brats
+  dataset_id: waw-glioma
+  label: TC
+  condition_id: mr.glioma_segmentation
+  endpoint: segmentation
+  awaiting_condition: false
+  record: measured/waw-glioma/monai-brats/TC.json
+  kind: measured_external
+  leakage: none
+  n_total: 116
+  n_positive: 116
+  reasons:
+  - Dice médio 0.6902 < segmentation_dice_min 0.85
+- job: monai-brats@waw-glioma#ET
+  outcome: reprovado
+  model_id: monai-brats
+  dataset_id: waw-glioma
+  label: ET
+  condition_id: mr.glioma_segmentation
+  endpoint: segmentation
+  awaiting_condition: false
+  record: measured/waw-glioma/monai-brats/ET.json
+  kind: measured_external
+  leakage: none
+  n_total: 112
+  n_positive: 112
+  reasons:
+  - Dice médio 0.7632 < segmentation_dice_min 0.85
 - job: xrv-pspnet-chestxdet@mendeley-heart
-  outcome: pendente
+  outcome: nao_elegivel
   model_id: xrv-pspnet-chestxdet
   dataset_id: mendeley-heart
   label: cardiomegaly_ctr
   condition_id: cxr.cardiomegaly
   endpoint: agreement
   awaiting_condition: false
-  record: null
-  kind: null
-  leakage: null
-  n_total: null
-  n_positive: null
+  record: measured/mendeley-heart/xrv-pspnet-chestxdet/cardiomegaly_ctr.json
+  kind: measured_external
+  leakage: none
+  n_total: 111
+  n_positive: 111
   reasons:
-  - pré-especificado em 01/01/2027 antes de qualquer predição no Heart Dataset (Mendeley 10.17632/czmn5ypdz5.2);
-    aguarda a predição (scripts/predict_xr_heart_ctr.py predict), que roda depois das filas de TC para
-    não disputar memória com elas
+  - 'medição exploratória: identificação de paciente indisponível; unidade e bootstrap por imagem; procedência
+    e aprovação ética não declaradas'
+  - abstenção em 1 de 111 casos com referência (0.9%) > max_abstention_fraction 0.0 do protocolo 2026-11-v1
 - job: medsam2-echo-lv@camus:box
   outcome: aprovado
   model_id: medsam2-echo-lv
@@ -3129,6 +3191,24 @@ entries:
   n_positive: 197
   reasons:
   - Dice médio 0.7266 < segmentation_dice_min 0.85
+- job: totalseg-liver-lesions-mr@openswisshcc
+  outcome: pendente
+  model_id: totalseg-liver-lesions-mr
+  dataset_id: openswisshcc
+  label: liver_lesion
+  condition_id: mr.focal_liver_lesion
+  endpoint: segmentation
+  awaiting_condition: false
+  record: null
+  kind: null
+  leakage: null
+  n_total: null
+  n_positive: null
+  reasons:
+  - pré-especificado em 02/01/2027 antes de qualquer inferência no OpenSwissHCC; aguarda o totalseg-liver-lesions-mr
+    virar available (execução real ponta a ponta fora do OpenSwissHCC), a conferência de linhagem por
+    imagem contra o treino do Dataset589 (regra abaixo; scripts/predict_mr_openswisshcc.py lineage, ainda
+    não rodado) e, depois, a predição (scripts/predict_mr_openswisshcc.py predict, que recusa sem lineage.json)
 - job: totalseg-lung-nodules@lndb
   outcome: pendente
   model_id: totalseg-lung-nodules

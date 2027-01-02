@@ -42,6 +42,7 @@ def render() -> str:
     labels: dict[str, set[tuple[str, str]]] = defaultdict(set)
     model_links: dict[str, str] = {}
     planned_models: set[str] = set()
+    unlabeled_models: set[str] = set()  # disponíveis sem rótulo de achado (só segmentação)
     for path in sorted(MANIFESTS_DIR.glob("*.yaml")):
         manifest, _ = load_manifest(path)
         license_label = manifest.license.weights.replace("|", r"\|")
@@ -51,6 +52,8 @@ def render() -> str:
             planned_models.add(manifest.id)
         if manifest.status != "available":
             continue
+        if not manifest.labels:
+            unlabeled_models.add(manifest.id)
         for label in manifest.labels:
             if label.condition_id is not None:
                 labels[label.condition_id].add((manifest.id, label.key))
@@ -156,8 +159,16 @@ def render() -> str:
             level = catalog.level(condition.id, mid, label).value
             outputs.append(f"{model_links[mid]} → `{label}` ({level})")
         for entry in levels.entries:
-            if entry.condition_id == condition.id and entry.model_id in planned_models:
+            if entry.condition_id != condition.id:
+                continue
+            if entry.model_id in planned_models:
                 outputs.append(f"Planejado · {model_links[entry.model_id]} → `{entry.label}`")
+            elif entry.distributed and entry.model_id in unlabeled_models:
+                # modelo disponível sem rótulo de achado no manifesto (só segmentação/medida)
+                outputs.append(
+                    f"{model_links[entry.model_id]} → `{entry.label}` ({entry.level.value}; "
+                    "só segmentação, sem achado)"
+                )
         refs = "<br>".join(sorted(by_condition[condition.id])) or "A mapear"
         outputs_cell = "<br>".join(outputs) or "Saída a mapear"
         lines.append(f"| `{condition.id}` | {outputs_cell} | {refs} |")

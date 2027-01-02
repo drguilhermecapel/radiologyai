@@ -1,0 +1,152 @@
+{
+  "declared": {
+    "git_dirty": false,
+    "internal_holdout": false,
+    "reference_derived_input": null,
+    "selection_data": [],
+    "training_data": [
+      "chestx-det",
+      "nih-cxr14"
+    ]
+  },
+  "format": "radiologyai.evidence/measured-v1",
+  "inputs": {
+    "catalog_limit": "identificação de paciente indisponível; unidade e bootstrap por imagem; procedência e aprovação ética não declaradas",
+    "measured_column": "y_pred",
+    "n_abstained": 1,
+    "n_rows_outside_filter": 0,
+    "plan_job": "xrv-pspnet-chestxdet@mendeley-heart",
+    "predictions_file": "xrv-pspnet-chestxdet/mendeley-heart/ctr.parquet",
+    "predictions_sha256": "8de23e534947def37a169a3e93ec741b73a8a4f8097d406ea3dc00d7f13a00ac",
+    "reference_column": "y_true",
+    "where": {}
+  },
+  "operating_points": [],
+  "record": {
+    "caveats": [
+      "Medição retrospectiva de desempenho de algoritmo isolado; NÃO é validação clínica.",
+      "Achado sugerido para confirmação médica; nunca diagnóstico.",
+      "ICC(2,1): dois fatores, efeitos aleatórios, concordância absoluta.",
+      "n_total = n_positive = casos com medida de referência (desfecho contínuo), inclusive 1 em que o modelo se absteve (fora do ICC).",
+      "IC: IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124.",
+      "Desfecho: ICT do modelo (máscaras Heart, Left Lung e Right Lung do PSPNet, sigmoide > 0,5) contra o ICT de referência, ambos pelo mesmo cardiothoracic_ratio do produto; barra do protocolo ICC(2,1) >= 0,75. Abstenção do produto fica no denominador e reprova (o 2026-11-v1 não tolera abstenção).",
+      "Referência: três radiologistas segmentaram pulmões (rótulo 1) e coração (rótulo 2) em cada imagem. Consenso por maioria de pixel (>= 2 de 3) para cada rótulo; o pulmão é dividido nos dois maiores componentes 8-conexos e o de centroide de coluna menor é o direito. ICT de cada leitor e Dice do coração contra o consenso ficam como colunas descritivas, sem barra.",
+      "Controle de qualidade só da referência, antes de qualquer predição: 114 imagens 512 x 512, rótulos 0, 1 e 2 nas 342 máscaras; ICT de referência calculável nas 114 pelo consenso e por cada leitor; pulmão de consenso sempre com exatamente 2 componentes >= 3% da imagem; 3 pares de pixels idênticos (training-7 = training-6, training-10 = training-5, training-60 = training-9), dos quais fica a primeira imagem.",
+      "Entrada do modelo: intensidades reamostradas pelos autores (mínimo de 0 a cerca de 14 mil, máximo de cerca de 20 mil a 65 mil), sem faixa representável conhecida; a faixa declarada é (mínimo, máximo) de cada imagem, depois xrv_normalize e crop_and_resize do produto. array[:, :, 0] do NIfTI já está na orientação de exibição, conferida pela sobreposição das máscaras de referência.",
+      "Diferença de definição vista antes de medir: a máscara de coração dos leitores sobe pelo mediastino superior e a do ChestX-Det separa Heart e Mediastinum; o ICT usa a maior extensão horizontal do coração. Pode aparecer como viés; não é ajustado.",
+      "Sem DICOM: a incidência PA vem da descrição do conjunto. O REQ-124 exige metadado para o limiar 0,5, então este item mede só a concordância do ICT, não a decisão de cardiomegalia.",
+      "Procedência fraca: o artigo (DOI 10.3390/app142110020) não nomeia o hospital e declara o comitê de ética não aplicável; unidade = imagem, sem id de paciente.",
+      "Linhagem: PSPNet treinado no ChestX-Det (subconjunto do NIH ChestX-ray14); nada indica imagens do NIH neste conjunto, mas a origem não é declarada e não há conferência por imagem.",
+      "Resultado prévio deste PSPNet neste conjunto: nenhum conhecido (o artigo de origem não foi conferido quanto a isso)."
+    ],
+    "condition_id": "cxr.cardiomegaly",
+    "dataset": "mendeley-heart",
+    "endpoint": "agreement",
+    "failure_reasons": [
+      "abstenção em 1 de 111 casos com referência (0.9%) > max_abstention_fraction 0.0 do protocolo 2026-11-v1"
+    ],
+    "id": "measured:mendeley-heart:xrv-pspnet-chestxdet:cardiomegaly_ctr:agreement",
+    "kind": "measured_external",
+    "label": "cardiomegaly_ctr",
+    "leakage": "none",
+    "leakage_note": "nenhuma linhagem comum entre avaliação e treino (chestx-det, nih-cxr14)",
+    "metrics": {
+      "abstention_fraction": {
+        "ci_high": null,
+        "ci_low": null,
+        "value": 0.009009009009009009
+      },
+      "bland_altman_bias": {
+        "ci_high": -0.01977845566065348,
+        "ci_low": -0.03286176185519251,
+        "value": -0.026447897190260486
+      },
+      "bland_altman_loa_high": {
+        "ci_high": 0.06383740827960546,
+        "ci_low": 0.02268631257543505,
+        "value": 0.04185811228411815
+      },
+      "bland_altman_loa_low": {
+        "ci_high": -0.07329949410761327,
+        "ci_low": -0.11478771893385997,
+        "value": -0.09475390666463912
+      },
+      "icc": {
+        "ci_high": 0.8915522259699724,
+        "ci_low": 0.7462857463522125,
+        "value": 0.8286582215368756
+      },
+      "mae": {
+        "ci_high": 0.036702157707754986,
+        "ci_low": 0.025101913795005995,
+        "value": 0.03055710347940661
+      }
+    },
+    "model_id": "xrv-pspnet-chestxdet",
+    "n_positive": 111,
+    "n_total": 111,
+    "passes_protocol": false,
+    "population": "Heart Dataset (Jalal et al., Mendeley Data, CC BY 4.0): 114 RX de tórax PA ortostáticas (Siemens Ysio Max ou Axiom Luminos dRF), 512 x 512 em NIfTI, partições training e testing dos autores, menos 3 duplicatas exatas de pixel: 111 imagens, unidade = imagem",
+    "provenance": {
+      "command": "evidence_run.py --plan evidence/measured/plan.yaml --job xrv-pspnet-chestxdet@mendeley-heart",
+      "created_at": "2027-01-02T13:21:01.713663Z",
+      "dataset_id": "mendeley-heart",
+      "dataset_sha256": "793a4dc80b52671b67251a374ae66a5c8651cb441c0daba5af45c5ec5944a862",
+      "git_sha": "983ecfdafb4c5509ceb3fea2c9a6c64b66794d8f",
+      "protocol_id": "2026-11-v1",
+      "weights_sha256":
+{
+        "pspnet_chestxray_best_model_4.pth": "019b167eac6b729fc1bb92bbbc185fc1730aaa65819f4e3fe718186cadc044fc"
+      }
+    },
+    "reference_derived_input": null,
+    "reference_standard": "expert_segmentation",
+    "selection_overlap": [],
+    "source": null,
+    "training_leakage": "none"
+  },
+  "report": {
+    "bias": {
+      "ci_high": -0.01977845566065348,
+      "ci_low": -0.03286176185519251,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": -0.026447897190260486
+    },
+    "ci_method": "IC95% bootstrap percentílico por paciente (cluster); B=2000, seed=20261124",
+    "icc": {
+      "ci_high": 0.8915522259699724,
+      "ci_low": 0.7462857463522125,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.8286582215368756
+    },
+    "icc_form": "ICC(2,1)",
+    "loa_high": {
+      "ci_high": 0.06383740827960546,
+      "ci_low": 0.02268631257543505,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.04185811228411815
+    },
+    "loa_low": {
+      "ci_high": -0.07329949410761327,
+      "ci_low": -0.11478771893385997,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": -0.09475390666463912
+    },
+    "mae": {
+      "ci_high": 0.036702157707754986,
+      "ci_low": 0.025101913795005995,
+      "n_defined_replicates": 2000,
+      "n_replicates": 2000,
+      "value": 0.03055710347940661
+    },
+    "n_abstained": 1,
+    "n_cases": 110,
+    "n_cases_with_reference": 111,
+    "n_patients": 110,
+    "n_patients_with_reference": 111
+  }
+}

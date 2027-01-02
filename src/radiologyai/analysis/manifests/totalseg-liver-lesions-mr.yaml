@@ -1,0 +1,160 @@
+id: totalseg-liver-lesions-mr
+version: 2.18.0-liver_lesions_mr-default
+name: TotalSegmentator liver_lesions_mr
+status: planned
+adapter: radiologyai.analysis.adapters.ct_totalseg:TotalSegmentatorAdapter
+task: measurement
+capabilities:
+- segment
+- measure
+summary: 'Lesões hepáticas segmentadas em RM; volume total. Planejado: pesos verificados e adaptador
+  pronto, ainda sem execução real no pipeline.'
+visibility_default: research
+route: none
+source:
+  library: TotalSegmentator
+  library_version: 2.18.0
+  repository: https://github.com/wasserth/TotalSegmentator
+  task: liver_lesions_mr
+  mode: default
+weights:
+- key: d589_checkpoint
+  url: https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset589_ct_mri_liver_lesions_750subj.zip
+  filename: Dataset589_ct_mri_liver_lesions_750subj__checkpoint_final.pth
+  sha256: 513091a498a258e410a8cf0ef1fa73e6cb0fe350e8458fa8707283a6d81af63f
+  bytes: 246757997
+  extract: none
+  unsafe_pickle: true
+  note: membro Dataset589_ct_mri_liver_lesions_750subj/nnUNetTrainer_DASegOrd0__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth
+    do zip de release (zip com sha256 67807f2da94acbebf55d714ed84c6d0c7c06d937ead6bcb4d1039e48c1664f66,
+    231339706 bytes, baixado e extraído em 2027-01-02); o pull direto deste arquivo NÃO é suportado
+    (ver limitação)
+- key: d589_plans
+  url: https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset589_ct_mri_liver_lesions_750subj.zip
+  filename: Dataset589_ct_mri_liver_lesions_750subj__plans.json
+  sha256: eda8ce779e31ed167d45bfac8389c2c7cccdace2d2adfd97e58eeb66e6dc2597
+  bytes: 11247
+  extract: none
+  unsafe_pickle: false
+  note: membro Dataset589_ct_mri_liver_lesions_750subj/nnUNetTrainer_DASegOrd0__nnUNetPlans__3d_fullres/plans.json
+    do zip de release (zip com sha256 67807f2da94acbebf55d714ed84c6d0c7c06d937ead6bcb4d1039e48c1664f66,
+    baixado e extraído em 2027-01-02); o pull direto deste arquivo NÃO é suportado (ver limitação)
+- key: d589_dataset
+  url: https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset589_ct_mri_liver_lesions_750subj.zip
+  filename: Dataset589_ct_mri_liver_lesions_750subj__dataset.json
+  sha256: 734b746c8dd80810c99bc95a1e9ec10cca1329aef3457e6d882f8204fc8b7009
+  bytes: 376
+  extract: none
+  unsafe_pickle: false
+  note: membro Dataset589_ct_mri_liver_lesions_750subj/nnUNetTrainer_DASegOrd0__nnUNetPlans__3d_fullres/dataset.json
+    do zip de release (zip com sha256 67807f2da94acbebf55d714ed84c6d0c7c06d937ead6bcb4d1039e48c1664f66,
+    baixado e extraído em 2027-01-02; numTraining 750, canal 'MR', rótulo liver_lesion); o pull direto
+    deste arquivo NÃO é suportado (ver limitação)
+- key: d852_checkpoint
+  url: https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset852_TotalSegMRI_total_3mm_1088subj.zip
+  filename: Dataset852_TotalSegMRI_total_3mm_1088subj__checkpoint_final.pth
+  sha256: 8357596afa397d8ac128cf7121b5cc882a140f47d6b7d8740b01a9d18c037d8d
+  bytes: 139785557
+  extract: none
+  unsafe_pickle: true
+  note: rede de recorte (o TotalSegmentator recorta o fígado com o total_mr de 3 mm, Dataset852, em
+    tarefas _mr com robust_crop); membro Dataset852_TotalSegMRI_total_3mm_1088subj/nnUNetTrainer_2000epochs_NoMirroring__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth
+    do zip de release (zip com sha256 6d0d0691e5b09c9faf3a70198ce0d0ccbb8ee1271a72af8f9452565c8df6461b,
+    baixado de novo e extraído em 2027-01-02; bytes idênticos aos do manifesto totalseg-total-mr); o
+    pull direto deste arquivo NÃO é suportado (ver limitação)
+- key: d852_plans
+  url: https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset852_TotalSegMRI_total_3mm_1088subj.zip
+  filename: Dataset852_TotalSegMRI_total_3mm_1088subj__plans.json
+  sha256: 7aecce88df8c6d25164a7c9995868cc82bbee03942e9be165f6a658def9984c1
+  bytes: 6902
+  extract: none
+  unsafe_pickle: false
+  note: membro Dataset852_TotalSegMRI_total_3mm_1088subj/nnUNetTrainer_2000epochs_NoMirroring__nnUNetPlans__3d_fullres/plans.json
+    do zip de release (zip com sha256 6d0d0691e5b09c9faf3a70198ce0d0ccbb8ee1271a72af8f9452565c8df6461b,
+    baixado e extraído em 2027-01-02); o pull direto deste arquivo NÃO é suportado (ver limitação)
+- key: d852_dataset
+  url: https://github.com/wasserth/TotalSegmentator/releases/download/v2.5.0-weights/Dataset852_TotalSegMRI_total_3mm_1088subj.zip
+  filename: Dataset852_TotalSegMRI_total_3mm_1088subj__dataset.json
+  sha256: bffca65d47dba5c992162f1d2d06cb6f6f3e1b5b433162c034f5d5c834fc9e05
+  bytes: 1784
+  extract: none
+  unsafe_pickle: false
+  note: membro Dataset852_TotalSegMRI_total_3mm_1088subj/nnUNetTrainer_2000epochs_NoMirroring__nnUNetPlans__3d_fullres/dataset.json
+    do zip de release (zip com sha256 6d0d0691e5b09c9faf3a70198ce0d0ccbb8ee1271a72af8f9452565c8df6461b,
+    baixado e extraído em 2027-01-02); o pull direto deste arquivo NÃO é suportado (ver limitação)
+license:
+  code: Apache-2.0
+  weights: Apache-2.0 (tarefa listada como aberta no README do TotalSegmentator)
+  commercial_use: 'yes'
+  evidence: 'README do TotalSegmentator (master, lido em 2027-01-02): liver_lesions_mr listado sob ''Openly
+    available for any usage (Apache-2.0 license)'', com asterisco; cópia em /root/medai-cache/spikes/totalseg/evidence/README_master_fetched_2027-01-02.md
+    (sha256 015eab2d28568360b43c2c7a8e91da0cf5fd445934ad0a9b58b38f3d862eca88)'
+applicability:
+  exam_types:
+  - mr_body
+  modalities:
+  - MR
+  image_kinds:
+  - volume
+inputs:
+  mode: single
+  prompts: none
+depends_on:
+- totalseg-total-mr
+training_data:
+- totalseg-liver-lesions-ct-mr-750
+- totalsegmentator-mr
+labels: []
+operating_points: []
+limitations:
+- 'O próprio repositório declara: ''This is not a medical device and is not intended for clinical usage.'''
+- 'pull direto não suportado: os pesos são membros de um zip de release; o registro só verifica os arquivos
+  já extraídos (sha256 fixado dos bytes reais).'
+- 'Tarefa marcada com ''*'' no README: ''not trained on the full totalsegmentator dataset but on some
+  small other datasets. Therefore, expect them to work less robustly.'''
+- 'Na fonte (Nicoli et al. 2025, teste interno de 34 RM com 118 lesões), o modelo MR+TC achou 62,7% das
+  lesões em RM, com 1,029 falso positivo por caso e Dice 0,337: não é ferramenta de exclusão.'
+- 'Treino (750 estudos, 429 TC e 321 RM) só do Hospital Universitário de Basileia, RM Siemens, sequência
+  principal T1 VIBE com Dixon, cortes de 1,5 a 6 mm; em RM de outros fabricantes, sequências ou cortes
+  espessos o desempenho não é conhecido.'
+- Não caracteriza a lesão (benigna x maligna).
+references:
+- title: 'Nicoli et al., Liver Segment and Lesion Segmentation on CT and MRI: An Open-Source Contribution
+    to TotalSegmentator, J Imaging Inform Med 2025 — descreve este modelo (MR+TC, 750 estudos de treino,
+    Dataset589)'
+  identifier: doi:10.1007/s10278-025-01716-y
+  url: https://doi.org/10.1007/s10278-025-01716-y
+- title: TotalSegmentator MRI (rede de recorte Dataset852)
+  identifier: doi:10.1148/radiol.241613
+  url: https://doi.org/10.1148/radiol.241613
+planned_reason: 'Não roda de verdade no pipeline ainda. Pronto: pesos oficiais com sha256 fixado (Dataset589
+  e a rede de recorte Dataset852) e o adaptador do TotalSegmentator, que já roda tarefas de TC e o total_mr.
+  Falta: (1) uma execução real ponta a ponta numa RM abdominal fora da coorte de avaliação, dentro do orçamento
+  de memória desta máquina compartilhada; (2) ligar o volume liver_lesions_mr_volume_ml a um rótulo de
+  mr.focal_liver_lesion só com ponto de operação de origem verificável ou regra pré-especificada; (3) ao
+  virar available, regenerar levels.json e os documentos de estado no mesmo commit.'
+config:
+  task: liver_lesions_mr
+  mode: default
+  library_version: 2.18.0
+  datasets:
+  - folder: Dataset589_ct_mri_liver_lesions_750subj
+    trainer_dir: nnUNetTrainer_DASegOrd0__nnUNetPlans__3d_fullres
+    checkpoint: d589_checkpoint
+    plans: d589_plans
+    dataset: d589_dataset
+  - folder: Dataset852_TotalSegMRI_total_3mm_1088subj
+    trainer_dir: nnUNetTrainer_2000epochs_NoMirroring__nnUNetPlans__3d_fullres
+    checkpoint: d852_checkpoint
+    plans: d852_plans
+    dataset: d852_dataset
+  timeout_s: 5400
+  volumes:
+  - key: liver_lesions_mr_volume_ml
+    labels:
+    - liver_lesions
+  upstream_gate:
+    model: totalseg-total-mr
+    any_of:
+    - liver
+    min_ml: 100.0

@@ -364,6 +364,43 @@ jobs:
       - "Fora do escopo por decisão anterior à predição: o diâmetro da aorta abdominal, porque o produto delimita a região abdominal pelas vértebras T12/L1 do próprio modelo e o AMOS não rotula vértebras; a referência não seria independente."
       - "Licença conflitante: CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json; vale a mais restritiva. Predições por caso ficam fora do git."
       - "Resultado prévio deste pipeline neste conjunto: nenhum conhecido."
+  # ------------------------------------------------------------------ TC: atenuação hepática portal
+  - id: ct-biomarkers@crlm#steatosis_portal_venous
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer predição do ct-biomarkers no CRLM; aguarda a
+      predição (scripts/predict_ct_crlm_biomarkers.py predict, depois das filas de TC em andamento)
+      e a conferência de linhagem por imagem contra as TC do TotalSegmentator v3
+    endpoint: agreement
+    model_id: ct-biomarkers
+    dataset_id: crlm
+    label: steatosis_portal_venous
+    condition_id: ct.hepatic_steatosis
+    predictions: ct-biomarkers/crlm/evidence.parquet
+    reference_column: y_true
+    measured_column: y_pred
+    training_data: [totalsegmentator-ct]
+    reference_standard: expert_segmentation
+    population: >-
+      Colorectal-Liver-Metastases (TCIA, doi:10.7937/QXK2-QG03, CC BY 4.0): dos 197 pacientes
+      operados de metástase hepática de câncer colorretal no MSKCC, uma TC portal pré-operatória
+      e um DICOM SEG por paciente, os 197 cuja TC o carregador do produto lê e cujo parênquima
+      de referência tem núcleo >= 10 mL; sem amostragem
+    weights:
+      total3mm_checkpoint: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__checkpoint_final.pth
+      total3mm_plans: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__plans.json
+      total3mm_dataset: /root/medai-cache/weights/registry/totalseg-total-3mm/Dataset297_TotalSegmentator_total_3mm_1559subj__dataset.json
+    manifest: totalseg-total-3mm
+    caveats:
+      - "Desfecho: liver_attenuation_portal_venous_hu do ct-biomarkers (HU médio do fígado do mapa total do totalseg-total-3mm erodido 5 mm) contra o HU médio da mesma TC no parênquima de referência erodido 5 mm (erode_mm do produto, mesma grade e espaçamento); parênquima = segmento 'Liver' do SEG (o 'Liver Remnant', mesmo código SNOMED, fica fora) menos a união dos segmentos Tumor_N. Barra do protocolo ICC(2,1) >= 0,75. Abstenção, erro ou recusa ficam no denominador e reprovam (o 2026-11-v1 não tolera abstenção)."
+      - "Referência derivada de máscara, não ROI manual: a erosão de 5 mm também afasta das margens dos tumores (construto clínico: atenuação do parênquima). A máscara do produto não exclui tumores; metástase dentro do núcleo previsto puxa a medida para baixo e conta como erro do produto. O segmento 'Liver' contém os tumores em todos os casos conferidos (fração de voxels de tumor dentro do fígado >= 0,5 em 197 dos 197 elegíveis)."
+      - "Fase portal injetada por declaração documental: o artigo de dados (Simpson 2024, doi:10.1038/s41597-024-02981-2) descreve todas as TC como portais pré-operatórias (atraso de 80 s); o avaliador fixa ImageMeta.contrast_phase = 'portal_venous' em todos os casos, como o LNDb fixa 'sem contraste'. O portão de fase do produto fica satisfeito por construção e não é avaliado. Cabeçalhos: 195 das 197 séries nomeiam agente em ContrastBolusAgent (oral e/ou iodado), 2 vazios; fase por caso não conferida."
+      - "Contagem da referência antes de qualquer predição do ct-biomarkers: 197 elegíveis, 0 com parênquima vazio, 0 com núcleo < 10 mL e 0 TC recusadas pelo carregador. Entre os elegíveis, 10 abaixo de 80 HU, 7 entre 80 e 90 HU e 180 >= 90 HU; 28 com fígado encostando no limite craniocaudal (não exclui; o produto não se abstém por isso). Referência: mediana 117,2 HU (IIQ 104,9 a 129,7; faixa 44,6 a 168,8; DP 20,7); núcleo de referência mínimo 528 mL, mediana 1.154 mL."
+      - "Secundária descritiva, sem julgamento: concordância da decisão nos pontos de operação do manifesto (80 e 90 HU, Pickhardt 2024). A referência é atenuação, não esteatose por RM-PDFF nem biópsia; 62% dos pacientes receberam quimioterapia neoadjuvante."
+      - "Referência de leitor único: fígado e tumores segmentados de forma semiautomática (Scout Liver) por um radiologista ou fellow; teto interleitor desconhecido."
+      - "Linhagem: o manifesto declara treino no Dataset297 (totalsegmentator-ct). Pela tabela, nenhuma linhagem comum (vazamento none). 109 TC do CRLM são cópias de imagens de treino do MSD Task08 (conferência do totalseg-liver-vessels@crlm); a presença do MSD Task08 ou do CRLM no TotalSegmentator não é declarada. Antes de virar measure, cada TC elegível é comparada às 1939 TC do TotalSegmentator v3 (Zenodo 22688904) pelo critério do PleThora, do KiTS23 e do AMOS (passa-alta, NCC >= 0,6 nas duas projeções, controle positivo); qualquer correspondência torna o vazamento conhecido (teto C)."
+      - "Conhecimento prévio: o totalseg-total-3mm já rodou nessas 197 TC como portão dos itens de lesão hepática (máscara total e atenuação não gravadas), e os Dice daqueles dois modelos no CRLM já eram conhecidos. Resultado prévio do ct-biomarkers neste conjunto: nenhum conhecido."
+      - "Coorte cirúrgica, um centro, tomógrafos GE (LightSpeed 16 e VCT), 120 kV em 195 das 197 séries; espessura 1,25 a 7,5 mm."
   # ------------------------------------------------------------------ RM: carga de lesão de substância branca
   - id: lst-ai@mslesseg#lesion
     status: pending
@@ -403,13 +440,94 @@ jobs:
       - "Aquisição heterogênea, sem protocolo único: aparelhos de 1,5 e 3 T, majoritariamente Philips (no primeiro exame: 41 Ingenia, 24 Achieva/Achieva dStream), alguns GE e 1 Siemens; o LST-AI treinou só em Philips Achieva 3 T de um centro. Intensidade de campo por exame não consta das tabelas."
       - "Linhagem: treino do LST-AI privado (491 pares da TUM), sem lista de casos; o MSLesSeg vem de Catânia e foi publicado depois do artigo do LST-AI. Vazamento por declaração (nenhuma sobreposição conhecida), sem conferência por imagem possível. Que os pesos do pacote 2.0.0 sejam os do artigo de 2024, sem dado de treino adicional, não foi conferido."
       - "Resultado prévio do LST-AI neste conjunto: nenhum conhecido; o artigo do MSLesSeg compara outros modelos. Predições e linhas por caso ficam fora do git."
+      - "Emenda de 02/01/2027, antes de qualquer predição: o manifesto do lst-ai exige idade adulta e NIfTI não traz idade; a idade de cada exame passa a vir de info_dataset/clinical_data.csv (Patient, Timepoint, Age). Os 75 exames elegíveis têm idade, todos adultos. Sem esta emenda todo caso se absteria por população não validada, além das abstenções do portão sem crânio já registradas."
+  # ------------------------------------------------------------------ RM: sub-regiões de glioma
+  - id: monai-brats@waw-glioma#WT
+    status: measure
+    endpoint: segmentation
+    dice_column: dice
+    model_id: monai-brats
+    dataset_id: waw-glioma
+    label: WT
+    condition_id: mr.glioma_segmentation
+    predictions: monai-brats/waw-glioma/evidence_wt.parquet
+    training_data: [brats-2018]
+    reference_standard: expert_segmentation
+    population: >-
+      WAW-Glioma (Zenodo 22205631 v3, CC BY 4.0; Medical University of Warsaw): os 152 adultos com
+      glioma difuso (OMS CNS5, graus 2 a 4) que têm exame pré-operatório no arquivo co-registrado e
+      máscara, um exame por paciente (o pré-operatório de índice 0, o único de cada um), sem
+      amostragem; T1c, T1n, T2w e T2f já na grade do BraTS (240 x 240 x 155, 1 mm) e sem crânio;
+      população do item = os 152 com tumor inteiro (WT) >= 0,1 mL na referência
+    weights:
+      model: /root/medai-cache/weights/registry/monai-brats/model.pt
+    manifest: monai-brats
+    caveats:
+      - "Contagem só da referência, antes de qualquer predição (scripts/predict_mr_waw_glioma.py reference): 152 pacientes, 152 elegíveis (máscara e as quatro sequências do arquivo co-registrado na mesma grade 240 x 240 x 155 de 1 mm e na mesma afim; nenhuma máscara com rótulo fora de 0 a 4); rótulos {1, 2, 3} em 81, {2, 3} em 42, {2} em 26 e {1, 2} em 3; nenhum rótulo 4. WT >= 0,1 mL em 152; TC >= 0,1 mL em 116 (26 sem voxel, 10 entre 0 e 0,1 mL); ET >= 0,1 mL em 112 (29 sem voxel, 11 entre 0 e 0,1 mL)."
+      - "Sub-regiões pela convenção do BraTS sobre os rótulos do WAW (FL-PoST/FeTS 2.0: 1 núcleo necrótico, 2 anormalidade FLAIR, 3 realce, 4 leito de ressecção): WT = 1 U 2 U 3, TC = 1 U 3, ET = 3; o rótulo 4 fica fora das três. Predição = os três canais do bundle (0 TC, 1 WT, 2 ET) após a sigmoide e o limiar 0,5 do próprio bundle, sem a conversão para mapa único do inference.json; o adaptador expõe cada região com o nome TC, WT ou ET."
+      - "Dice por paciente na grade do arquivo co-registrado; abstenção, erro, recusa do carregador ou predição vazia valem 0 e ficam no denominador. Barra: Dice médio >= 0,85 em cada sub-região; os três itens (WT, TC, ET) são julgados em separado, sem média entre eles."
+      - "População de cada item: pacientes com a sub-região >= 0,1 mL na referência. Sub-região sem voxel ou entre 0 e 0,1 mL fica fora do Dice; o volume previsto nesses casos é só descritivo (descriptive.parquet). Detecção não é julgada: todo paciente tem glioma, e saída não vazia nunca é lida como 'tumor presente'."
+      - "Análises secundárias, sem julgamento, fixadas agora: Dice por tercil de volume da sub-região (limites só pela referência, em mL: WT 42,128 e 103,362; TC 6,244 e 27,597; ET 4,755 e 20,324); Dice por intensidade de campo (no t1c: 114 exames de 3 T, 33 de 1,5 T, 1 de 0,38 T e 4 sem registro) e por grau OMS da tabela clínica (74 de grau 4, 34 de grau 3 e 44 de grau 2 entre os 152); volume previsto de TC e ET nos pacientes sem a sub-região na referência."
+      - "Entrada: 2_1_preop_scans_coreg.zip (3.164.137.716 bytes, md5 0d24a3a2c76bc6fa9b5b6468679676b1), sequências t1c (pós-contraste TARDIO; o T1 precoce t1ce fica fora), t1n, t2w e t2f nos papéis t1c, t1, t2 e flair do manifesto. As imagens já estão sem crânio (SynthStrip, revisado à mão) e co-registradas pelo fluxo FL-PoST/FeTS na grade do BraTS (afim diag(-1, -1, 1), origem (0, 239, 0)), o que cobre o pré-processamento que o manifesto diz faltar; o adaptador não refaz registro nem remoção de crânio. Conferir, antes de virar measure, que a normalização do bundle (NormalizeIntensity nonzero, por canal) é a do adaptador."
+      - "Referência: máscaras iniciadas em agosto de 2025 por um nnU-Net pré-treinado do FL-PoST/FeTS 2.0 (identificador do modelo e comando não guardados, fets_run_manifest.csv), corrigidas à mão no ITK-SNAP e revistas por radiologista com experiência em neuro-oncologia; uma máscara por exame. O modelo de iniciação é da linhagem BraTS/FeTS e pode favorecer modelos treinados na mesma convenção (viés otimista possível). Teto interleitor publicado por rótulo, não por sub-região, em 15 pares pré-operatórios: Dice mediano 0,897 no núcleo necrótico (7 avaliáveis), 0,981 na anormalidade FLAIR (15) e 0,927 no realce (10)."
+      - "Convenção do núcleo: no BraTS 2018 o rótulo 1 é necrose e núcleo não realçante (NCR/NET); no WAW o segment_1 é descrito como núcleo necrótico (Zenodo) e como 'necrotic/non-enhancing core' (fets_run_manifest.csv). Os 26 gliomas só com anormalidade FLAIR não têm TC na referência; um modelo treinado no BraTS 2018 pode chamar parte dessa área de TC. Nenhuma reclassificação é feita."
+      - "Linhagem: o bundle treinou nos 285 casos rotulados do BraTS 2018 (split próprio 200/42/43, docs/README.md do bundle), de 19 instituições listadas nos agradecimentos de Bakas 2018 (arXiv:1811.02629); nenhuma é polonesa e o WAW-Glioma vem da Medical University of Warsaw, com segmentações iniciadas em 2025. Vazamento nenhum pela tabela, por declaração: o BraTS 2018 exige cadastro no CBICA e não há conferência por imagem; as datas dos exames não foram publicadas."
+      - "Resultado prévio: o do desenvolvedor no próprio split de validação do BraTS 2018 (Dice TC 0,8559, WT 0,9026, ET 0,7905; nível D); nenhum no WAW-Glioma conhecido."
+      - "Domínio: gliomas difusos adultos de graus 2 a 4 (o BraTS 2018 tem HGG e LGG pré-operatórios), aparelhos heterogêneos (112 dos 152 exames num GE SIGNA Architect), T1 pós-contraste tardio. Licença CC BY 4.0; predições e linhas por caso ficam fora do git."
+      - "Pesos: models/model.pt da revisão a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4 do Hugging Face MONAI/brats_mri_segmentation (18.840.620 bytes, sha256 LFS 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae), a fixar no manifesto antes de virar measure (hoje planned e sem pesos)."
+      - "Falha de bancada (regra do CRLM e do KiTS23): caso morto por falta de memória do processo quando outra inferência roda ao lado é arquivado em infra-failures/ e refeito uma vez, sozinho; a análise conservadora conta o caso arquivado como Dice 0; se só a primária passar a barra, vale o registro conservador. Falta de memória com o caso rodando sozinho conta como erro do produto."
+      - "Emenda de 02/01/2027, antes de qualquer predição e sem imagem do WAW-Glioma baixada: (1) o manifesto monai-brats passou a available (pesos models/model.pt da revisão a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4 do Hugging Face, sha256 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae, o mesmo fixado acima), com adaptador que devolve TC, WT e ET pelos canais sigmoides a 0,5 e se abstém sem as quatro sequências, fora de 1 mm, com grades diferentes ou sem crânio pelo mesmo critério do lst-ai (até 2500 mL e face caudal até 30 cm²), limiares fixados no manifesto antes de qualquer contato com as imagens; abstenção vale Dice 0 pela regra. (2) O manifesto exige idade adulta e NIfTI não traz idade: a idade de cada paciente passa a vir da tabela clínica publicada (1_0_clinical_molecular_data.csv, coluna age); os 152 elegíveis têm idade, todos adultos. Sem esta emenda todo caso se absteria por população não validada."
+      - "Contagem só da entrada em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede (imagens baixadas, md5 do Zenodo conferido, CRC-32 por membro): dos 152 elegíveis, 140 passam nos portões e 12 se abstêm por pré-condição de aquisição; esses 12 valem Dice 0 nas três sub-regiões em que estão na população. Nenhum limiar muda depois desta contagem."
+  - id: monai-brats@waw-glioma#TC
+    status: measure
+    endpoint: segmentation
+    dice_column: dice
+    model_id: monai-brats
+    dataset_id: waw-glioma
+    label: TC
+    condition_id: mr.glioma_segmentation
+    predictions: monai-brats/waw-glioma/evidence_tc.parquet
+    training_data: [brats-2018]
+    reference_standard: expert_segmentation
+    population: >-
+      WAW-Glioma, a mesma seleção do item monai-brats@waw-glioma#WT (152 pacientes, um exame
+      pré-operatório cada); população do item = os 116 com núcleo tumoral (TC = núcleo necrótico U
+      realce) >= 0,1 mL na referência
+    weights:
+      model: /root/medai-cache/weights/registry/monai-brats/model.pt
+    manifest: monai-brats
+    caveats:
+      - "Regras, referência, entrada, linhagem e pesos: os do item monai-brats@waw-glioma#WT."
+      - "Contagem só da referência: TC >= 0,1 mL em 116 dos 152; 26 sem voxel de TC (só anormalidade FLAIR) e 10 entre 0 e 0,1 mL, fora do Dice e só descritivos. Limites de tercil: 6,244 e 27,597 mL."
+      - "Convenção do núcleo possivelmente diferente da do BraTS 2018 (NCR/NET no rótulo 1): ver o item WT; o teto interleitor do núcleo necrótico é o mais baixo (Dice mediano 0,897 em 7 pares)."
+      - "Emenda de 02/01/2027, antes de qualquer predição e sem imagem do WAW-Glioma baixada: (1) o manifesto monai-brats passou a available (pesos models/model.pt da revisão a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4 do Hugging Face, sha256 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae, o mesmo fixado acima), com adaptador que devolve TC, WT e ET pelos canais sigmoides a 0,5 e se abstém sem as quatro sequências, fora de 1 mm, com grades diferentes ou sem crânio pelo mesmo critério do lst-ai (até 2500 mL e face caudal até 30 cm²), limiares fixados no manifesto antes de qualquer contato com as imagens; abstenção vale Dice 0 pela regra. (2) O manifesto exige idade adulta e NIfTI não traz idade: a idade de cada paciente passa a vir da tabela clínica publicada (1_0_clinical_molecular_data.csv, coluna age); os 152 elegíveis têm idade, todos adultos. Sem esta emenda todo caso se absteria por população não validada."
+      - "Contagem só da entrada em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede (imagens baixadas, md5 do Zenodo conferido, CRC-32 por membro): dos 152 elegíveis, 140 passam nos portões e 12 se abstêm por pré-condição de aquisição; esses 12 valem Dice 0 nas três sub-regiões em que estão na população. Nenhum limiar muda depois desta contagem."
+  - id: monai-brats@waw-glioma#ET
+    status: measure
+    endpoint: segmentation
+    dice_column: dice
+    model_id: monai-brats
+    dataset_id: waw-glioma
+    label: ET
+    condition_id: mr.glioma_segmentation
+    predictions: monai-brats/waw-glioma/evidence_et.parquet
+    training_data: [brats-2018]
+    reference_standard: expert_segmentation
+    population: >-
+      WAW-Glioma, a mesma seleção do item monai-brats@waw-glioma#WT (152 pacientes, um exame
+      pré-operatório cada); população do item = os 112 com realce (ET) >= 0,1 mL na referência
+    weights:
+      model: /root/medai-cache/weights/registry/monai-brats/model.pt
+    manifest: monai-brats
+    caveats:
+      - "Regras, referência, entrada, linhagem e pesos: os do item monai-brats@waw-glioma#WT."
+      - "Contagem só da referência: ET >= 0,1 mL em 112 dos 152; 29 sem voxel de realce e 11 entre 0 e 0,1 mL, fora do Dice e só descritivos. Limites de tercil: 4,755 e 20,324 mL."
+      - "O realce é lido no T1 pós-contraste tardio do WAW; o desenvolvedor relata Dice de ET 0,7905 no próprio split de validação do BraTS 2018, abaixo da barra de 0,85."
+      - "Emenda de 02/01/2027, antes de qualquer predição e sem imagem do WAW-Glioma baixada: (1) o manifesto monai-brats passou a available (pesos models/model.pt da revisão a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4 do Hugging Face, sha256 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae, o mesmo fixado acima), com adaptador que devolve TC, WT e ET pelos canais sigmoides a 0,5 e se abstém sem as quatro sequências, fora de 1 mm, com grades diferentes ou sem crânio pelo mesmo critério do lst-ai (até 2500 mL e face caudal até 30 cm²), limiares fixados no manifesto antes de qualquer contato com as imagens; abstenção vale Dice 0 pela regra. (2) O manifesto exige idade adulta e NIfTI não traz idade: a idade de cada paciente passa a vir da tabela clínica publicada (1_0_clinical_molecular_data.csv, coluna age); os 152 elegíveis têm idade, todos adultos. Sem esta emenda todo caso se absteria por população não validada."
+      - "Contagem só da entrada em 02/01/2027, com os portões do adaptador fixados antes e sem nenhuma inferência da rede (imagens baixadas, md5 do Zenodo conferido, CRC-32 por membro): dos 152 elegíveis, 140 passam nos portões e 12 se abstêm por pré-condição de aquisição; esses 12 valem Dice 0 nas três sub-regiões em que estão na população. Nenhum limiar muda depois desta contagem."
   # ------------------------------------------------------------------ RX: índice cardiotorácico
   - id: xrv-pspnet-chestxdet@mendeley-heart
-    status: pending
-    reason: >-
-      pré-especificado em 01/01/2027 antes de qualquer predição no Heart Dataset (Mendeley
-      10.17632/czmn5ypdz5.2); aguarda a predição (scripts/predict_xr_heart_ctr.py predict), que roda
-      depois das filas de TC para não disputar memória com elas
+    status: measure
     endpoint: agreement
     model_id: xrv-pspnet-chestxdet
     dataset_id: mendeley-heart
@@ -6015,6 +6133,50 @@ jobs:
       - "Domínio: TC portal em GE LightSpeed 16 e VCT, MSKCC; 62% após quimioterapia neoadjuvante; o treino tem cortes de 2,5 a 5 mm e 120 kVp, da mesma instituição."
       - "Emenda de 31/12/2026, sem métrica calculada e sem saída do modelo examinada: falha de infraestrutura da bancada (processo do TotalSegmentator morto pelo kernel por falta de memória do contêiner, com o registro de OOM do cgroup, quando várias inferências rodavam em paralelo) não é erro do produto. O caso é refeito uma vez, sozinho na fila; se falhar de novo, conta como erro pela regra acima. Cada falha e cada refação ficam listadas no registro medido. Erro do adaptador, recusa do carregador e falta de memória com o caso rodando sozinho continuam contando como erro. Motivo: em 31/12/2026 o OOM matou o filho em CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor) e deixou processos órfãos que travaram a fila; o adaptador passou a rodar o filho num grupo de processos próprio, encerrado ao fim, sem mudar a saída do modelo."
       - "Emenda de 01/01/2027, decidida pelo responsável antes de qualquer métrica calculada e sem saída do modelo examinada: a regra de refação da emenda anterior foi escrita depois das falhas de CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor), o que é desvio de protocolo; para que o desvio não possa melhorar o resultado: (1) a análise principal usa as refações (evidence.parquet; a coluna infra_rerun marca os casos refeitos); (2) a análise conservadora conta como Dice 0 todo caso com falha de bancada arquivada em infra-failures/, inclusive as posteriores à regra (evidence_conservative.parquet, gerado pelo mesmo comando evidence); (3) se a principal passar na barra do protocolo e a conservadora não, o registro medido passa a ser o da conservadora; (4) as duas médias e a lista de falhas e refações constam do registro medido e do HONEST_STATUS."
+  - id: totalseg-liver-lesions-mr@openswisshcc
+    status: pending
+    reason: >-
+      pré-especificado em 02/01/2027 antes de qualquer inferência no OpenSwissHCC; aguarda o
+      totalseg-liver-lesions-mr virar available (execução real ponta a ponta fora do
+      OpenSwissHCC), a conferência de linhagem por imagem contra o treino do Dataset589 (regra
+      abaixo; scripts/predict_mr_openswisshcc.py lineage, ainda não rodado) e, depois, a
+      predição (scripts/predict_mr_openswisshcc.py predict, que recusa sem lineage.json)
+    endpoint: segmentation
+    dice_column: dice
+    model_id: totalseg-liver-lesions-mr
+    dataset_id: openswisshcc
+    label: liver_lesion
+    condition_id: mr.focal_liver_lesion
+    predictions: totalseg-liver_lesions_mr/openswisshcc/evidence.parquet
+    training_data: [totalseg-liver-lesions-ct-mr-750, totalsegmentator-mr]
+    reference_standard: expert_segmentation
+    population: >-
+      OpenSwissHCC (Sci Data 2026, doi:10.1038/s41597-026-08506-3; Zenodo 21992461, versão 2 do
+      conceito 17517079, CC BY 4.0): os 63 pacientes com CHC (de 132 adultos com hepatopatia
+      crônica, CHUV, Lausanne, 2011-2020; Siemens, quase todos 3 T), todos com ao menos uma lesão
+      segmentada na fase arterial, sem amostragem; uma RM por paciente (a primeira), fase arterial
+      fat-suppressed (acq-water) da subfase escolhida pelos leitores
+    weights:
+      d589_checkpoint: /root/medai-cache/weights/registry/totalseg-liver-lesions-mr/Dataset589_ct_mri_liver_lesions_750subj__checkpoint_final.pth
+      d589_plans: /root/medai-cache/weights/registry/totalseg-liver-lesions-mr/Dataset589_ct_mri_liver_lesions_750subj__plans.json
+      d589_dataset: /root/medai-cache/weights/registry/totalseg-liver-lesions-mr/Dataset589_ct_mri_liver_lesions_750subj__dataset.json
+      d852_checkpoint: /root/medai-cache/weights/registry/totalseg-liver-lesions-mr/Dataset852_TotalSegMRI_total_3mm_1088subj__checkpoint_final.pth
+      d852_plans: /root/medai-cache/weights/registry/totalseg-liver-lesions-mr/Dataset852_TotalSegMRI_total_3mm_1088subj__plans.json
+      d852_dataset: /root/medai-cache/weights/registry/totalseg-liver-lesions-mr/Dataset852_TotalSegMRI_total_3mm_1088subj__dataset.json
+    manifest: totalseg-liver-lesions-mr
+    caveats:
+      - "Referência: uma máscara manual por lesão (L1 a L5, as até 5 maiores por exame; CHC, nódulo displásico ou hemangioma) na subfase arterial de entrada; lesão sem máscara nela usa a de outra subfase se estiver na mesma grade. Referência = união. Delineamento por um radiologista com 2 anos de experiência em abdome (MINT Lesion), revisado e corrigido por um especialista com mais de 8 anos. Contagem só da referência, antes de qualquer inferência: 63 de 63 elegíveis (mesma grade e afim, tolerância 1e-3; máscaras só 0/1; nenhuma duplicata de imagem; nenhuma recusa do carregador do produto; todos com 48 a 104 cortes, acima de min_slices 10); 136 máscaras (97 CHC, 34 nódulos displásicos presumidos, 5 hemangiomas; LI-RADS 85 LR-5, 22 LR-4, 18 LR-3, 5 LR-TIV, 5 LR-2, 1 LR-M), 134 componentes (conectividade 26); diâmetro mediano 17 mm (6 a 70 mm; 86 de 136 abaixo de 20 mm); volume de referência por paciente mediano 7,6 mL (0,8 a 121 mL), tercis em 4,1 e 13,0 mL."
+      - "Subfase de entrada: a escolhida pelos leitores (Arterial phase TTC selection do participants.tsv); 27 aquisições arteriais únicas, 30 TTC-3, 4 TTC-1, 2 TTC-2. Emenda de 02/01/2027, antes de qualquer inferência e sem saída de modelo: a primeira regra (fase pela maioria das máscaras, empate -> menor TTC, união de todas as máscaras arteriais) foi contada só na referência e juntava a mesma lesão delineada em duas ou três subfases em 2 pacientes (sub-060, sub-070), com subfase diferente da dos leitores; a regra nova usa a escolha dos leitores e uma máscara por lesão e não muda a fase dos outros 61."
+      - "Dice por paciente na grade da imagem arterial, sem reamostragem. Abstenção (inclusive o portão do totalseg-total-mr, fígado < 100 mL), erro, predição vazia ou RM recusada pelo carregador do produto contam como Dice 0 e ficam no denominador. Barra do protocolo: Dice médio >= 0,85."
+      - "Teto interleitor: segunda leitura independente publicada só para 5 pacientes (arterial): Dice entre leitores 0,819 a 0,918 (média 0,878), calculado só entre máscaras humanas. A barra de 0,85 fica perto do teto humano nessas lesões pequenas."
+      - "Análises secundárias, sem julgamento, fixadas agora: sensibilidade por lesão (conectividade 26) e componentes previstos sem voxel de referência (podem ser lesões reais, porque só as até 5 maiores eram segmentadas); Dice por tercil de volume da referência (cortes acima, gravados em reference.json); Dice contra a segunda leitura nos 5 pacientes que a têm."
+      - "Sem negativos: os 69 pacientes sem CHC não têm lesão segmentada e ficam fora; nódulos pequenos não segmentados não tornam esses exames negativos verificados. O item mede segmentação, não detecção; especificidade não avaliável."
+      - "Linhagem: o treino do Dataset589 é, pelo artigo (Nicoli 2025, doi:10.1007/s10278-025-01716-y, Métodos), de 750 estudos internos do Hospital Universitário de Basileia (429 TC, 321 RM; 750subj no nome do pacote), sem base pública declarada; a rede de recorte (Dataset852, TotalSegmentator MRI) treinou em RM de Basileia. O OpenSwissHCC é do CHUV (Lausanne) e foi publicado em fevereiro de 2026; os pesos do Dataset589 subiram ao release v2.5.0-weights em 16/03/2026 (Last-Modified do ativo), então a data não exclui sobreposição por si só. Vazamento esperado none pela tabela. 6 dos 63 exames têm Machine = External no participants.tsv (aparelho de fora, origem não descrita)."
+      - "Conferência por imagem, pré-especificada e obrigatória antes de o item virar measure: o treino foi publicado (Zenodo 20272347, CC BY 4.0, Dataset589_liver_lesions_mr.zip, 20,5 GB, md5 632d6a0b5ee7747998d854a10a277b37, sem origem por caso). Ele é lido em fluxo, sem gravar em disco, com o CRC-32 de cada membro conferido; cada uma das 63 imagens arteriais é comparada com cada imagem de treino pelo critério do PleThora adaptado à RM: intensidade normalizada pelos percentis 1 e 99 de cada imagem (a RM não tem HU), projeções coronal e sagital em passa-alta a 1,5 mm, correlação normalizada >= 0,6 nas duas, com controle positivo por caso. Qualquer correspondência declara o Dataset589 derivado do OpenSwissHCC, o vazamento passa a conhecido e o item fica limitado a C. Implementado em scripts/predict_mr_openswisshcc.py lineage, ainda não rodado (20,5 GB em fluxo); o predict recusa sem o lineage.json. As 429 TC do treino entram na comparação e não podem casar com RM. A triagem por geometria do dataset_fingerprint.json (lineage-meta, só descritiva, rodada antes desta regra ser escrita) achou 12 dos 63 exames com alguma imagem de treino de mesmo espaçamento e recorte compatível (1 a 49 candidatas cada): protocolos Siemens comuns casam por acaso."
+      - "Resultado prévio: nenhum para estes pesos em dado externo de RM. No teste interno de Nicoli 2025 (34 RM de Basileia), sensibilidade por lesão 62,7%, 1,029 falso positivo por caso e Dice 0,337; o README do TotalSegmentator marca a tarefa como treinada em conjunto pequeno ('expect them to work less robustly')."
+      - "Domínio: cirróticos (61 de 63), lesões pequenas em fígado nodular, Siemens (51 Skyra, 3 Skyra Fit, 2 Verio, 1 Aera 1,5 T, 6 External), VIBE com supressão de gordura e ácido gadotérico (extracelular), espessura de 3 mm (um exame com 4 mm); imagens com correção de campo de polarização (SimpleITK) e reorientadas para RAS pelos autores. O treino é Siemens VIBE Dixon de Basileia, cortes de 1,5 a 6 mm."
+      - "Falha de bancada (processo morto por falta de memória do contêiner com outra inferência ao lado) segue a regra do item totalseg-liver-lesions@crlm: arquivada em infra-failures/, refeita uma vez sozinha; a análise conservadora (evidence_conservative.parquet) conta o caso como 0 e, se a principal passar e a conservadora não, vale a conservadora."
+      - "Arquivos: planilhas e derivatives.zip conferidos pelo md5 do Zenodo; as 63 imagens arteriais lidas por Range dos zips de imagens (4,3 a 5,3 GB), com o CRC-32 de cada membro conferido pelo zipfile; o md5 dos zips inteiros não foi conferido. sha256 de cada imagem em selection.csv. Predições e linhas por caso ficam fora do git."
   - id: totalseg-lung-nodules@lndb
     status: pending
     reason: >-
@@ -6057,6 +6219,7 @@ jobs:
       - "Emenda de 31/12/2026, antes de qualquer inferência (scripts/predict_ct_lndb.py): (1) nódulo >= 3 mm = marca com volume diferente da esfera fixa de 14,137 mm3 que o LNDb usa para < 3 mm; lesão elegível para as secundárias = AgrLevel >= 2 com ao menos um leitor que a segmentou (219 lesões; 184 nas 140 TC da população julgada); (2) o denominador das secundárias por lesão é o das 184 lesões da população julgada; as 35 lesões das 19 TC ambíguas são relatadas à parte, só descritivas, e por isso essas TC também passam pela predição; (3) diâmetro = diâmetro equivalente do volume de consenso (faixas 3-6, 6-10 e >= 10 mm com 144, 49 e 26 lesões entre as 219); (4) textura pelos limiares 7/3 e 11/3 do calcFleischner.py oficial, com o empate exato em 11/3 contado como sólido (2 lesões); (5) Dice por nódulo = componentes previstos que tocam a segmentação do leitor contra ela, 0 sem toque, sem valor quando o leitor não segmentou; o Dice entre pares de leitores é relatado como teto descritivo; (6) componente sem correspondência = nenhum voxel em marca de nódulo de leitor algum (a esfera < 3 mm conta como marca; o centroide de não nódulo não conta); (7) na análise por lesão, abstenção, erro ou recusa contam como não detectado e Dice 0; (8) ingestão por load_nifti com contrast_phase none, os fatos de aquisição do LNDbAcqParams.csv oficial, ExamType CT_CHEST e o portão do totalseg-total-3mm; (9) arquivos lidos em fluxo, com md5 e tamanho conferidos contra o Zenodo e sha256 gravado; extração só das TC necessárias, com CRC conferido pelo unrar."
       - "Emenda de 01/01/2027, antes de qualquer métrica, estendendo a regra de falha de bancada do CRLM: uma TC que falhar por falta de memória do processo (não da TC) é arquivada em infra-failures/ e refeita uma vez, sem outra inferência ao lado; a análise primária usa a refação, a conservadora (evidence_conservative.parquet) conta a TC arquivada como erro nos dois braços (y_score = 1 - y_true); se só a primária passar a barra, vale o registro conservador; as duas são relatadas. As 8 primeiras TC tentadas (LNDb-0001, 0002, 0003, 0004, 0007, 0008, 0011 e 0015) morreram assim porque o LNDb rodava ao lado do KiTS23 (e, no começo, de uma bateria de testes); a fila foi parada e o LNDb roda sozinho depois do KiTS23."
       - "Emenda de 31/12/2026, sem métrica calculada e sem saída do modelo examinada: falha de infraestrutura da bancada (processo do TotalSegmentator morto pelo kernel por falta de memória do contêiner, com o registro de OOM do cgroup, quando várias inferências rodavam em paralelo) não é erro do produto. O caso é refeito uma vez, sozinho na fila; se falhar de novo, conta como erro pela regra acima. Cada falha e cada refação ficam listadas no registro medido. Erro do adaptador, recusa do carregador e falta de memória com o caso rodando sozinho continuam contando como erro. Motivo: em 31/12/2026 o OOM matou o filho em CRLM-CT-1082 (liver_lesions) e CRLM-CT-1026 (liver_tumor) e deixou processos órfãos que travaram a fila; o adaptador passou a rodar o filho num grupo de processos próprio, encerrado ao fim, sem mudar a saída do modelo."
+      - "Registro de 02/01/2027, antes de qualquer métrica, com 7 de 294 linhas gravadas: ao conferir memória da bancada, o responsável abriu por engano a linha de predição de LNDb-0001 e viu o volume previsto desse caso. Nenhuma regra, limiar ou análise muda; o caso segue na população como qualquer outro."
   - id: totalseg-kidney-cysts@kits23
     status: measure
     reason: >-

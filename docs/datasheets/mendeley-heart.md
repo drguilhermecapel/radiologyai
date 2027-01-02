@@ -76,3 +76,7 @@ O PSPNet foi treinado no ChestX-Det, subconjunto renomeado do NIH ChestX-ray14. 
 as imagens deste conjunto venham do NIH: os aparelhos são Siemens, a instituição declarada fica em
 Erbil (Curdistão iraquiano) e o artigo tem coautores poloneses. Mas o hospital não é declarado:
 vazamento `none` pela linhagem declarada, sem conferência por imagem.
+
+## Resultados medidos
+
+`xrv-pspnet-chestxdet@mendeley-heart`, medido em 02/01/2027 a partir de um commit limpo. **Não elegível.** O registro é `evidence/measured/mendeley-heart/xrv-pspnet-chestxdet/cardiomegaly_ctr.json`. O produto se absteve em 1 das 111 imagens (testing-9: o pulmão toca a borda lateral, tórax cortado), e o protocolo 2026-11-v1 não tolera abstenção. Nas outras 110 imagens, o ICC(2,1) do ICT foi 0,829 [0,746; 0,892], com viés de Bland-Altman −0,026 (limites de concordância −0,095 e 0,042) e erro absoluto médio 0,031. Mesmo sem a abstenção, o limite inferior (0,746) ficaria abaixo da barra de 0,75. O viés negativo (ICT do modelo menor que o dos leitores) é compatível com a diferença de definição registrada antes de medir: a máscara de coração dos leitores sobe pelo mediastino superior. A medição é exploratória (sem id de paciente, procedência e ética não declaradas), então o trio `cxr.cardiomegaly` × `cardiomegaly_ctr` fica em D e não é refutado.

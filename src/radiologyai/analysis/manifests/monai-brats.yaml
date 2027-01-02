@@ -1,23 +1,49 @@
 id: monai-brats
-version: brats_mri_segmentation-hf-main
+version: 0.5.5-hf-a2fa482
 name: MONAI brats_mri_segmentation (SegResNet, BraTS 2018)
-status: planned
+status: available
+adapter: radiologyai.analysis.adapters.mr_brats:MonaiBratsAdapter
 task: segmentation
 capabilities:
 - segment
-summary: 'Subregiões de glioma (TC, WT, ET) a partir de T1c, T1, T2 e FLAIR co-registrados a 1 mm. Planejado:
-  não roda de verdade neste ambiente.'
+- measure
+summary: 'Sub-regiões de glioma JÁ conhecido (TC, WT, ET: três máscaras binárias e volumes em mL) a partir
+  de T1c, T1, T2 e FLAIR já co-registrados, a 1 mm e sem crânio. Só modo pesquisa e sem rota no produto:
+  roda pelo registro para a avaliação pré-especificada. O bundle declara não ser para uso diagnóstico.'
+visibility_default: research
 route: none
 source:
+  bundle: brats_mri_segmentation
+  bundle_version: 0.5.5
+  hub: huggingface
   repository: https://huggingface.co/MONAI/brats_mri_segmentation
+  revision: a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4
   library: monai
+  runtime: monai.networks.nets.SegResNet + monai.inferers.sliding_window_inference + monai.transforms.NormalizeIntensity
+    (extra ml; o bundle fixa monai 1.4.0 e torch 2.4.0)
+  inference_json_sha256: 22dead767f9bfcd6e3e7cbf5353ef1641e52f37acd9a20cc346361c1e603cf9e
+  metadata_json_sha256: 2fdb484beda353e9271a9e0d33e74e21b1c76f9c0321e684770d1847e03b51f1
+  prepare_datalist_sha256: 6bef778380d3ceffb0e6416b9fdcd178f0d56a43bbd1750c7b531871344c2a61
+weights:
+- key: model
+  url: https://huggingface.co/MONAI/brats_mri_segmentation/resolve/a2fa482971ad70df6077ce5ee4f9ed5ca2ee3dc4/models/model.pt
+  filename: model.pt
+  extract: none
+  unsafe_pickle: false
+  note: state_dict do SegResNet (83 tensores; torch.load weights_only=True, load_state_dict strict=True).
+    sha256 calculado dos bytes baixados em 2027-01-02; confere com o oid LFS publicado pelo Hugging Face
+    para models/model.pt nesta revisão
+  sha256: 860ccb3f1c21c99d0410ad8a1ac4ef6b8fab60cec0a503b0ba42675741a750ae
+  bytes: 18840620
 license:
   code: Apache-2.0
   weights: Apache-2.0 (LICENSE do bundle)
   training_data_terms: BraTS 2018 (uso em pesquisa com citação obrigatória)
   commercial_use: unclear
   evidence: huggingface.co/MONAI/brats_mri_segmentation/raw/main/LICENSE (Apache License 2.0) e docs/data_license.txt
-    (termos BraTS 2018), lidos em 2026-11-24
+    (termos BraTS 2018), lidos em 2026-11-24; relidos na revisão a2fa482 em 2027-01-02 (LICENSE Apache
+    2.0; data_license.txt "free to use ... in your own research, provided that you always cite"; metadata.json
+    intended_use "This is an example, not to be used for diagnostic purposes")
 applicability:
   exam_types:
   - mr_brain
@@ -29,20 +55,59 @@ applicability:
 inputs:
   mode: multi
   roles:
-  - t1
   - t1c
+  - t1
   - t2
   - flair
 training_data:
 - brats-2018
 limitations:
 - Ferramenta de segmentação de glioma JÁ conhecido; saída não vazia nunca é sinal de 'tumor presente'
-  (evidence-ct-mr §7.1).
+  e saída vazia nunca é sinal de ausência (evidence-ct-mr §7.1).
+- 'O pré-processamento do BraTS (co-registro ao SRI24, reamostragem a 1 mm, remoção de crânio) NÃO é
+  feito: as quatro sequências precisam chegar já na mesma grade e afim, a 1 mm isotrópico, com eixos
+  alinhados ao paciente e sem crânio (fundo em zero exato). Fora disso o adaptador se abstém (portões
+  de engenharia, não validados; o de crânio é o mesmo do LST-AI).'
+- 'Orientação: o bundle não reorienta; a rede viu a ordem de voxels dos NIfTI do BraTS 2018 (afim diag(-1,
+  -1, 1) em RAS). O adaptador leva a entrada a essa ordem por permutação e inversão de eixos, sem reamostrar;
+  a orientação do treino é inferida da convenção da grade do BraTS, não declarada pelo bundle.'
+- Em CPU roda em float32; o bundle roda com autocast float16 em GPU. Máscaras podem diferir nas bordas
+  entre os dois modos.
+- 'Treino: 200 dos 285 casos rotulados do BraTS 2018 (split próprio do desenvolvedor), HGG e LGG pré-operatórios;
+  convenção de rótulos do BraTS 2018 (núcleo = necrose e núcleo não realçante).'
+- O único desempenho conhecido é o do desenvolvedor no próprio split de validação (nível D); sem avaliação
+  externa até a medição pré-especificada no WAW-Glioma.
 references:
 - title: MONAI brats_mri_segmentation bundle (documentação do desenvolvedor, não revisada por pares)
   url: https://huggingface.co/MONAI/brats_mri_segmentation
-planned_reason: 'Não roda de verdade aqui: (1) o bundle exige as 4 sequências co-registradas, sem crânio,
-  a 1 mm no pré-processamento BraTS (co-registro SRI24 + remoção de crânio), que não está implementado
-  — rodar sem ele seria entrada fora do contrato do modelo; (2) não há caso BraTS/MSD Task01 no cache
-  (o MSD Task01 tem ~7 GB, acima do orçamento de disco) para verificar a execução real. Nível D mesmo
-  quando rodar: Dice só da divisão de validação do desenvolvedor.'
+- title: 3D MRI brain tumor segmentation using autoencoder regularization (Myronenko, BrainLes 2018)
+  identifier: arXiv:1810.11654
+  url: https://arxiv.org/abs/1810.11654
+config:
+  weight_key: model
+  # network_def do configs/inference.json
+  network:
+    blocks_down: [1, 2, 2, 4]
+    blocks_up: [1, 1, 1]
+    init_filters: 16
+    in_channels: 4
+    out_channels: 3
+    dropout_prob: 0.2
+  # inferer e postprocessing do configs/inference.json
+  roi_size: [240, 240, 160]
+  sw_batch_size: 1
+  overlap: 0.5
+  threshold: 0.5
+  # Portões de contrato de entrada (engenharia; fixados em 02/01/2027, antes de qualquer predição
+  # em dado externo): 1 mm isotrópico (metadata.json "1x1x1 mm"), tolerância 0,05 mm; eixos a
+  # |cos| >= 0,99 (~8 graus) dos eixos do paciente; as quatro na mesma grade e afim (1e-3);
+  # menor lado >= 32 voxels; "sem crânio" com os limiares anatômicos do LST-AI (2500 mL; face
+  # caudal até 30 cm² quando o eixo craniocaudal está a |cos| >= 0,9).
+  spacing_mm: 1.0
+  spacing_tol_mm: 0.05
+  axis_min_abs_cos: 0.99
+  affine_atol: 0.001
+  min_extent_voxels: 32
+  stripped_max_nonzero_ml: 2500.0
+  stripped_caudal_face_max_cm2: 30.0
+  stripped_axis_min_abs_cos: 0.9

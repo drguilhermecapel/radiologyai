@@ -349,7 +349,29 @@ def _reference() -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- predição
-def predict_one(case: str, flair_path: Path, t1_path: Path, model: Any) -> dict[str, Any]:
+def clinical_ages(path: Path) -> dict[tuple[str, str], float]:
+    """Idade por (paciente, exame) de ``info_dataset/clinical_data.csv`` (``;``, vírgula decimal).
+
+    Emenda de 02/01/2027, antes de qualquer predição: o manifesto do lst-ai exige idade
+    adulta (``adult_only``) e NIfTI não traz idade, então sem isto todo caso se absteria por
+    ``unvalidated_population``. Exame sem idade na tabela segue sem idade e se abstém.
+    """
+    import csv
+
+    ages: dict[tuple[str, str], float] = {}
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        for rec in csv.DictReader(fh, delimiter=";"):
+            raw = (rec.get("Age") or "").strip().replace(",", ".")
+            try:
+                ages[(str(rec["Patient"]).strip(), str(rec["Timepoint"]).strip())] = float(raw)
+            except ValueError:
+                continue
+    return ages
+
+
+def predict_one(
+    case: str, flair_path: Path, t1_path: Path, model: Any, age_years: float | None = None
+) -> dict[str, Any]:
     from radiologyai.analysis.base import ModelInputs
     from radiologyai.analysis.imaging import load_nifti
     from radiologyai.analysis.types import Modality
@@ -357,8 +379,8 @@ def predict_one(case: str, flair_path: Path, t1_path: Path, model: Any) -> dict[
 
     t0 = time.monotonic()
     try:
-        t1 = load_nifti(t1_path, modality=Modality.MR)
-        flair = load_nifti(flair_path, modality=Modality.MR)
+        t1 = load_nifti(t1_path, modality=Modality.MR, patient_age_years=age_years)
+        flair = load_nifti(flair_path, modality=Modality.MR, patient_age_years=age_years)
     except Exception as exc:  # noqa: BLE001 - recusa do carregador: abstenção
         return {"case_id": case, "stage": "loader", "error": f"{type(exc).__name__}: {exc}"}
     inputs = ModelInputs(
@@ -406,6 +428,7 @@ def predict(only: list[str], weights_dir: Path) -> None:
     sel = {s["patient_id"]: s for s in _selection()}
     rows_dir = OUT / "rows"
     rows_dir.mkdir(parents=True, exist_ok=True)
+    ages = clinical_ages(EXTRACTED / "MSLesSeg Dataset" / "info_dataset" / "clinical_data.csv")
     try:
         model = registry.load(MODEL_ID)
         for case in pending(eligible, rows_dir):
@@ -415,6 +438,7 @@ def predict(only: list[str], weights_dir: Path) -> None:
                     member_path(sel[case], "FLAIR"),
                     member_path(sel[case], "T1"),
                     model,
+                    ages.get((case, sel[case]["timepoint"])),
                 )
             except BaseException as exc:  # noqa: BLE001 - registrado como erro do caso
                 if isinstance(exc, KeyboardInterrupt):

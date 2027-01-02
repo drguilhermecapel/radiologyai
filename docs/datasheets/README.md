@@ -29,7 +29,9 @@ ficam no cache de dados e, para os conjuntos de avaliação, em `datasets/manife
 | [KiTS23](kits23.md) | TC abdome | CC BY-NC-SA 4.0 | avaliação externa pré-especificada da segmentação de cistos renais do `totalseg-kidney-cysts` |
 | [LNDb](lndb.md) | TC tórax | CC BY-NC-ND 4.0 (licença conflitante; vale a mais restritiva) | avaliação externa pré-especificada da detecção de nódulo pulmonar do `totalseg-lung-nodules` |
 | [PleThora](plethora.md) | TC tórax | máscaras CC BY 3.0; TC do NSCLC-Radiomics CC BY-NC 3.0 | segmentação de derrame pleural do `totalseg-pleural-pericard-effusion`: medida e reprovada |
-| [Colorectal-Liver-Metastases](crlm.md) | TC abdome | CC BY 4.0 (NBIA, por série) | avaliação externa pré-especificada da segmentação de lesões hepáticas do `totalseg-liver-lesions` |
+| [Colorectal-Liver-Metastases](crlm.md) | TC abdome | CC BY 4.0 (NBIA, por série) | avaliação externa pré-especificada da segmentação de lesões hepáticas do `totalseg-liver-lesions` e da atenuação hepática portal do `ct-biomarkers` |
 | [Heart Dataset (Mendeley)](mendeley-heart.md) | RX tórax PA | CC BY 4.0 (Mendeley Data) | avaliação externa pré-especificada do índice cardiotorácico do `xrv-pspnet-chestxdet` |
 | [AMOS 2022, TC](amos-ct.md) | TC abdome | CC BY 4.0 no Zenodo, CC-BY-SA 4.0 no dataset.json (vale a mais restritiva) | avaliação externa pré-especificada do volume esplênico do `ct-biomarkers` |
 | [MSLesSeg](mslesseg.md) | RM crânio (T1w + FLAIR no MNI, sem crânio) | CC BY 4.0 (figshare) | avaliação externa pré-especificada da carga de lesão de substância branca do `lst-ai` (só medida) |
+| [WAW-Glioma](waw-glioma.md) | RM crânio (T1c, T1n, T2w, T2f na grade do BraTS, sem crânio) | CC BY 4.0 (Zenodo) | avaliação externa pré-especificada das sub-regiões de glioma (WT, TC, ET) do `monai-brats` |
+| [OpenSwissHCC](openswisshcc.md) | RM fígado (DCE multifásica, T2, DWI) | CC BY 4.0 (Zenodo, publicado pelos autores) | avaliação externa pré-especificada da segmentação de lesões hepáticas do `totalseg-liver-lesions-mr` |

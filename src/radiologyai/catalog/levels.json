@@ -312,6 +312,20 @@
       "condition_id": "cxr.cardiomegaly",
       "distributed": true,
       "headline": null,
+      "label": "cardiomegaly_ctr",
+      "level": "D",
+      "limited_by": [
+        "measured:mendeley-heart:xrv-pspnet-chestxdet:cardiomegaly_ctr:agreement: medição exploratória (identificação de paciente indisponível; unidade e bootstrap por imagem; procedência e aprovação ética não declaradas); fora do cálculo"
+      ],
+      "model_id": "xrv-pspnet-chestxdet",
+      "refuted_by_measurement": false,
+      "visibility": "research"
+    },
+    {
+      "basis": [],
+      "condition_id": "cxr.cardiomegaly",
+      "distributed": true,
+      "headline": null,
       "label": "cardiomegaly",
       "level": "D",
       "limited_by": [],
@@ -1771,45 +1785,51 @@
       "visibility": "research"
     },
     {
-      "basis": [],
+      "basis": [
+        "measured:waw-glioma:monai-brats:ET:segmentation"
+      ],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": false,
-      "headline": null,
+      "distributed": true,
+      "headline": "refutado por medição própria em waw-glioma: Dice médio 0.7632 < segmentation_dice_min 0.85",
       "label": "ET",
       "level": "D",
       "limited_by": [
-        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+        "manifesto 'monai-brats' declara visibility_default: research (termo de uso ou dados de treino restringem o modelo ao modo pesquisa); nível limitado a D"
       ],
       "model_id": "monai-brats",
-      "refuted_by_measurement": false,
+      "refuted_by_measurement": true,
       "visibility": "research"
     },
     {
-      "basis": [],
+      "basis": [
+        "measured:waw-glioma:monai-brats:TC:segmentation"
+      ],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": false,
-      "headline": null,
+      "distributed": true,
+      "headline": "refutado por medição própria em waw-glioma: Dice médio 0.6902 < segmentation_dice_min 0.85",
       "label": "TC",
       "level": "D",
       "limited_by": [
-        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+        "manifesto 'monai-brats' declara visibility_default: research (termo de uso ou dados de treino restringem o modelo ao modo pesquisa); nível limitado a D"
       ],
       "model_id": "monai-brats",
-      "refuted_by_measurement": false,
+      "refuted_by_measurement": true,
       "visibility": "research"
     },
     {
-      "basis": [],
+      "basis": [
+        "measured:waw-glioma:monai-brats:WT:segmentation"
+      ],
       "condition_id": "mr.glioma_segmentation",
-      "distributed": false,
-      "headline": null,
+      "distributed": true,
+      "headline": "refutado por medição própria em waw-glioma: Dice médio 0.8143 < segmentation_dice_min 0.85",
       "label": "WT",
       "level": "D",
       "limited_by": [
-        "manifesto 'monai-brats' declara status: planned; nível limitado a D e fora da contagem de modelos distribuídos"
+        "manifesto 'monai-brats' declara visibility_default: research (termo de uso ou dados de treino restringem o modelo ao modo pesquisa); nível limitado a D"
       ],
       "model_id": "monai-brats",
-      "refuted_by_measurement": false,
+      "refuted_by_measurement": true,
       "visibility": "research"
     },
     {
@@ -1924,6 +1944,6 @@
       "visibility": "research"
     }
   ],
-  "evidence_digest": "1fe806932e614a15568aa0959a3a335e5c134eff6898b03d22159104ebe371da",
+  "evidence_digest": "1211f6fe06e072fdd04142311683f63df4b837de7f7184b48e5136c2f8fe25bc",
   "protocol_id": "2026-11-v1"
 }

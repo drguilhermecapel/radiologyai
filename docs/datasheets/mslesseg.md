@@ -122,3 +122,7 @@ nem têm lista de casos. O MSLesSeg vem do Hospital Garibaldi, em Catânia, e fo
 do artigo do LST-AI (NeuroImage: Clinical 2024). O vazamento é `none` por declaração, e **não há
 conferência por imagem possível**. Também **não foi conferido** se os pesos do pacote 2.0.0 são os
 do artigo, sem dado de treino adicional.
+
+## Emenda de 02/01/2027: idade (antes de qualquer predição)
+
+O manifesto do `lst-ai` exige idade adulta, e NIfTI não traz idade. Sem esta emenda, todo caso se absteria por população não validada, além das abstenções do portão sem crânio já registradas. A idade de cada exame passa a vir de `info_dataset/clinical_data.csv` (colunas `Patient`, `Timepoint` e `Age`). Os 75 exames elegíveis têm idade, e todos são adultos.

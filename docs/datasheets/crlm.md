@@ -15,6 +15,10 @@ união dos tumores segmentados):
 - `totalseg-liver-vessels@crlm` (rótulo `liver_tumor`), escrito no mesmo dia, antes de qualquer
   inferência desse modelo. O vazamento é conhecido de antemão (ver Linhagem).
 
+E uma avaliação de medida, com desfecho `agreement`: a atenuação hepática em fase portal do
+`ct-biomarkers` (`ct-biomarkers@crlm#steatosis_portal_venous`), escrita em 02/01/2027 antes de
+qualquer predição desse modelo no CRLM (ver [a seção própria](#atenuação-hepática-portal-do-ct-biomarkers)).
+
 ## Ressalvas principais
 
 - **Sem negativos.** A coorte só inclui pacientes com tumor visível na TC pré-operatória. O item
@@ -136,3 +140,63 @@ Análise secundária por lesão, sem julgamento, das linhas do `evidence/measure
 Houve uma falha de bancada, CRLM-CT-1026 (falta de memória do contêiner com duas inferências em paralelo), refeita sozinha. Na análise conservadora da emenda de 01/01/2027, em que esse caso conta como 0 (`evidence_conservative.parquet`, ao lado do `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`), o Dice médio é 0,723 e o veredito não muda.
 
 Análise secundária por lesão, sem julgamento, das linhas do `evidence/measured/crlm/totalseg-liver-vessels/liver_tumor.json`: 392 de 525 lesões de referência (conectividade 26) com algum voxel previsto e 104 componentes previstos sem nenhum voxel de referência.
+
+## Atenuação hepática portal do `ct-biomarkers`
+
+Item `ct-biomarkers@crlm#steatosis_portal_venous`, pré-especificado em 02/01/2027, antes de
+qualquer predição do `ct-biomarkers` no CRLM. Script: `scripts/predict_ct_crlm_biomarkers.py`
+(mesma seleção e mesmos arquivos baixados pelos itens de lesão; a conversão do SEG é a mesma
+função, generalizada para qualquer segmento).
+
+- **Medida.** `liver_attenuation_portal_venous_hu`: HU médio do fígado do mapa `total` do
+  `totalseg-total-3mm` erodido 5 mm. Barra do protocolo: ICC(2,1) ≥ 0,75 com ≥ 30 pacientes, sem
+  abstenção tolerada.
+- **Referência.** HU médio da mesma TC no parênquima de referência erodido 5 mm, com o `erode_mm`
+  do produto na mesma grade. Parênquima = segmento rotulado `Liver` (o `Liver Remnant` tem o mesmo
+  código SNOMED e fica fora) menos a união dos segmentos `Tumor_N`. A erosão também afasta 5 mm
+  das margens dos tumores. É uma referência derivada de máscara de especialista, não uma ROI
+  manual; a máscara do produto não exclui tumores, e metástase dentro do núcleo previsto conta como
+  erro do produto.
+- **Fase.** O artigo de dados declara todas as TC portais pré-operatórias, com atraso de 80 s. O
+  avaliador fixa `ImageMeta.contrast_phase = "portal_venous"` em todos os casos, como o LNDb fixa
+  "sem contraste". O portão de fase do produto fica satisfeito por construção e não é avaliado. Nos
+  cabeçalhos, 195 das 197 séries nomeiam agente em `ContrastBolusAgent` (oral e/ou iodado) e 2 têm a
+  tag vazia; a fase por caso **não conferida**.
+- **População.** TC lida pelo carregador do produto, segmento `Liver` não vazio e núcleo de
+  referência ≥ 10 mL (a regra de engenharia que o produto aplica ao seu núcleo). Fígado encostando
+  no limite craniocaudal não exclui, porque o produto não se abstém por isso.
+- **Contagem só da referência (02/01/2027, nenhum modelo carregado).** 197 elegíveis, 0
+  com parênquima vazio, 0 com núcleo < 10 mL e 0 TC recusadas pelo carregador. Entre
+  os elegíveis: 10 abaixo de 80 HU, 7 entre 80 e 90 HU e 180 com 90 HU ou mais;
+  28 com fígado encostando no limite craniocaudal; em 197 a maior parte dos voxels de
+  tumor cai dentro do segmento `Liver`, o que confirma que ele inclui os tumores.
+- **Secundária descritiva, sem julgamento.** Concordância da decisão nos pontos de operação do
+  manifesto (80 e 90 HU, Pickhardt 2024). Atenuação não é esteatose por RM-PDFF nem por biópsia, e
+  62% dos pacientes receberam quimioterapia neoadjuvante.
+- **Linhagem.** Pela tabela, `crlm` e `totalsegmentator-ct` não têm linhagem comum (vazamento
+  `none`). O CRLM contém 109 cópias de imagens de treino do MSD Task08 (conferência do
+  `totalseg-liver-vessels@crlm`), e não se sabe se o MSD Task08 ou o CRLM entram no TotalSegmentator.
+  Antes de virar `measure`, cada TC elegível é comparada às 1939 TC do TotalSegmentator v3 pelo
+  critério do PleThora, do KiTS23 e do AMOS; qualquer correspondência torna o vazamento conhecido
+  (teto C). As projeções do CRLM ficaram em cache na contagem da referência.
+- **Conhecimento prévio.** O `totalseg-total-3mm` já rodou nessas TC como portão dos itens de lesão
+  hepática, sem gravar a máscara `total` nem atenuação; os Dice daqueles modelos já eram conhecidos.
+  Nenhum resultado do `ct-biomarkers` no CRLM é conhecido.
+
+### Levantamento que levou a esta escolha (02/01/2027)
+
+As outras medidas da linha "Biomarcadores em HU" do roteiro não têm, por ora, conjunto aberto com
+referência independente que o produto consiga medir sem abstenção:
+
+- **Diâmetro aórtico.** O AVT (figshare 14806362) segue sem licença no registro (campo `license`
+  nulo na API em 02/01/2027) e inclui casos do KiTS19; o AortaSeg24 exige termo de uso assinado; o
+  AortaSeg-60 (Zenodo, CC0) tem máscaras do próprio TotalSegmentator, sem correção manual. A aorta
+  do AMOS continua fora (região abdominal definida pelas vértebras do próprio modelo).
+- **L1 trabecular.** O VerSe tem máscaras de vértebra abertas, mas só em NIfTI, sem kVp nem idade:
+  o produto exige 120 kV e adulto e se absteria em todos os casos. O LUMOS (Zenodo 18173664, TC
+  lombar com DXA, CC BY-NC 4.0) mede outra grandeza (DMO por DXA) e não foi conferido por limite
+  de taxa do Zenodo.
+- **%LAA-950.** Nenhum conjunto aberto com escore manual de enfisema e TC sem contraste confirmada,
+  corte fino e kernel conhecido foi encontrado.
+- **Índice de Evans.** É saída do `totalseg-ventricle-parts`, não do `ct-biomarkers`; fica fora
+  desta frente.
